@@ -15,6 +15,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -132,7 +133,7 @@ public class PendingTransactionReviewService {
             OidcUser user) {
 
         PendingTransaction pending =
-                loadSyntheticTransaction(pendingId, user);
+                loadOwnedTransaction(pendingId, user);
 
         verifyReviewStatus(
                 pending,
@@ -153,7 +154,7 @@ public class PendingTransactionReviewService {
         pending.setPaymentMethod(request.paymentMethod());
 
         PendingTransaction saved =
-                pendingTransactionRepository.saveAndFlush(pending);
+                saveReviewedPending(pending);
 
         return mapPendingResponse(saved);
     }
@@ -167,7 +168,7 @@ public class PendingTransactionReviewService {
             OidcUser user) {
 
         PendingTransaction pending =
-                loadSyntheticTransaction(pendingId, user);
+                loadOwnedTransaction(pendingId, user);
 
         // Handle repeated approval
         if (pending.getStatus()
@@ -221,7 +222,9 @@ public class PendingTransactionReviewService {
         );
 
         transaction.setDescription(
-                "Synthetic reviewed import"
+                pending.isSynthetic()
+                        ? "Synthetic reviewed import"
+                        : "Reviewed import"
         );
 
         transaction.setSynthetic(pending.isSynthetic());
@@ -234,7 +237,7 @@ public class PendingTransactionReviewService {
         pending.setReviewedAt(Instant.now());
 
         PendingTransaction savedPending =
-                pendingTransactionRepository.saveAndFlush(pending);
+                saveReviewedPending(pending);
 
         return mapApprovalResponse(savedPending);
     }
@@ -248,7 +251,7 @@ public class PendingTransactionReviewService {
             OidcUser user) {
 
         PendingTransaction pending =
-                loadSyntheticTransaction(pendingId, user);
+                loadOwnedTransaction(pendingId, user);
 
         // Handle repeated rejection
         if (pending.getStatus()
@@ -263,14 +266,14 @@ public class PendingTransactionReviewService {
         pending.setReviewedAt(Instant.now());
 
         PendingTransaction saved =
-                pendingTransactionRepository.saveAndFlush(pending);
+                saveReviewedPending(pending);
 
         return mapPendingResponse(saved);
     }
 
 
-    // 5. Retrieve and lock transaction
-    private PendingTransaction loadSyntheticTransaction(
+    // 5. Retrieve only a transaction belonging to the authenticated user
+    private PendingTransaction loadOwnedTransaction(
             Long pendingId,
             OidcUser user) {
 
@@ -287,15 +290,22 @@ public class PendingTransactionReviewService {
                                 )
                         );
 
-        if (!pending.isSynthetic()) {
+        return pending;
+    }
 
+
+    // Flush within the review transaction so optimistic version conflicts
+    // become HTTP 409 and the entire review operation rolls back.
+    private PendingTransaction saveReviewedPending(PendingTransaction pending) {
+        try {
+            return pendingTransactionRepository.saveAndFlush(pending);
+        } catch (OptimisticLockingFailureException exception) {
             throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Only synthetic transactions are supported during testing"
+                    HttpStatus.CONFLICT,
+                    "Transaction has changed. Refresh before continuing.",
+                    exception
             );
         }
-
-        return pending;
     }
 
 
@@ -327,6 +337,7 @@ public class PendingTransactionReviewService {
     private String getOwnerKey(OidcUser user) {
 
         if (user == null
+                || user.getIdToken() == null
                 || user.getIdToken().getIssuer() == null
                 || user.getSubject() == null
                 || user.getSubject().isBlank()) {

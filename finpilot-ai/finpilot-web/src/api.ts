@@ -12,6 +12,22 @@ export interface Transaction {
   id: number; merchant: string; amount: Money; category: string | null;
   paymentMethod: string | null; transactionType: string; source: string | null; transactionDate: string;
 }
+export const PAYMENT_METHODS = ["UPI", "CREDIT_CARD", "DEBIT_CARD", "BANK_TRANSFER", "WALLET", "CASH", "OTHER", "CARD", "NET_BANKING", "UNKNOWN"] as const;
+export type PaymentMethod = typeof PAYMENT_METHODS[number];
+export interface PendingTransaction {
+  id: number; version: number; sourceMessageId: string; amount: Money; currency: string;
+  merchant: string; transactionDate: string; transactionType: "DEBIT" | "CREDIT";
+  paymentMethod: PaymentMethod; source: string; category: string; extractionMethod: string;
+  status: string; synthetic: boolean; createdAt: string;
+}
+export interface PendingTransactionEdit {
+  version: number; amount: number; merchant: string; category: string;
+  transactionDate: string; transactionType: "DEBIT" | "CREDIT"; paymentMethod: PaymentMethod;
+}
+export interface ApprovalResponse {
+  pendingTransactionId: number; approvedTransactionId: number | null;
+  version: number; status: string; reviewedAt: string; synthetic: boolean;
+}
 export interface SyncStatus { syncEnabled: boolean; lastSyncStatus: string; enabledAt: string | null; lastSyncAt: string | null; }
 export interface SyncRun { status: string; scanned: number; importedForReview: number; duplicates: number; unsupported: number; failed: number; }
 export interface Dashboard { summary: Summary; categories: Category[]; trend: Trend[]; recent: Transaction[]; sync: SyncStatus; }
@@ -59,6 +75,17 @@ async function post<T>(path: string): Promise<T> {
   return request<T>(path, { method: "POST", headers: { [headerName]: token } });
 }
 
+async function reviewWrite<T>(path: string, method: "POST" | "PUT", body?: PendingTransactionEdit): Promise<T> {
+  const { headerName, token } = await csrf();
+  const response = await request<Envelope<T>>(path, {
+    method,
+    headers: { [headerName]: token, ...(body ? { "Content-Type": "application/json" } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  if (!response.success) throw new ApiError(response.message || "The review could not be completed.");
+  return response.data;
+}
+
 export const api = {
   me: (signal?: AbortSignal) => wrapped<User>("/api/v1/auth/me", signal),
   dashboard: async (month: string, signal?: AbortSignal): Promise<Dashboard> => {
@@ -72,6 +99,13 @@ export const api = {
     ]);
     return { summary, categories, trend, recent, sync };
   },
+  pending: (signal?: AbortSignal) => wrapped<PendingTransaction[]>("/api/v1/pending-transactions", signal),
+  editPending: (id: number, body: PendingTransactionEdit) =>
+    reviewWrite<PendingTransaction>("/api/v1/pending-transactions/" + id, "PUT", body),
+  approvePending: (id: number, version: number) =>
+    reviewWrite<ApprovalResponse>("/api/v1/pending-transactions/" + id + "/approve?version=" + version, "POST"),
+  rejectPending: (id: number, version: number) =>
+    reviewWrite<PendingTransaction>("/api/v1/pending-transactions/" + id + "/reject?version=" + version, "POST"),
   syncNow: () => post<SyncRun>("/api/v1/gmail/sync-now"),
   enableSync: () => post<SyncStatus>("/api/v1/gmail/sync-connection/enable"),
   disableSync: () => post<SyncStatus>("/api/v1/gmail/sync-connection/disable"),
