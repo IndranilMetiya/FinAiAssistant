@@ -1,0 +1,115 @@
+package com.finagent.backend.entity;
+
+import com.finagent.backend.entity.enums.PaymentMethod;
+import com.finagent.backend.entity.enums.PendingTransactionStatus;
+import com.finagent.backend.entity.enums.SourceType;
+import com.finagent.backend.entity.enums.TransactionType;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+
+@Entity
+@Table(
+        name = "pending_transactions",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_pending_owner_source_message",
+                        columnNames = {
+                                "owner_key",
+                                "source",
+                                "source_message_id"
+                        }
+                )
+        }
+)
+@Data
+public class PendingTransaction {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Version
+    private Long version;
+
+    @Column(
+            name = "owner_key",
+            nullable = false,
+            length = 512,
+            updatable = false
+    )
+    private String ownerKey;
+
+    @Column(
+            name = "source_message_id",
+            nullable = false,
+            length = 255,
+            updatable = false
+    )
+    private String sourceMessageId;
+
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal amount;
+
+    @Column(nullable = false, length = 3)
+    private String currency;
+
+    @Column(nullable = false)
+    private String merchant;
+
+    @Column(nullable = false)
+    private OffsetDateTime transactionDate;
+
+    @Column(nullable = false)
+    private String category;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentMethod paymentMethod;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TransactionType transactionType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false)
+    private SourceType source;
+
+    @Column(nullable = false)
+    private String extractionMethod;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PendingTransactionStatus status;
+
+    @Column(nullable = false, updatable = false)
+    private boolean synthetic;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "approved_transaction_id",
+            foreignKey = @ForeignKey(
+                    name = "fk_pending_approved_transaction"
+            )
+    )
+    private Transaction approvedTransaction;
+
+    private Instant reviewedAt;
+
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @PrePersist
+    public void prePersist() {
+
+        createdAt = Instant.now();
+
+        if (status == null) {
+            status = PendingTransactionStatus.REVIEW_REQUIRED;
+        }
+    }
+}

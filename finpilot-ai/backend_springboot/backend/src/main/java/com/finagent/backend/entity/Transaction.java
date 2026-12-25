@@ -10,13 +10,31 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "transactions")
+@Table(
+        name = "transactions",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_transaction_owner_source_message",
+                        columnNames = {
+                                "owner_key",
+                                "source",
+                                "source_message_id"
+                        }
+                )
+        }
+)
 @Data
 public class Transaction {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "owner_key", length = 512, updatable = false)
+    private String ownerKey;
+
+    @Column(name = "source_message_id", length = 255)
+    private String sourceMessageId;
 
     private LocalDateTime transactionDate;
 
@@ -40,12 +58,13 @@ public class Transaction {
     @Column(length = 1000)
     private String description;
 
+    @Column(nullable = false)
+    private boolean synthetic;
+
     private LocalDateTime createdAt;
 
     @PrePersist
     public void prePersist() {
         createdAt = LocalDateTime.now();
     }
-
-    // Generate getters, setters, constructors
 }

@@ -6,6 +6,7 @@ from transaction_parser import extract_transaction
 from gemini_extractor import extract_using_gemini
 from transaction_validator import validate_transaction
 from evidence_validator import verify_amount_evidence
+from transaction_categorizer import categorize_transaction
 
 
 # 1. Define shared state
@@ -35,7 +36,7 @@ def rule_based_node(state: ExtractionState):
 def route_after_rules(state: ExtractionState):
 
     if state["result"] is not None:
-        return "completed"
+        return "categorize"
 
     return "gemini"
 
@@ -78,7 +79,7 @@ def validation_node(state: ExtractionState):
     }
 
 
-# 6. Source evidence validation node
+# 6. Evidence validation node
 def evidence_node(state: ExtractionState):
 
     result = state["result"]
@@ -108,43 +109,92 @@ def evidence_node(state: ExtractionState):
     }
 
 
-# 7. Initialize graph
+# 7. Categorization node
+def categorization_node(state: ExtractionState):
+
+    result = state["result"]
+    data = result["data"]
+
+    if result["method"] == "GEMINI":
+
+        if (
+            result.get("validationStatus") != "PASSED"
+            or result.get("amountEvidenceStatus") != "MATCHED"
+        ):
+            return {
+                "result": {
+                    **result,
+                    "category": "UNCATEGORIZED",
+                    "categoryMethod": "SKIPPED"
+                }
+            }
+
+    if hasattr(data, "model_dump"):
+        data = data.model_dump()
+
+    category = categorize_transaction(
+        merchant=data.get("merchant"),
+        email_body=state["email"].body,
+        payment_method=data.get("paymentMethod")
+    )
+
+    if category == "UNCATEGORIZED":
+        category_method = "UNCLASSIFIED"
+
+    elif category in ["TRANSFER", "SELF_TRANSFER"]:
+        category_method = "TRANSFER_RULE"
+
+    else:
+        category_method = "MERCHANT_RULE"
+
+    return {
+        "result": {
+            **result,
+            "category": category,
+            "categoryMethod": category_method
+        }
+    }
+
+
+# 8. Initialize graph
 builder = StateGraph(ExtractionState)
 
 
-# 8. Register nodes
+# 9. Register nodes
 builder.add_node("rule_based", rule_based_node)
 builder.add_node("gemini", gemini_node)
 builder.add_node("validation", validation_node)
 builder.add_node("evidence", evidence_node)
+builder.add_node("categorize", categorization_node)
 
 
-# 9. Starting point
+# 10. Starting point
 builder.add_edge(START, "rule_based")
 
 
-# 10. Conditional routing
+# 11. Conditional routing
 builder.add_conditional_edges(
     "rule_based",
     route_after_rules,
     {
-        "completed": END,
+        "categorize": "categorize",
         "gemini": "gemini"
     }
 )
 
 
-# 11. Define workflow edges
+# 12. Define workflow edges
 builder.add_edge("gemini", "validation")
 builder.add_edge("validation", "evidence")
-builder.add_edge("evidence", END)
+builder.add_edge("evidence", "categorize")
+builder.add_edge("categorize", END)
 
 
-# 12. Compile graph
+# 13. Compile graph
 workflow = builder.compile()
 
 
-# 13. Execute graph
+# 14. Execute graph
 def hybrid_extract(email: EmailRequest):
 
     final_state = workflow.invoke({

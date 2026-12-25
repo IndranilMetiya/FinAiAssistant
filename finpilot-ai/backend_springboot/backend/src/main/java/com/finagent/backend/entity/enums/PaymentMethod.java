@@ -4,13 +4,22 @@ public enum PaymentMethod {
 
     UPI,
 
-    CARD,
+    CREDIT_CARD,
 
-    NET_BANKING,
+    DEBIT_CARD,
+
+    BANK_TRANSFER,
 
     WALLET,
 
     CASH,
+
+    OTHER,
+
+    // Existing values retained for compatibility
+    CARD,
+
+    NET_BANKING,
 
     UNKNOWN
 }

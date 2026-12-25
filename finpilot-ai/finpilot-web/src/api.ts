@@ -1,0 +1,116 @@
+export type Money = number | string;
+export interface User { id: number; name: string; email: string; picture?: string; role: string; }
+export interface Summary {
+  month: string; currency: string; timezone: string;
+  recordedCredits: Money; recordedDebits: Money; totalExpenses: Money;
+  transfersIn: Money; transfersOut: Money; netCashFlow: Money;
+  transactionCount: number; pendingReviewCount: number;
+}
+export interface Category { category: string; amount: Money; transactionCount: number; }
+export interface Trend { month: string; recordedCredits: Money; recordedDebits: Money; totalExpenses: Money; }
+export interface Transaction {
+  id: number; merchant: string; amount: Money; category: string | null;
+  paymentMethod: string | null; transactionType: string; source: string | null; transactionDate: string;
+}
+export interface SyncStatus { syncEnabled: boolean; lastSyncStatus: string; enabledAt: string | null; lastSyncAt: string | null; }
+export interface SyncRun { status: string; scanned: number; importedForReview: number; duplicates: number; unsupported: number; failed: number; }
+export interface Dashboard { summary: Summary; categories: Category[]; trend: Trend[]; recent: Transaction[]; sync: SyncStatus; }
+interface Envelope<T> { success: boolean; message?: string; data: T; }
+interface Csrf { headerName: string; token: string; }
+
+export class AuthRequired extends Error {}
+export class ApiError extends Error {
+  constructor(message: string, public status = 0) { super(message); }
+}
+export const backendOrigin = (import.meta.env.VITE_BACKEND_ORIGIN || (window.location.hostname === "localhost" ? "http://localhost:8080" : window.location.origin)).replace(/\/$/, "");
+export function googleLogin(reconnect = false) {
+  window.location.assign(backendOrigin + "/oauth2/authorization/google" + (reconnect ? "?reconnect=true" : ""));
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch(path, {
+    ...options, credentials: "same-origin", redirect: "manual", cache: "no-store",
+    headers: { Accept: "application/json", ...options.headers }
+  });
+  if (response.status === 401 || response.type === "opaqueredirect" || response.status === 302) {
+    throw new AuthRequired("Your session has expired. Please sign in again.");
+  }
+  const isJson = response.headers.get("content-type")?.includes("json");
+  if (!response.ok) {
+    const body = isJson ? await response.json().catch(() => null) : null;
+    throw new ApiError(body?.message || body?.detail || ("Request failed: HTTP " + response.status), response.status);
+  }
+  if (!isJson) throw new ApiError("Expected a JSON response. Check the Spring Boot server and local profile.");
+  return await response.json() as T;
+}
+
+async function wrapped<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await request<Envelope<T>>(path, { signal });
+  if (!response.success) throw new ApiError(response.message || "The server could not complete the request.");
+  return response.data;
+}
+
+async function csrf(): Promise<Csrf> {
+  return request<Csrf>("/api/v1/auth/csrf");
+}
+
+async function post<T>(path: string): Promise<T> {
+  const { headerName, token } = await csrf();
+  return request<T>(path, { method: "POST", headers: { [headerName]: token } });
+}
+
+export const api = {
+  me: (signal?: AbortSignal) => wrapped<User>("/api/v1/auth/me", signal),
+  dashboard: async (month: string, signal?: AbortSignal): Promise<Dashboard> => {
+    const q = encodeURIComponent(month);
+    const [summary, categories, trend, recent, sync] = await Promise.all([
+      wrapped<Summary>("/api/v1/dashboard/summary?month=" + q, signal),
+      wrapped<Category[]>("/api/v1/dashboard/categories?month=" + q, signal),
+      wrapped<Trend[]>("/api/v1/dashboard/monthly-trend?months=6&month=" + q, signal),
+      wrapped<Transaction[]>("/api/v1/dashboard/recent-transactions?limit=100&month=" + q, signal),
+      wrapped<SyncStatus>("/api/v1/dashboard/sync-status", signal),
+    ]);
+    return { summary, categories, trend, recent, sync };
+  },
+  syncNow: () => post<SyncRun>("/api/v1/gmail/sync-now"),
+  enableSync: () => post<SyncStatus>("/api/v1/gmail/sync-connection/enable"),
+  disableSync: () => post<SyncStatus>("/api/v1/gmail/sync-connection/disable"),
+  logout: async () => {
+    const { headerName, token } = await csrf();
+    const response = await fetch("/logout", {
+      method: "POST", credentials: "same-origin", redirect: "manual",
+      headers: { [headerName]: token }, cache: "no-store"
+    });
+    if (!response.ok && response.type !== "opaqueredirect" && response.status !== 302) {
+      throw new ApiError("Could not sign out. Try again.", response.status);
+    }
+  },
+};
+
+export function monthNow(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).formatToParts();
+  return parts.find(p => p.type === "year")!.value + "-" + parts.find(p => p.type === "month")!.value;
+}
+export function monthLabel(month: string, compact = false): string {
+  return new Intl.DateTimeFormat("en-IN", { month: compact ? "short" : "long", year: compact ? undefined : "numeric", timeZone: "UTC" }).format(new Date(month + "-01T00:00:00Z"));
+}
+export function money(value: Money, compact = false): string {
+  const formatted = new Intl.NumberFormat("en-IN", {
+    style: "currency", currency: "INR", notation: compact ? "compact" : "standard",
+    maximumFractionDigits: compact ? 1 : 2, minimumFractionDigits: 0
+  }).format(Number(value));
+  return compact ? formatted.replace(/T$/, "k") : formatted;
+}
+export function dateLabel(date: string | null, includeTime = false) {
+  if (!date) return "Not yet synced";
+  const value = new Date(date);
+  if (Number.isNaN(value.getTime())) return "Unknown date";
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric",
+    ...(includeTime ? { hour: "numeric", minute: "2-digit" } : {})
+  }).format(value);
+}
+export function human(value: string | null | undefined): string {
+  if (!value) return "—";
+  return value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
+}

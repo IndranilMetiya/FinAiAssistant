@@ -1,12 +1,14 @@
 package com.finagent.backend.dto.request;
 
-
 import com.finagent.backend.entity.enums.PaymentMethod;
 import com.finagent.backend.entity.enums.SourceType;
 import com.finagent.backend.entity.enums.TransactionType;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,6 +22,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransactionRequest {
+
+    @Size(max = 255)
+    private String sourceMessageId;
 
     @NotNull(message = "Amount is required")
     @Positive(message = "Amount must be greater than zero")
@@ -44,6 +49,4 @@ public class TransactionRequest {
 
     @NotNull(message = "Transaction date is required")
     private LocalDateTime transactionDate;
-
 }
-

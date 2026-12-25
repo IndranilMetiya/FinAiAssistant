@@ -35,17 +35,49 @@ CATEGORY_RULES = {
 }
 
 
-def categorize_transaction(merchant):
+SELF_TRANSFER_PATTERNS = [
+    r"\bself[\s-]+transfer\b",
+    r"\btransfer(?:red)?\s+to\s+(?:your|my)\s+own\s+(?:bank\s+)?account\b",
+    r"\btransfer\s+between\s+(?:your|my)\s+own\s+accounts\b"
+]
 
-    if not merchant:
-        return "UNCATEGORIZED"
+
+TRANSFER_PATTERNS = [
+    r"\bp2p\s+(?:transfer|payment)\b",
+    r"\bperson[\s-]+to[\s-]+person\s+(?:transfer|payment)\b",
+    r"\bpersonal\s+transfer\b"
+]
+
+
+def categorize_transaction(
+    merchant,
+    email_body="",
+    payment_method=None
+):
 
     merchant = re.sub(
         r"[^A-Z0-9]+",
         " ",
-        merchant.upper()
+        (merchant or "").upper()
     ).strip()
 
+    email_body = email_body or ""
+
+    payment_method = (payment_method or "").upper()
+
+    # 1. Identify explicit self-transfers
+    if payment_method in ["UPI", "BANK_TRANSFER"]:
+
+        for pattern in SELF_TRANSFER_PATTERNS:
+
+            if re.search(
+                pattern,
+                email_body,
+                re.IGNORECASE
+            ):
+                return "SELF_TRANSFER"
+
+    # 2. Identify known merchants
     for category, keywords in CATEGORY_RULES.items():
 
         for keyword in keywords:
@@ -55,4 +87,17 @@ def categorize_transaction(merchant):
             if re.search(pattern, merchant):
                 return category
 
+    # 3. Identify personal transfers
+    if payment_method in ["UPI", "BANK_TRANSFER"]:
+
+        for pattern in TRANSFER_PATTERNS:
+
+            if re.search(
+                pattern,
+                email_body,
+                re.IGNORECASE
+            ):
+                return "TRANSFER"
+
+    # 4. Unknown transaction category
     return "UNCATEGORIZED"

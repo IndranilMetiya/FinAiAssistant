@@ -4,8 +4,10 @@ from schemas import EmailRequest, TransactionResponse
 from transaction_parser import extract_transaction
 from gemini_extractor import (GeminiExtraction,extract_using_gemini)
 from hybrid_extractor import hybrid_extract
+from rule_only_router import router as rule_only_router
 
 app = FastAPI(title="FinPilot AI Service")
+app.include_router(rule_only_router)
 
 
 @app.get("/")

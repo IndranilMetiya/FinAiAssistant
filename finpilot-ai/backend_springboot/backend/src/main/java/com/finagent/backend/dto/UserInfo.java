@@ -11,9 +11,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UserInfo {
 
-    private String id;
+    private Long id;
+
     private String name;
+
     private String email;
+
     private String picture;
 
+    private String role;
 }
