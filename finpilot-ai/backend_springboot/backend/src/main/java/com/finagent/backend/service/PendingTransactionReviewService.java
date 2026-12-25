@@ -12,10 +12,10 @@ import com.finagent.backend.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
-import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -36,6 +36,7 @@ public class PendingTransactionReviewService {
 
 
     // 1. Create synthetic review test data
+
     public PendingTransactionResponse createReviewFixture(
             String scenario,
             OidcUser user) {
@@ -70,6 +71,7 @@ public class PendingTransactionReviewService {
         PendingTransaction pending = new PendingTransaction();
 
         pending.setOwnerKey(ownerKey);
+
         pending.setSourceMessageId(sourceMessageId);
 
         pending.setAmount(
@@ -92,8 +94,14 @@ public class PendingTransactionReviewService {
                 )
         );
 
+        pending.setTransactionTimeSource(
+                TransactionTimeSource.UNKNOWN
+        );
+
         pending.setTransactionType(TransactionType.DEBIT);
+
         pending.setPaymentMethod(PaymentMethod.UPI);
+
         pending.setSource(SourceType.GMAIL);
 
         pending.setExtractionMethod("SYNTHETIC_FIXTURE");
@@ -125,7 +133,8 @@ public class PendingTransactionReviewService {
     }
 
 
-    // 2. Edit transaction
+    // 2. Edit pending transaction
+
     @Transactional
     public PendingTransactionResponse editTransaction(
             Long pendingId,
@@ -140,6 +149,7 @@ public class PendingTransactionReviewService {
                 request.version()
         );
 
+
         pending.setAmount(
                 request.amount().setScale(
                         2,
@@ -147,11 +157,41 @@ public class PendingTransactionReviewService {
                 )
         );
 
-        pending.setMerchant(request.merchant().strip());
-        pending.setCategory(request.category().strip());
-        pending.setTransactionDate(request.transactionDate());
-        pending.setTransactionType(request.transactionType());
-        pending.setPaymentMethod(request.paymentMethod());
+        pending.setMerchant(
+                request.merchant().strip()
+        );
+
+        pending.setCategory(
+                request.category().strip()
+        );
+
+
+        // Change time source only when the actual timestamp changes.
+
+        OffsetDateTime existingDate =
+                pending.getTransactionDate();
+
+        OffsetDateTime requestedDate =
+                request.transactionDate();
+
+        if (existingDate == null
+                || !existingDate.isEqual(requestedDate)) {
+
+            pending.setTransactionDate(requestedDate);
+
+            pending.setTransactionTimeSource(
+                    TransactionTimeSource.USER_ENTERED
+            );
+        }
+
+
+        pending.setTransactionType(
+                request.transactionType()
+        );
+
+        pending.setPaymentMethod(
+                request.paymentMethod()
+        );
 
         PendingTransaction saved =
                 saveReviewedPending(pending);
@@ -160,7 +200,8 @@ public class PendingTransactionReviewService {
     }
 
 
-    // 3. Approve transaction
+    // 3. Approve pending transaction
+
     @Transactional
     public TransactionApprovalResponse approveTransaction(
             Long pendingId,
@@ -170,7 +211,9 @@ public class PendingTransactionReviewService {
         PendingTransaction pending =
                 loadOwnedTransaction(pendingId, user);
 
+
         // Handle repeated approval
+
         if (pending.getStatus()
                 == PendingTransactionStatus.APPROVED) {
 
@@ -179,6 +222,7 @@ public class PendingTransactionReviewService {
 
         verifyReviewStatus(pending, version);
 
+
         if (!"INR".equals(pending.getCurrency())) {
 
             throw new ResponseStatusException(
@@ -186,6 +230,7 @@ public class PendingTransactionReviewService {
                     "Unsupported currency"
             );
         }
+
 
         boolean alreadyImported =
                 transactionRepository
@@ -204,22 +249,61 @@ public class PendingTransactionReviewService {
             );
         }
 
+
+        // Create confirmed transaction
+
         Transaction transaction = new Transaction();
 
-        transaction.setOwnerKey(pending.getOwnerKey());
-        transaction.setSourceMessageId(pending.getSourceMessageId());
-        transaction.setAmount(pending.getAmount());
-        transaction.setMerchant(pending.getMerchant());
-        transaction.setCategory(pending.getCategory());
-        transaction.setPaymentMethod(pending.getPaymentMethod());
-        transaction.setTransactionType(pending.getTransactionType());
-        transaction.setSource(pending.getSource());
+        transaction.setOwnerKey(
+                pending.getOwnerKey()
+        );
+
+        transaction.setSourceMessageId(
+                pending.getSourceMessageId()
+        );
+
+        transaction.setAmount(
+                pending.getAmount()
+        );
+
+        transaction.setMerchant(
+                pending.getMerchant()
+        );
+
+        transaction.setCategory(
+                pending.getCategory()
+        );
+
+        transaction.setPaymentMethod(
+                pending.getPaymentMethod()
+        );
+
+        transaction.setTransactionType(
+                pending.getTransactionType()
+        );
+
+        transaction.setSource(
+                pending.getSource()
+        );
+
+
+        // Preserve the existing IST storage convention.
 
         transaction.setTransactionDate(
                 pending.getTransactionDate()
-                        .atZoneSameInstant(ZoneId.of("Asia/Kolkata"))
+                        .atZoneSameInstant(
+                                ZoneId.of("Asia/Kolkata")
+                        )
                         .toLocalDateTime()
         );
+
+
+        // Preserve the transaction time source.
+
+        transaction.setTransactionTimeSource(
+                pending.getTransactionTimeSource()
+        );
+
 
         transaction.setDescription(
                 pending.isSynthetic()
@@ -227,14 +311,23 @@ public class PendingTransactionReviewService {
                         : "Reviewed import"
         );
 
-        transaction.setSynthetic(pending.isSynthetic());
+        transaction.setSynthetic(
+                pending.isSynthetic()
+        );
+
 
         Transaction savedTransaction =
                 transactionRepository.saveAndFlush(transaction);
 
-        pending.setStatus(PendingTransactionStatus.APPROVED);
+
+        pending.setStatus(
+                PendingTransactionStatus.APPROVED
+        );
+
         pending.setApprovedTransaction(savedTransaction);
+
         pending.setReviewedAt(Instant.now());
+
 
         PendingTransaction savedPending =
                 saveReviewedPending(pending);
@@ -243,7 +336,8 @@ public class PendingTransactionReviewService {
     }
 
 
-    // 4. Reject transaction
+    // 4. Reject pending transaction
+
     @Transactional
     public PendingTransactionResponse rejectTransaction(
             Long pendingId,
@@ -253,7 +347,9 @@ public class PendingTransactionReviewService {
         PendingTransaction pending =
                 loadOwnedTransaction(pendingId, user);
 
+
         // Handle repeated rejection
+
         if (pending.getStatus()
                 == PendingTransactionStatus.REJECTED) {
 
@@ -262,7 +358,10 @@ public class PendingTransactionReviewService {
 
         verifyReviewStatus(pending, version);
 
-        pending.setStatus(PendingTransactionStatus.REJECTED);
+        pending.setStatus(
+                PendingTransactionStatus.REJECTED
+        );
+
         pending.setReviewedAt(Instant.now());
 
         PendingTransaction saved =
@@ -272,34 +371,38 @@ public class PendingTransactionReviewService {
     }
 
 
-    // 5. Retrieve only a transaction belonging to the authenticated user
+    // 5. Retrieve transaction belonging to authenticated user
+
     private PendingTransaction loadOwnedTransaction(
             Long pendingId,
             OidcUser user) {
 
-        PendingTransaction pending =
-                pendingTransactionRepository
-                        .findByIdAndOwnerKey(
-                                pendingId,
-                                getOwnerKey(user)
+        return pendingTransactionRepository
+                .findByIdAndOwnerKey(
+                        pendingId,
+                        getOwnerKey(user)
+                )
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Pending transaction not found"
                         )
-                        .orElseThrow(() ->
-                                new ResponseStatusException(
-                                        HttpStatus.NOT_FOUND,
-                                        "Pending transaction not found"
-                                )
-                        );
-
-        return pending;
+                );
     }
 
 
-    // Flush within the review transaction so optimistic version conflicts
-    // become HTTP 409 and the entire review operation rolls back.
-    private PendingTransaction saveReviewedPending(PendingTransaction pending) {
+    // 6. Save pending transaction with optimistic locking
+
+    private PendingTransaction saveReviewedPending(
+            PendingTransaction pending) {
+
         try {
-            return pendingTransactionRepository.saveAndFlush(pending);
+
+            return pendingTransactionRepository
+                    .saveAndFlush(pending);
+
         } catch (OptimisticLockingFailureException exception) {
+
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Transaction has changed. Refresh before continuing.",
@@ -309,7 +412,8 @@ public class PendingTransactionReviewService {
     }
 
 
-    // 6. Validate review status and version
+    // 7. Validate review status and version
+
     private void verifyReviewStatus(
             PendingTransaction pending,
             Long version) {
@@ -333,7 +437,8 @@ public class PendingTransactionReviewService {
     }
 
 
-    // 7. Retrieve authenticated user's identity
+    // 8. Retrieve authenticated user's identity
+
     private String getOwnerKey(OidcUser user) {
 
         if (user == null
@@ -353,7 +458,8 @@ public class PendingTransactionReviewService {
     }
 
 
-    // 8. Map pending transaction response
+    // 9. Map pending transaction response
+
     private PendingTransactionResponse mapPendingResponse(
             PendingTransaction pending) {
 
@@ -372,12 +478,14 @@ public class PendingTransactionReviewService {
                 pending.getExtractionMethod(),
                 pending.getStatus(),
                 pending.isSynthetic(),
-                pending.getCreatedAt()
+                pending.getCreatedAt(),
+                pending.getTransactionTimeSource()
         );
     }
 
 
-    // 9. Map approval response
+    // 10. Map approval response
+
     private TransactionApprovalResponse mapApprovalResponse(
             PendingTransaction pending) {
 

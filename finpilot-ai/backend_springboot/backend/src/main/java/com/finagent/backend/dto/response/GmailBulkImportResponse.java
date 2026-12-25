@@ -18,9 +18,35 @@ public record GmailBulkImportResponse(
 
         Long resultSizeEstimate,
 
-        List<Item> items
+        List<Item> items,
+
+        int autoApproved
 
 ) {
+
+    // Backward compatibility
+    public GmailBulkImportResponse(
+            int scanned,
+            int importedForReview,
+            int duplicates,
+            int unsupported,
+            int failed,
+            String nextPageToken,
+            Long resultSizeEstimate,
+            List<Item> items) {
+
+        this(
+                scanned,
+                importedForReview,
+                duplicates,
+                unsupported,
+                failed,
+                nextPageToken,
+                resultSizeEstimate,
+                items,
+                0
+        );
+    }
 
     public record Item(
 

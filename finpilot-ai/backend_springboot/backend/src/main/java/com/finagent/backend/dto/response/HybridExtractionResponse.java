@@ -10,19 +10,12 @@ import java.util.List;
 public record HybridExtractionResponse(
 
         String method,
-
         String status,
-
         TransactionData data,
-
         String validationStatus,
-
         List<String> validationErrors,
-
         String amountEvidenceStatus,
-
         String category,
-
         String categoryMethod
 
 ) {
@@ -32,22 +25,42 @@ public record HybridExtractionResponse(
     public record TransactionData(
 
             Boolean isTransaction,
-
             String sourceMessageId,
-
             String amount,
-
             String currency,
-
             String merchant,
-
             String transactionDate,
-
             String transactionType,
-
             String paymentMethod,
+            String source,
+            String transactionTimeSource
 
-            String source
+    ) {
 
-    ) {}
+        // Backward compatibility
+        public TransactionData(
+                Boolean isTransaction,
+                String sourceMessageId,
+                String amount,
+                String currency,
+                String merchant,
+                String transactionDate,
+                String transactionType,
+                String paymentMethod,
+                String source) {
+
+            this(
+                    isTransaction,
+                    sourceMessageId,
+                    amount,
+                    currency,
+                    merchant,
+                    transactionDate,
+                    transactionType,
+                    paymentMethod,
+                    source,
+                    null
+            );
+        }
+    }
 }

@@ -1,10 +1,8 @@
 package com.finagent.backend.scheduler;
 
 import com.finagent.backend.service.GmailSyncService;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -27,35 +25,20 @@ public class GmailSyncScheduler {
             zone = "Asia/Kolkata"
     )
     public void synchronizeGmail() {
-
         log.info("Scheduled Gmail synchronization started");
 
         var users = gmailSyncService.getEnabledUsers();
-
         for (Long userId : users) {
-
             try {
-
-                var result =
-                        gmailSyncService.syncUser(userId);
-
+                var result = gmailSyncService.syncScheduledUser(userId);
                 log.info(
-                        "Gmail sync: userId={}, status={}, " +
-                                "scanned={}, imported={}, duplicates={}",
-                        userId,
-                        result.status(),
-                        result.scanned(),
-                        result.importedForReview(),
-                        result.duplicates()
+                        "Gmail sync: userId={}, status={}, scanned={}, imported={}, duplicates={}",
+                        userId, result.status(), result.scanned(),
+                        result.importedForReview(), result.duplicates()
                 );
-
             } catch (RuntimeException ex) {
-
-                log.warn(
-                        "Scheduled sync failed: userId={}, type={}",
-                        userId,
-                        ex.getClass().getSimpleName()
-                );
+                log.warn("Scheduled sync failed: userId={}, type={}",
+                        userId, ex.getClass().getSimpleName());
             }
         }
 

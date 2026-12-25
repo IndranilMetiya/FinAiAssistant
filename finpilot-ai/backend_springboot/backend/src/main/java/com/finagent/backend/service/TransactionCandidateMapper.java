@@ -5,6 +5,7 @@ import com.finagent.backend.dto.response.TransactionCandidateResponse;
 import com.finagent.backend.entity.enums.PaymentMethod;
 import com.finagent.backend.entity.enums.SourceType;
 import com.finagent.backend.entity.enums.TransactionType;
+import com.finagent.backend.entity.enums.TransactionTimeSource;
 
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,7 @@ public class TransactionCandidateMapper {
             String sourceMessageId) {
 
         // 1. Check extraction response
+
         if (response == null || response.data() == null) {
             throw new IllegalArgumentException(
                     "Transaction data is missing"
@@ -30,7 +32,8 @@ public class TransactionCandidateMapper {
         var data = response.data();
 
 
-        // 2. Verify the original message ID
+        // 2. Verify source message ID
+
         if (sourceMessageId == null
                 || sourceMessageId.isBlank()
                 || sourceMessageId.length() > 255) {
@@ -49,7 +52,8 @@ public class TransactionCandidateMapper {
         }
 
 
-        // 3. Verify Gemini extraction
+        // 3. Verify extraction result
+
         if ("GEMINI".equals(response.method())) {
 
             if (!Boolean.TRUE.equals(data.isTransaction())
@@ -72,7 +76,9 @@ public class TransactionCandidateMapper {
 
 
         // 4. Validate currency
+
         if (!"INR".equals(data.currency())) {
+
             throw new IllegalArgumentException(
                     "Unsupported currency"
             );
@@ -80,6 +86,7 @@ public class TransactionCandidateMapper {
 
 
         // 5. Validate merchant
+
         if (data.merchant() == null
                 || data.merchant().isBlank()
                 || data.merchant().length() > 255) {
@@ -91,6 +98,7 @@ public class TransactionCandidateMapper {
 
 
         // 6. Convert amount
+
         BigDecimal amount;
 
         try {
@@ -107,7 +115,8 @@ public class TransactionCandidateMapper {
             );
         }
 
-        if (amount.signum() <= 0 || amount.precision() > 15) {
+        if (amount.signum() <= 0
+                || amount.precision() > 15) {
 
             throw new IllegalArgumentException(
                     "Transaction amount is outside the supported range"
@@ -116,6 +125,7 @@ public class TransactionCandidateMapper {
 
 
         // 7. Convert transaction date
+
         OffsetDateTime transactionDate;
 
         try {
@@ -132,7 +142,17 @@ public class TransactionCandidateMapper {
         }
 
 
-        // 8. Convert enums
+        // 8. Convert transaction time source
+
+        TransactionTimeSource transactionTimeSource =
+                resolveTimeSource(
+                        response.method(),
+                        data.transactionTimeSource()
+                );
+
+
+        // 9. Convert transaction and payment enums
+
         TransactionType transactionType;
         PaymentMethod paymentMethod;
 
@@ -153,7 +173,8 @@ public class TransactionCandidateMapper {
         }
 
 
-        // 9. Assign category
+        // 10. Assign category
+
         String category = response.category();
 
         if (category == null
@@ -164,7 +185,8 @@ public class TransactionCandidateMapper {
         }
 
 
-        // 10. Return normalized transaction candidate
+        // 11. Return normalized candidate
+
         return new TransactionCandidateResponse(
                 sourceMessageId,
                 amount,
@@ -176,7 +198,52 @@ public class TransactionCandidateMapper {
                 SourceType.GMAIL,
                 category,
                 response.method(),
-                "REVIEW_REQUIRED"
+                "REVIEW_REQUIRED",
+                transactionTimeSource
         );
+    }
+
+
+    // 12. Validate time-source information
+
+    private TransactionTimeSource resolveTimeSource(
+            String extractionMethod,
+            String value) {
+
+        // Gemini timing provenance is not yet independently verified.
+
+        if (!"RULE_BASED".equals(extractionMethod)) {
+            return TransactionTimeSource.UNKNOWN;
+        }
+
+        // Support older Python responses.
+
+        if (value == null || value.isBlank()) {
+            return TransactionTimeSource.UNKNOWN;
+        }
+
+        TransactionTimeSource timeSource;
+
+        try {
+
+            timeSource = TransactionTimeSource.valueOf(value);
+
+        } catch (IllegalArgumentException exception) {
+
+            throw new IllegalArgumentException(
+                    "Invalid transaction time source"
+            );
+        }
+
+        // Only the manual editing workflow can mark a time as user-entered.
+
+        if (timeSource == TransactionTimeSource.USER_ENTERED) {
+
+            throw new IllegalArgumentException(
+                    "Invalid time source for extracted transaction"
+            );
+        }
+
+        return timeSource;
     }
 }

@@ -14,7 +14,6 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -25,30 +24,29 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 public class GmailSyncService {
 
-    private static final int PAGE_SIZE = 20;
-
-    private static final int MAX_PAGES = 100;
-
     private final JdbcTemplate jdbcTemplate;
 
     private final TokenEncryptionService tokenEncryptionService;
 
     private final GoogleTokenClient googleTokenClient;
 
-    private final GmailBulkImportService gmailBulkImportService;
+    private final GmailIncrementalSyncService gmailIncrementalSyncService;
 
     private final AppUserRepository appUserRepository;
+
+    private final GmailSyncRunHistoryService syncRunHistory;
 
     private final Set<Long> runningUsers =
             ConcurrentHashMap.newKeySet();
 
 
-    // 1. Manual synchronization for logged-in user
+    // 1. Manual synchronization
 
     public GmailSyncRunResponse syncCurrentUser(
             OidcUser principal) {
 
         if (principal == null
+                || principal.getIdToken() == null
                 || principal.getIdToken().getIssuer() == null
                 || principal.getSubject() == null
                 || principal.getSubject().isBlank()) {
@@ -76,7 +74,7 @@ public class GmailSyncService {
     }
 
 
-    // 2. Get users who enabled automatic sync
+    // 2. Retrieve users with active synchronization
 
     public List<Long> getEnabledUsers() {
 
@@ -92,21 +90,80 @@ public class GmailSyncService {
     }
 
 
-    // 3. Core synchronization logic
-
     public GmailSyncRunResponse syncUser(Long userId) {
+
+        return runTrackedSync(
+                userId,
+                GmailSyncRunHistoryService.Trigger.MANUAL
+        );
+    }
+
+
+    public GmailSyncRunResponse syncScheduledUser(Long userId) {
+
+        return runTrackedSync(
+                userId,
+                GmailSyncRunHistoryService.Trigger.SCHEDULED
+        );
+    }
+
+
+    // 3. Track synchronization history
+
+    private GmailSyncRunResponse runTrackedSync(
+            Long userId,
+            GmailSyncRunHistoryService.Trigger trigger) {
 
         if (!runningUsers.add(userId)) {
 
-            return new GmailSyncRunResponse(
-                    "ALREADY_RUNNING",
-                    0, 0, 0, 0, 0
-            );
+            return emptyResult("ALREADY_RUNNING");
         }
 
         try {
 
-            return executeSync(userId);
+            Long runId = syncRunHistory.start(
+                    userId,
+                    trigger
+            );
+
+            GmailSyncRunResponse result;
+
+            try {
+
+                result = executeSync(userId);
+
+            } catch (RuntimeException ex) {
+
+                try {
+
+                    syncRunHistory.failWithUnknownCounts(runId);
+
+                } catch (RuntimeException auditError) {
+
+                    log.warn(
+                            "Unable to finalize sync history: runId={}, type={}",
+                            runId,
+                            auditError.getClass().getSimpleName()
+                    );
+                }
+
+                throw ex;
+            }
+
+            try {
+
+                syncRunHistory.complete(runId, result);
+
+            } catch (RuntimeException auditError) {
+
+                log.warn(
+                        "Unable to finalize sync history: runId={}, type={}",
+                        runId,
+                        auditError.getClass().getSimpleName()
+                );
+            }
+
+            return result;
 
         } finally {
 
@@ -115,25 +172,18 @@ public class GmailSyncService {
     }
 
 
+    // 4. Execute Gmail synchronization
+
     private GmailSyncRunResponse executeSync(Long userId) {
 
         Connection connection = getConnection(userId);
 
         if (connection == null) {
-
-            return new GmailSyncRunResponse(
-                    "NOT_ENABLED",
-                    0, 0, 0, 0, 0
-            );
+            return emptyResult("NOT_ENABLED");
         }
 
-        if ("RECONNECT_REQUIRED".equals(
-                connection.status())) {
-
-            return new GmailSyncRunResponse(
-                    "RECONNECT_REQUIRED",
-                    0, 0, 0, 0, 0
-            );
+        if ("RECONNECT_REQUIRED".equals(connection.status())) {
+            return emptyResult("RECONNECT_REQUIRED");
         }
 
         int scanned = 0;
@@ -141,10 +191,11 @@ public class GmailSyncService {
         int duplicates = 0;
         int unsupported = 0;
         int failed = 0;
+        int autoApproved = 0;
 
         try {
 
-            // Decrypt stored refresh token
+            // Decrypt stored authorization
 
             String refreshToken =
                     tokenEncryptionService.decrypt(
@@ -152,14 +203,14 @@ public class GmailSyncService {
                             userId
                     );
 
-            // Obtain fresh access token
+            // Refresh Google access token
 
             var tokenResult =
                     googleTokenClient.refreshAccessToken(
                             refreshToken
                     );
 
-            // Preserve a rotated refresh token, if issued
+            // Preserve rotated refresh token
 
             if (tokenResult.newRefreshToken() != null
                     && !tokenResult.newRefreshToken().isBlank()) {
@@ -175,7 +226,7 @@ public class GmailSyncService {
                         SET refresh_token_ciphertext = ?,
                             updated_at = CURRENT_TIMESTAMP
                         WHERE user_id = ?
-                        AND connection_version = ?
+                          AND connection_version = ?
                         """,
                         encrypted,
                         userId,
@@ -184,82 +235,47 @@ public class GmailSyncService {
 
                 if (updated == 0) {
 
-                    return new GmailSyncRunResponse(
-                            "CANCELLED",
-                            0, 0, 0, 0, 0
-                    );
+                    return emptyResult("CANCELLED");
                 }
             }
 
-            String pageToken = null;
+            // Execute incremental synchronization
 
-            Set<String> visitedPageTokens =
-                    new HashSet<>();
-
-            boolean completed = false;
-
-            // Process Gmail pages
-
-            for (int page = 0; page < MAX_PAGES; page++) {
-
-                if (!isConnectionCurrent(
-                        userId, connection.version())) {
-
-                    return new GmailSyncRunResponse(
-                            "CANCELLED",
-                            scanned,
-                            imported,
-                            duplicates,
-                            unsupported,
-                            failed
+            var result =
+                    gmailIncrementalSyncService.synchronize(
+                            userId,
+                            connection.ownerKey(),
+                            connection.version(),
+                            tokenResult.accessToken()
                     );
-                }
 
-                var result =
-                        gmailBulkImportService.importTransactions(
-                                tokenResult.accessToken(),
-                                connection.ownerKey(),
-                                PAGE_SIZE,
-                                pageToken
-                        );
+            scanned = result.scanned();
 
-                scanned += result.scanned();
+            imported = result.importedForReview();
 
-                imported += result.importedForReview();
+            autoApproved = result.autoApproved();
 
-                duplicates += result.duplicates();
+            duplicates = result.duplicates();
 
-                unsupported += result.unsupported();
+            unsupported = result.unsupported();
 
-                failed += result.failed();
+            failed = result.failed();
 
-                pageToken = result.nextPageToken();
+            if ("CANCELLED".equals(result.status())) {
 
-                if (pageToken == null
-                        || pageToken.isBlank()) {
-
-                    completed = true;
-                    break;
-                }
-
-                if (!visitedPageTokens.add(pageToken)) {
-                    break;
-                }
+                return result;
             }
-
-            String status = completed && failed == 0
-                    ? "SUCCESS"
-                    : "PARTIAL";
 
             return finish(
                     connection,
                     userId,
-                    status,
+                    result.status(),
                     scanned,
                     imported,
                     duplicates,
                     unsupported,
-                    failed
+                    failed,
+                    autoApproved
             );
 
         } catch (
@@ -274,13 +290,14 @@ public class GmailSyncService {
                     imported,
                     duplicates,
                     unsupported,
-                    failed
+                    failed,
+                    autoApproved
             );
 
         } catch (RuntimeException ex) {
 
             log.warn(
-                    "Gmail sync failed for userId={}, type={}",
+                    "Gmail sync failed: userId={}, type={}",
                     userId,
                     ex.getClass().getSimpleName()
             );
@@ -293,13 +310,14 @@ public class GmailSyncService {
                     imported,
                     duplicates,
                     unsupported,
-                    failed
+                    failed,
+                    autoApproved
             );
         }
     }
 
 
-    // 4. Retrieve the user's persistent connection
+    // 5. Retrieve Gmail connection
 
     private Connection getConnection(Long userId) {
 
@@ -310,7 +328,8 @@ public class GmailSyncService {
                     g.connection_version,
                     g.last_sync_status
                 FROM gmail_connections g
-                JOIN app_users u ON u.id = g.user_id
+                JOIN app_users u
+                  ON u.id = g.user_id
                 WHERE g.user_id = ?
                 """,
                         (rs, rowNum) -> new Connection(
@@ -323,42 +342,15 @@ public class GmailSyncService {
                                 rs.getString("last_sync_status")
                         ),
                         userId
-                )
-                .stream()
+                ).stream()
                 .findFirst()
                 .orElse(null);
     }
 
 
-    // 5. Check whether sync is still enabled
-
-    private boolean isConnectionCurrent(
-            Long userId,
-            UUID version) {
-
-        Boolean exists = jdbcTemplate.queryForObject("""
-                SELECT EXISTS (
-                    SELECT 1
-                    FROM gmail_connections
-                    WHERE user_id = ?
-                    AND connection_version = ?
-                    AND last_sync_status
-                        <> 'RECONNECT_REQUIRED'
-                )
-                """,
-                Boolean.class,
-                userId,
-                version
-        );
-
-        return Boolean.TRUE.equals(exists);
-    }
-
-
-    // 6. Save result of sync
+    // 6. Save synchronization result
 
     private GmailSyncRunResponse finish(
-
             Connection connection,
             Long userId,
             String status,
@@ -366,7 +358,8 @@ public class GmailSyncService {
             int imported,
             int duplicates,
             int unsupported,
-            int failed) {
+            int failed,
+            int autoApproved) {
 
         int updated = jdbcTemplate.update("""
                 UPDATE gmail_connections
@@ -378,7 +371,7 @@ public class GmailSyncService {
                     END,
                     updated_at = CURRENT_TIMESTAMP
                 WHERE user_id = ?
-                AND connection_version = ?
+                  AND connection_version = ?
                 """,
                 status,
                 status,
@@ -392,22 +385,33 @@ public class GmailSyncService {
                 imported,
                 duplicates,
                 unsupported,
-                failed
+                failed,
+                autoApproved
+        );
+    }
+
+
+    private GmailSyncRunResponse emptyResult(String status) {
+
+        return new GmailSyncRunResponse(
+                status,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
         );
     }
 
 
     private record Connection(
-
             String ownerKey,
-
             String encryptedToken,
-
             UUID version,
-
             String status
-
     ) {
+
         @Override
         public String toString() {
             return "Connection[REDACTED]";

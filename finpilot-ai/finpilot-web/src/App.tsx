@@ -12,6 +12,8 @@ import { api, ApiError, AuthRequired, dateLabel, googleLogin, human, money, mont
   type Dashboard, type SyncRun, type Transaction, type User } from "./api";
 
 import ReviewPage from "./ReviewPage";
+import AutoApprovalPanel from "./AutoApprovalPanel";
+import TransactionTime from "./TransactionTime";
 
 type Page = "overview" | "transactions" | "review" | "connections";
 type Auth = "checking" | "signedOut" | "signedIn" | "error";
@@ -137,7 +139,7 @@ function TransactionTable({ rows, full = false, openAll }: { rows: Transaction[]
       <div className="table-scroll"><table><thead><tr><th>Merchant</th><th>Date</th><th>Category</th><th>Payment</th><th className="amount-cell">Amount</th></tr></thead>
         <tbody>{items.map(row => <tr key={row.id}>
           <td><div className="merchant"><span className={"merchant-icon " + (row.transactionType === "CREDIT" ? "credit" : "")}>{row.transactionType === "CREDIT" ? <ArrowDownLeft size={17}/> : <ArrowUpRight size={17}/>}</span><span><strong>{row.merchant}</strong><small>{human(row.source)}</small></span></div></td>
-          <td className="nowrap">{dateLabel(row.transactionDate)}</td><td><span className="category-pill">{human(row.category)}</span></td><td>{human(row.paymentMethod)}</td>
+          <td className="nowrap"><TransactionTime date={row.transactionDate} source={row.transactionTimeSource} /></td><td><span className="category-pill">{human(row.category)}</span></td><td>{human(row.paymentMethod)}</td>
           <td className={"amount-cell amount " + (row.transactionType === "CREDIT" ? "text-positive" : "")}>{row.transactionType === "CREDIT" ? "+" : "−"}{money(row.amount)}</td>
         </tr>)}</tbody></table></div>}
   </section>;
@@ -259,14 +261,15 @@ function App() {
               <p className="connection-desc">FinPilot reads supported bank transaction alerts when you enable synchronization. Imported transactions remain pending until reviewed.</p>
               <div className="connection-details"><div><span>Automatic sync</span><strong>{data.sync.syncEnabled ? "Enabled" : "Disabled"}</strong></div><div><span>Last successful sync</span><strong>{dateLabel(data.sync.lastSyncAt,true)}</strong></div><div><span>Connection enabled</span><strong>{dateLabel(data.sync.enabledAt,true)}</strong></div><div><span>Background authorization</span><strong>{data.sync.lastSyncStatus === "RECONNECT_REQUIRED" ? "Reconnect required" : data.sync.syncEnabled ? "Enabled" : "Not enabled"}</strong></div></div>
               {data.sync.lastSyncStatus === "RECONNECT_REQUIRED" && <p className="inline-error">Google authorization expired or was revoked. Reconnect, then enable synchronization again.</p>}
-              <div className="connection-actions"><button className="secondary-button" disabled={!!busyAction} onClick={() => googleLogin(true)}><RefreshCw size={16}/> Reconnect Google</button>
-              {data.sync.syncEnabled && data.sync.lastSyncStatus !== "RECONNECT_REQUIRED" ? <button className="danger-button" disabled={!!busyAction} onClick={() => action("disable")}>Disable automatic sync</button> : <button className="primary-button" disabled={!!busyAction} onClick={() => action("enable")}>{busyAction === "enable" ? "Enabling…" : "Enable automatic sync"}</button>}
-              {data.sync.syncEnabled && data.sync.lastSyncStatus === "RECONNECT_REQUIRED" && <button className="danger-button" disabled={!!busyAction} onClick={() => action("disable")}>Disable sync</button>}</div>
+              <div className="connection-actions"><button className="secondary-button" disabled={!!busyAction || reviewBusy} onClick={() => googleLogin(true)}><RefreshCw size={16}/> Reconnect Google</button>
+              {data.sync.syncEnabled && data.sync.lastSyncStatus !== "RECONNECT_REQUIRED" ? <button className="danger-button" disabled={!!busyAction || reviewBusy} onClick={() => action("disable")}>Disable automatic sync</button> : <button className="primary-button" disabled={!!busyAction || reviewBusy} onClick={() => action("enable")}>{busyAction === "enable" ? "Enabling…" : "Enable automatic sync"}</button>}
+              {data.sync.syncEnabled && data.sync.lastSyncStatus === "RECONNECT_REQUIRED" && <button className="danger-button" disabled={!!busyAction || reviewBusy} onClick={() => action("disable")}>Disable sync</button>}</div>
             </section>
             <section className="panel connection-panel"><div className="panel-heading"><div><h2>Last manual run</h2><p>Results from this browser session</p></div><Clock size={20} className="muted"/></div>
               {lastRun ? <><Status enabled={true} status={lastRun.status}/><div className="run-metrics">{[["Scanned",lastRun.scanned],["Imported for review",lastRun.importedForReview],["Duplicates",lastRun.duplicates],["Unsupported",lastRun.unsupported],["Failed",lastRun.failed]].map(([label,value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></> : <Empty icon={<RefreshCw size={25}/>} title="No manual run yet" text="Select Sync now to check matching transaction alerts."/>}
               <div className="secure-note"><ShieldCheck size={19}/><p>Your stored authorization is managed by the backend. OAuth credentials are never sent to this page.</p></div>
             </section>
+            <AutoApprovalPanel onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction}/>
           </div>}
         </>)}
       </div>

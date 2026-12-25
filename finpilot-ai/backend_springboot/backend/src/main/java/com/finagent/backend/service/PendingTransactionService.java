@@ -8,6 +8,7 @@ import com.finagent.backend.entity.PendingTransaction;
 import com.finagent.backend.entity.enums.PendingTransactionStatus;
 import com.finagent.backend.entity.enums.SourceType;
 import com.finagent.backend.repository.PendingTransactionRepository;
+import com.finagent.backend.repository.TransactionRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -18,8 +19,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import com.finagent.backend.repository.TransactionRepository;
-
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Propagation;
 
@@ -40,6 +39,7 @@ public class PendingTransactionService {
 
 
     // 1. Retrieve authenticated user
+
     private String getCurrentOwnerKey() {
 
         Authentication authentication =
@@ -58,6 +58,7 @@ public class PendingTransactionService {
         }
 
         var issuer = user.getIdToken().getIssuer();
+
         String subject = user.getSubject();
 
         if (issuer == null
@@ -75,6 +76,7 @@ public class PendingTransactionService {
 
 
     // 2. Store synthetic transaction for review
+
     public PendingTransactionResponse createSyntheticPendingTransaction() {
 
         String ownerKey = getCurrentOwnerKey();
@@ -82,8 +84,6 @@ public class PendingTransactionService {
         String sourceMessageId =
                 AiServiceClient.SYNTHETIC_MESSAGE_ID;
 
-
-        // Check before calling Gemini again
         Optional<PendingTransaction> existing =
                 pendingTransactionRepository
                         .findByOwnerKeyAndSourceAndSourceMessageId(
@@ -97,7 +97,6 @@ public class PendingTransactionService {
         }
 
 
-        // Call FastAPI and normalize the response
         HybridExtractionResponse extraction =
                 aiServiceClient.extractHybridTestTransaction();
 
@@ -108,38 +107,23 @@ public class PendingTransactionService {
                 );
 
 
-        // Create pending transaction
-        PendingTransaction pending = new PendingTransaction();
-
-        pending.setOwnerKey(ownerKey);
-        pending.setSourceMessageId(candidate.sourceMessageId());
-        pending.setAmount(candidate.amount());
-        pending.setCurrency(candidate.currency());
-        pending.setMerchant(candidate.merchant());
-        pending.setTransactionDate(candidate.transactionDate());
-        pending.setTransactionType(candidate.transactionType());
-        pending.setPaymentMethod(candidate.paymentMethod());
-        pending.setSource(candidate.source());
-        pending.setCategory(candidate.category());
-        pending.setExtractionMethod(candidate.extractionMethod());
-
-        pending.setStatus(
-                PendingTransactionStatus.REVIEW_REQUIRED
-        );
-
-        pending.setSynthetic(true);
-
+        PendingTransaction pending =
+                buildPendingTransaction(
+                        ownerKey,
+                        candidate,
+                        true
+                );
 
         try {
 
             PendingTransaction saved =
-                    pendingTransactionRepository.saveAndFlush(pending);
+                    pendingTransactionRepository
+                            .saveAndFlush(pending);
 
             return mapToResponse(saved);
 
         } catch (DataIntegrityViolationException exception) {
 
-            // Handle concurrent duplicate requests
             return pendingTransactionRepository
                     .findByOwnerKeyAndSourceAndSourceMessageId(
                             ownerKey,
@@ -152,7 +136,8 @@ public class PendingTransactionService {
     }
 
 
-    // 3. Get pending transactions of logged-in user
+    // 3. Get pending transactions of authenticated user
+
     public List<PendingTransactionResponse> getPendingTransactions() {
 
         String ownerKey = getCurrentOwnerKey();
@@ -169,6 +154,7 @@ public class PendingTransactionService {
 
 
     // 4. Convert entity to response DTO
+
     private PendingTransactionResponse mapToResponse(
             PendingTransaction transaction) {
 
@@ -187,9 +173,13 @@ public class PendingTransactionService {
                 transaction.getExtractionMethod(),
                 transaction.getStatus(),
                 transaction.isSynthetic(),
-                transaction.getCreatedAt()
+                transaction.getCreatedAt(),
+                transaction.getTransactionTimeSource()
         );
     }
+
+
+    // 5. Check duplicate transactions
 
     public boolean alreadyExists(
             String ownerKey,
@@ -211,19 +201,21 @@ public class PendingTransactionService {
     }
 
 
+    // 6. Import real Gmail transaction candidate
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Long importRealCandidate(
             String ownerKey,
             TransactionCandidateResponse candidate) {
 
-        if (ownerKey == null ||
-                ownerKey.isBlank() ||
-                candidate == null ||
-                candidate.sourceMessageId() == null ||
-                candidate.sourceMessageId().isBlank() ||
-                candidate.source() != SourceType.GMAIL ||
-                !"RULE_BASED".equals(candidate.extractionMethod()) ||
-                !"REVIEW_REQUIRED".equals(candidate.status())) {
+        if (ownerKey == null
+                || ownerKey.isBlank()
+                || candidate == null
+                || candidate.sourceMessageId() == null
+                || candidate.sourceMessageId().isBlank()
+                || candidate.source() != SourceType.GMAIL
+                || !"RULE_BASED".equals(candidate.extractionMethod())
+                || !"REVIEW_REQUIRED".equals(candidate.status())) {
 
             throw new IllegalArgumentException(
                     "Invalid real transaction candidate"
@@ -237,29 +229,73 @@ public class PendingTransactionService {
             return null;
         }
 
+
+        PendingTransaction pending =
+                buildPendingTransaction(
+                        ownerKey,
+                        candidate,
+                        false
+                );
+
+        PendingTransaction saved =
+                pendingTransactionRepository
+                        .saveAndFlush(pending);
+
+        return saved.getId();
+    }
+
+
+    // 7. Build pending transaction from normalized candidate
+
+    private PendingTransaction buildPendingTransaction(
+            String ownerKey,
+            TransactionCandidateResponse candidate,
+            boolean synthetic) {
+
         PendingTransaction pending = new PendingTransaction();
 
         pending.setOwnerKey(ownerKey);
-        pending.setSourceMessageId(candidate.sourceMessageId());
+
+        pending.setSourceMessageId(
+                candidate.sourceMessageId()
+        );
+
         pending.setAmount(candidate.amount());
+
         pending.setCurrency(candidate.currency());
+
         pending.setMerchant(candidate.merchant());
-        pending.setTransactionDate(candidate.transactionDate());
-        pending.setTransactionType(candidate.transactionType());
-        pending.setPaymentMethod(candidate.paymentMethod());
+
+        pending.setTransactionDate(
+                candidate.transactionDate()
+        );
+
+        pending.setTransactionTimeSource(
+                candidate.transactionTimeSource()
+        );
+
+        pending.setTransactionType(
+                candidate.transactionType()
+        );
+
+        pending.setPaymentMethod(
+                candidate.paymentMethod()
+        );
+
         pending.setSource(candidate.source());
+
         pending.setCategory(candidate.category());
-        pending.setExtractionMethod(candidate.extractionMethod());
+
+        pending.setExtractionMethod(
+                candidate.extractionMethod()
+        );
 
         pending.setStatus(
                 PendingTransactionStatus.REVIEW_REQUIRED
         );
 
-        pending.setSynthetic(false);
+        pending.setSynthetic(synthetic);
 
-        PendingTransaction saved =
-                pendingTransactionRepository.saveAndFlush(pending);
-
-        return saved.getId();
+        return pending;
     }
 }

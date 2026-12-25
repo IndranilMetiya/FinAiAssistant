@@ -1,3 +1,5 @@
+import type { TransactionTimeSource } from "./TransactionTime";
+
 export type Money = number | string;
 export interface User { id: number; name: string; email: string; picture?: string; role: string; }
 export interface Summary {
@@ -9,12 +11,14 @@ export interface Summary {
 export interface Category { category: string; amount: Money; transactionCount: number; }
 export interface Trend { month: string; recordedCredits: Money; recordedDebits: Money; totalExpenses: Money; }
 export interface Transaction {
+  transactionTimeSource?: TransactionTimeSource | null;
   id: number; merchant: string; amount: Money; category: string | null;
   paymentMethod: string | null; transactionType: string; source: string | null; transactionDate: string;
 }
 export const PAYMENT_METHODS = ["UPI", "CREDIT_CARD", "DEBIT_CARD", "BANK_TRANSFER", "WALLET", "CASH", "OTHER", "CARD", "NET_BANKING", "UNKNOWN"] as const;
 export type PaymentMethod = typeof PAYMENT_METHODS[number];
 export interface PendingTransaction {
+  transactionTimeSource?: TransactionTimeSource | null;
   id: number; version: number; sourceMessageId: string; amount: Money; currency: string;
   merchant: string; transactionDate: string; transactionType: "DEBIT" | "CREDIT";
   paymentMethod: PaymentMethod; source: string; category: string; extractionMethod: string;
@@ -23,6 +27,12 @@ export interface PendingTransaction {
 export interface PendingTransactionEdit {
   version: number; amount: number; merchant: string; category: string;
   transactionDate: string; transactionType: "DEBIT" | "CREDIT"; paymentMethod: PaymentMethod;
+}
+export interface PendingRecoveryResponse {
+  status: "COMPLETED" | "PARTIAL" | "RECONNECT_REQUIRED";
+  scanned: number; updated: number; unchanged: number; conflicts: number;
+  unsupported: number; failed: number; timingUpdated: number;
+  merchantsUpdated: number; categoriesUpdated: number; nextAfterId: number | null;
 }
 export interface ApprovalResponse {
   pendingTransactionId: number; approvedTransactionId: number | null;
@@ -86,7 +96,24 @@ async function reviewWrite<T>(path: string, method: "POST" | "PUT", body?: Pendi
   return response.data;
 }
 
+export type AutoApprovalMode = "OFF" | "PREVIEW";
+export interface AutoApprovalSettings {
+  mode: AutoApprovalMode; maxAmount: Money; automaticPostingAvailable: boolean;
+}
+export interface AutoApprovalPreview {
+  mode: AutoApprovalMode; maxAmount: Money; totalPending: number;
+  preliminaryPassed: number; eligibleForAutomaticApproval: number;
+  reasonCounts: Record<string, number>;
+}
+
 export const api = {
+  autoApprovalSettings: (signal?: AbortSignal) =>
+    wrapped<AutoApprovalSettings>("/api/v1/auto-approval/settings", signal),
+  saveAutoApprovalSettings: (mode: AutoApprovalMode, maxAmount: string) =>
+    reviewWrite<AutoApprovalSettings>("/api/v1/auto-approval/settings?" +
+      new URLSearchParams({ mode, maxAmount }).toString(), "POST"),
+  autoApprovalPreview: () =>
+    wrapped<AutoApprovalPreview>("/api/v1/auto-approval/preview"),
   me: (signal?: AbortSignal) => wrapped<User>("/api/v1/auth/me", signal),
   dashboard: async (month: string, signal?: AbortSignal): Promise<Dashboard> => {
     const q = encodeURIComponent(month);
@@ -106,6 +133,8 @@ export const api = {
     reviewWrite<ApprovalResponse>("/api/v1/pending-transactions/" + id + "/approve?version=" + version, "POST"),
   rejectPending: (id: number, version: number) =>
     reviewWrite<PendingTransaction>("/api/v1/pending-transactions/" + id + "/reject?version=" + version, "POST"),
+  recoverPending: (afterId = 0) => reviewWrite<PendingRecoveryResponse>(
+    "/api/v1/pending-transactions/recover?afterId=" + afterId + "&limit=20", "POST"),
   syncNow: () => post<SyncRun>("/api/v1/gmail/sync-now"),
   enableSync: () => post<SyncStatus>("/api/v1/gmail/sync-connection/enable"),
   disableSync: () => post<SyncStatus>("/api/v1/gmail/sync-connection/disable"),

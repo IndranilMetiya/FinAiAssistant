@@ -4,6 +4,7 @@ import com.finagent.backend.entity.enums.PaymentMethod;
 import com.finagent.backend.entity.enums.PendingTransactionStatus;
 import com.finagent.backend.entity.enums.SourceType;
 import com.finagent.backend.entity.enums.TransactionType;
+import com.finagent.backend.entity.enums.TransactionTimeSource;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -64,6 +65,15 @@ public class PendingTransaction {
     @Column(nullable = false)
     private OffsetDateTime transactionDate;
 
+    @Enumerated(EnumType.STRING)
+    @Column(
+            name = "transaction_time_source",
+            nullable = false,
+            length = 32
+    )
+    private TransactionTimeSource transactionTimeSource =
+            TransactionTimeSource.UNKNOWN;
+
     @Column(nullable = false)
     private String category;
 
@@ -110,6 +120,10 @@ public class PendingTransaction {
 
         if (status == null) {
             status = PendingTransactionStatus.REVIEW_REQUIRED;
+        }
+
+        if (transactionTimeSource == null) {
+            transactionTimeSource = TransactionTimeSource.UNKNOWN;
         }
     }
 }

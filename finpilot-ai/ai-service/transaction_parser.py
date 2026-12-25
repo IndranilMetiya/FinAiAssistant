@@ -1,56 +1,657 @@
+import logging
 import re
-from decimal import Decimal
-from datetime import datetime
-from zoneinfo import ZoneInfo
+
+from datetime import datetime, time, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 from email.utils import parseaddr
+from zoneinfo import ZoneInfo
 
 from schemas import EmailRequest, TransactionResponse
 
 
+IST = ZoneInfo("Asia/Kolkata")
+FLAGS = re.IGNORECASE
+logger = logging.getLogger("uvicorn.error")
+
+
+AMOUNT = (
+    r"(?:INR\b|Rs\.?\s*|₹)\s*"
+    r"(?P<amount>\d[\d,]*(?:\.\d{1,2})?)"
+    r"(?![\d,]|\.\d)"
+)
+
+ACTION = (
+    r"(?P<action>debited|credited|spent|paid|"
+    r"received|withdrawn|transferred)"
+)
+
+EVENT_PATTERNS = (
+    re.compile(
+        AMOUNT
+        + r"\s+(?:(?:has been|was|is)\s+)?"
+        + ACTION
+        + r"\b",
+        FLAGS
+    ),
+    re.compile(
+        ACTION
+        + r"\s+(?:(?:by|with|for|of|amount of)\s+)?"
+        + AMOUNT,
+        FLAGS
+    ),
+)
+
+BAD_SUBJECT = re.compile(
+    r"\b(?:otp|one.time password|verification code|"
+    r"failed|declined|unsuccessful|pending|"
+    r"payment request|payment due|bill due|statement|"
+    r"reminder|offer|advertisement|invoice|scheduled)\b",
+    FLAGS
+)
+
+BAD_BODY = re.compile(
+    r"\b(?:transaction|payment|transfer)\s+"
+    r"(?:(?:has|was|is)\s+)?(?:been\s+)?"
+    r"(?:failed|declined|unsuccessful|pending)\b|"
+    r"\b(?:will be|to be)\s+(?:debited|credited)\b|"
+    r"\byour (?:otp|one.time password)\s+is\b",
+    FLAGS
+)
+
+ICICI = re.compile(
+    r"has been used for a transaction of INR\s+"
+    r"(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+"
+    r"on\s+(?P<date>[A-Za-z]{3}\s+\d{1,2},\s+\d{4})"
+    r"\s+at\s+(?P<time>\d{2}:\d{2}:\d{2})\."
+    r"\s+Info:\s+(?P<merchant>.+?)\.(?=\s|$)",
+    FLAGS
+)
+
+DATE = (
+    r"(?:\d{4}-\d{1,2}-\d{1,2}|"
+    r"\d{1,2}[-/]\d{1,2}[-/](?:\d{4}|\d{2})|"
+    r"[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}|"
+    r"\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})"
+)
+
+DATE_PATTERN = re.compile(
+    r"\b(?:on\s+|(?:transaction\s+)?date\s*:\s*)"
+    r"(?P<date>" + DATE + r")(?![\w/-])"
+    r"(?:\s+(?:(?:at\s+)|(?:time\s*:\s*))?"
+    r"(?P<time>\d{1,2}:\d{2}(?::\d{2})?"
+    r"(?:\s*[AP]M)?)"
+    r"(?:\s*(?P<zone>IST|UTC|GMT|Z|"
+    r"[+-]\d{2}:?\d{2}))?)?",
+    FLAGS
+)
+
+DATE_FORMATS = (
+    "%Y-%m-%d",
+    "%d-%m-%Y",
+    "%d/%m/%Y",
+    "%d-%m-%y",
+    "%d/%m/%y",
+    "%b %d, %Y",
+    "%B %d, %Y",
+    "%b %d %Y",
+    "%B %d %Y",
+    "%d %b %Y",
+    "%d %B %Y",
+)
+
+INSTRUMENT = re.compile(
+    r"\b(?:UPI|NEFT|IMPS|RTGS|bank account|"
+    r"account|a/c|credit card|debit card|"
+    r"card ending|card no|ATM)\b",
+    FLAGS
+)
+
+UNKNOWN = "UNKNOWN MERCHANT"
+
+NAME_END = (
+    r"(?=\s+(?:on|at|via|using|through|"
+    r"ref(?:erence)?|txn|utr|date|time|"
+    r"available balance|balance|"
+    r"UPI (?:ID|transaction)|VPA|"
+    r"merchant\s*(?:name|:)|"
+    r"payee\s*(?:name|:)|"
+    r"beneficiary\s*(?:name|:)|"
+    r"recipient\s*(?:name|:)|"
+    r"remitter\s*(?:name|:)|"
+    r"sender\s*(?:name|:)|"
+    r"important note|if you)\b|"
+    r"[;|]|\.(?:\s|$)|$)"
+)
+
+
+# 1. Diagnostic logging
+
+def reject(reason: str):
+
+    logger.info("PARSER_REJECTED: reason=%s", reason)
+
+    return None
+
+
+# 2. Validate amount
+
+def parse_amount(value: str) -> Decimal:
+
+    if not re.fullmatch(
+        r"(?:\d+|\d{1,3}(?:,\d{3})+|"
+        r"\d{1,2}(?:,\d{2})*,\d{3})"
+        r"(?:\.\d{1,2})?",
+        value
+    ):
+        raise ValueError("Invalid amount")
+
+    amount = Decimal(value.replace(",", ""))
+
+    if (
+        not amount.is_finite()
+        or not 0 < amount < Decimal("10000000000000")
+    ):
+        raise ValueError("Unsupported amount")
+
+    return amount
+
+
+# 3. Identify payment method
+
+def payment_method(body: str) -> str:
+
+    patterns = (
+        (r"\b(?:UPI|VPA)\b", "UPI"),
+        (
+            r"\b(?:NEFT|IMPS|RTGS|bank transfer)\b",
+            "BANK_TRANSFER"
+        ),
+        (r"\bcredit\s+card\b", "CREDIT_CARD"),
+        (r"\b(?:debit\s+card|ATM)\b", "DEBIT_CARD"),
+    )
+
+    for pattern, method in patterns:
+
+        if re.search(pattern, body, FLAGS):
+            return method
+
+    return "OTHER"
+
+
+# 4. Extract transaction date and time
+
+def transaction_time(
+    text: str,
+    received_at_ms: int | None = None
+) -> tuple[datetime, str] | None:
+
+    match = DATE_PATTERN.search(text)
+
+    if match is None:
+        return None
+
+    day = None
+
+    for fmt in DATE_FORMATS:
+
+        try:
+
+            day = datetime.strptime(
+                match["date"],
+                fmt
+            ).date()
+
+            break
+
+        except ValueError:
+            pass
+
+    if day is None:
+        return None
+
+
+    # No transaction time provided by the bank.
+
+    if match["time"] is None:
+
+        # Use Gmail arrival time only if the transaction
+        # date and email arrival date are the same.
+
+        if received_at_ms is not None:
+
+            try:
+
+                received = (
+                    datetime(
+                        1970, 1, 1,
+                        tzinfo=timezone.utc
+                    )
+                    + timedelta(
+                        milliseconds=received_at_ms
+                    )
+                ).astimezone(IST)
+
+                if received.date() == day:
+
+                    return received, "EMAIL_RECEIVED"
+
+            except (ValueError, OverflowError):
+                pass
+
+        # Keep the original transaction date.
+        # Do not invent an exact transaction time.
+
+        return (
+            datetime.combine(
+                day,
+                time.min,
+                tzinfo=IST
+            ),
+            "DATE_ONLY"
+        )
+
+
+    # Actual transaction time is available.
+
+    clock = re.sub(
+        r"\s*([AP]M)$",
+        r" \1",
+        match["time"].upper()
+    ).strip()
+
+    zone = (match["zone"] or "IST").upper()
+
+    try:
+
+        tz = IST if zone == "IST" else (
+            ZoneInfo("UTC")
+            if zone in ("UTC", "GMT", "Z")
+            else datetime.strptime(zone, "%z").tzinfo
+        )
+
+    except ValueError:
+        return None
+
+    for fmt in (
+        "%I:%M:%S %p",
+        "%I:%M %p",
+        "%H:%M:%S",
+        "%H:%M"
+    ):
+
+        try:
+
+            parsed = datetime.strptime(
+                clock,
+                fmt
+            ).time()
+
+            return (
+                datetime.combine(
+                    day,
+                    parsed,
+                    tzinfo=tz
+                ),
+                "BANK_REPORTED"
+            )
+
+        except ValueError:
+            pass
+
+    return None
+
+
+# 5. Validate merchant name
+
+def clean_name(value: str) -> str | None:
+
+    name = value.strip(" .,:;-")
+
+    name = re.sub(
+        r"\s*\([^()]*@[^()]*\)\s*$",
+        "",
+        name
+    ).strip()
+
+    if (
+        not name
+        or len(name) > 255
+        or "@" in name
+        or re.search(
+            r"\*{2,}|\bX{3,}\w*\b",
+            name,
+            FLAGS
+        )
+        or not re.search(r"[A-Za-z]", name)
+        or re.match(
+            r"(?:your\b|a/c\b|account\b|"
+            r"card\b|bank account\b|VPA\b|"
+            r"UPI\b|XX+\d|\d{1,2}:\d{2})",
+            name,
+            FLAGS
+        )
+        or name.upper() in {
+            "UNKNOWN",
+            "UNKNOWN MERCHANT",
+            "NA",
+            "N/A"
+        }
+    ):
+        return None
+
+    return name
+
+
+# 6. Extract merchant or counterparty
+
+def counterparty(text: str, direction: str) -> str:
+
+    if direction == "CREDIT":
+
+        name_labels = (
+            r"(?:remitter|sender|payer)"
+            r"(?:\s+name)?\s*:"
+        )
+
+        other_labels = (
+            r"(?:received\s+from|credited\s+from)"
+        )
+
+        link = r"from"
+
+    else:
+
+        name_labels = (
+            r"(?:merchant|payee|beneficiary|recipient)"
+            r"(?:\s+name)?\s*:"
+        )
+
+        other_labels = r"(?:info\s*:|paid\s+to)"
+
+        link = r"(?:to|at)"
+
+    for labels in (name_labels, other_labels):
+
+        matches = list(
+            re.finditer(
+                r"\b" + labels + r"\s*(.+?)" + NAME_END,
+                text,
+                FLAGS
+            )
+        )
+
+        if matches:
+
+            names = {
+                name
+                for match in matches
+                if (name := clean_name(match[1]))
+            }
+
+            if len(names) == 1:
+
+                return names.pop()
+
+            return UNKNOWN
+
+    for match in re.finditer(
+        r"\b" + link + r"\s+(.+?)" + NAME_END,
+        text,
+        FLAGS
+    ):
+
+        candidate = match[1]
+
+        name = clean_name(candidate)
+
+        if name:
+            return name
+
+        if "@" in candidate or "*" in candidate:
+
+            return UNKNOWN
+
+    return UNKNOWN
+
+
+# 7. Construct normalized transaction
+
+def make_transaction(
+    email,
+    amount,
+    date,
+    merchant,
+    direction,
+    method,
+    time_source
+):
+
+    if merchant == UNKNOWN:
+
+        logger.info("PARSER_MERCHANT_UNKNOWN")
+
+    logger.info(
+        "PARSER_TRANSACTION_TIME_SOURCE: source=%s",
+        time_source
+    )
+
+    return TransactionResponse(
+
+        sourceMessageId=email.id,
+
+        amount=amount,
+
+        currency="INR",
+
+        merchant=merchant,
+
+        transactionDate=date,
+
+        transactionType=direction,
+
+        paymentMethod=method,
+
+        source="GMAIL",
+
+        transactionTimeSource=time_source
+    )
+
+
+# 8. Main extraction engine
+
 def extract_transaction(
-        email: EmailRequest
+    email: EmailRequest
 ) -> TransactionResponse | None:
+
+    body = re.sub(
+        r"\s+",
+        " ",
+        email.body
+    ).strip()
 
     sender = parseaddr(email.sender)[1].lower()
 
-    if sender != "credit_cards@icici.bank.in":
-        return None
+    if "@" not in sender:
+        return reject("INVALID_SENDER")
 
-    if "transaction alert" not in email.subject.lower():
-        return None
+    if BAD_SUBJECT.search(email.subject):
+        return reject("EXCLUDED_SUBJECT")
 
-    pattern = (
-        r"has been used for a transaction of INR\s+"
-        r"(?P<amount>[\d,]+(?:\.\d{1,2})?)\s+"
-        r"on\s+(?P<date>[A-Za-z]{3}\s+\d{1,2},\s+\d{4})"
-        r"\s+at\s+(?P<time>\d{2}:\d{2}:\d{2})\."
-        r"\s+Info:\s+(?P<merchant>.+?)\.(?=\s|$)"
-    )
+    if BAD_BODY.search(body):
+        return reject("EXCLUDED_BODY")
 
-    match = re.search(pattern, email.body, re.IGNORECASE)
+    try:
 
-    if not match:
-        return None
+        # Existing ICICI format with actual transaction time.
 
-    amount = Decimal(
-        match.group("amount").replace(",", "")
-    )
+        if (
+            sender == "credit_cards@icici.bank.in"
+            and "transaction alert" in email.subject.lower()
+        ):
 
-    if amount <= 0:
-        return None
+            match = ICICI.search(body)
 
-    transaction_date = datetime.strptime(
-        f"{match.group('date')} {match.group('time')}",
-        "%b %d, %Y %H:%M:%S"
-    ).replace(tzinfo=ZoneInfo("Asia/Kolkata"))
+            if match:
 
-    return TransactionResponse(
-        sourceMessageId=email.id,
-        amount=amount,
-        currency="INR",
-        merchant=match.group("merchant").strip(),
-        transactionDate=transaction_date,
-        transactionType="DEBIT",
-        paymentMethod="CREDIT_CARD",
-        source="GMAIL"
-    )
+                date = datetime.strptime(
+                    f"{match['date']} {match['time']}",
+                    "%b %d, %Y %H:%M:%S"
+                ).replace(tzinfo=IST)
+
+                return make_transaction(
+                    email,
+                    parse_amount(match["amount"]),
+                    date,
+                    clean_name(match["merchant"]) or UNKNOWN,
+                    "DEBIT",
+                    "CREDIT_CARD",
+                    "BANK_REPORTED"
+                )
+
+
+        # Generic multi-bank extraction.
+
+        matches = sorted(
+            (
+                match
+                for pattern in EVENT_PATTERNS
+                for match in pattern.finditer(body)
+            ),
+            key=lambda match: match.start()
+        )
+
+        if not matches:
+
+            return reject("NO_AMOUNT_ACTION_MATCH")
+
+        if len(matches) != 1:
+
+            return reject("AMBIGUOUS_TRANSACTION")
+
+        match = matches[0]
+
+        action = match["action"].lower()
+
+        context = body[
+            max(0, match.start() - 100):
+            match.end() + 240
+        ]
+
+        if not INSTRUMENT.search(context):
+
+            return reject("NO_PAYMENT_CONTEXT")
+
+
+        # Determine transaction direction.
+
+        if action in ("paid", "received", "transferred"):
+
+            before = body[
+                max(0, match.start() - 30):
+                match.start()
+            ]
+
+            after = body[
+                match.end():
+                match.end() + 80
+            ]
+
+            you = bool(
+                re.search(
+                    r"\byou\s+(?:have\s+)?$",
+                    before,
+                    FLAGS
+                )
+            )
+
+            incoming = bool(
+                re.match(
+                    r"\s+(?:in|into|to)\s+your\s+"
+                    r"(?:bank\s+)?account\b",
+                    after,
+                    FLAGS
+                )
+            )
+
+            outgoing = bool(
+                re.match(
+                    r"\s+from\s+your\s+"
+                    r"(?:bank\s+)?account\b",
+                    after,
+                    FLAGS
+                )
+            )
+
+            if incoming:
+
+                if you and action in ("paid", "transferred"):
+
+                    return reject("AMBIGUOUS_DIRECTION")
+
+                direction = "CREDIT"
+
+            elif outgoing:
+
+                if action == "received":
+
+                    return reject("AMBIGUOUS_DIRECTION")
+
+                direction = "DEBIT"
+
+            elif you:
+
+                direction = (
+                    "CREDIT"
+                    if action == "received"
+                    else "DEBIT"
+                )
+
+            else:
+
+                return reject("AMBIGUOUS_DIRECTION")
+
+        else:
+
+            direction = (
+                "CREDIT"
+                if action == "credited"
+                else "DEBIT"
+            )
+
+
+        # Extract transaction date and resolve its time.
+
+        remaining = body[
+            match.end():
+            match.end() + 240
+        ]
+
+        date_result = transaction_time(
+            remaining,
+            email.receivedAtEpochMillis
+        )
+
+        if date_result is None:
+
+            return reject("TRANSACTION_DATE_NOT_FOUND")
+
+        date, time_source = date_result
+
+        merchant = counterparty(
+            remaining,
+            direction
+        )
+
+        return make_transaction(
+            email,
+            parse_amount(match["amount"]),
+            date,
+            merchant,
+            direction,
+            payment_method(context),
+            time_source
+        )
+
+    except (ValueError, InvalidOperation):
+
+        return reject("INVALID_TRANSACTION_VALUE")

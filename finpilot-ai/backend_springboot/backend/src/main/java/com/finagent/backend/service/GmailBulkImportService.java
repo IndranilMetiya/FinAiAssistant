@@ -1,5 +1,8 @@
 package com.finagent.backend.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import com.finagent.backend.client.RuleOnlyAiClient;
 import com.finagent.backend.dto.response.GmailBulkImportResponse;
 import com.finagent.backend.dto.response.GmailMessageDetailsResponse;
@@ -8,20 +11,26 @@ import com.finagent.backend.dto.response.HybridExtractionResponse;
 import com.finagent.backend.dto.response.TransactionCandidateResponse;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
+import java.io.IOException;
+import java.sql.SQLException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class GmailBulkImportService {
 
     private final GmailService gmailService;
@@ -32,24 +41,167 @@ public class GmailBulkImportService {
 
     private final PendingTransactionService pendingTransactionService;
 
-    private static final String GMAIL_QUERY =
-            "from:credit_cards@icici.bank.in " +
-                    "subject:\"Transaction alert\" newer_than:90d";
+    private final ObjectMapper objectMapper;
 
+
+    // 1. Processing stages
+
+    private enum ProcessingStage {
+
+        DUPLICATE_CHECK,
+
+        GMAIL_FETCH,
+
+        EMAIL_VALIDATION,
+
+        PYTHON_EXTRACTION,
+
+        NORMALIZATION,
+
+        DATABASE_SAVE
+    }
+
+
+    // 2. Existing bulk import endpoint
 
     public GmailBulkImportResponse importTransactions(
+
             String accessToken,
+
             String ownerKey,
+
             int limit,
+
             String pageToken) {
 
-        GmailMessageListResponse page =
-                gmailService.getMessages(
-                        accessToken,
-                        limit,
-                        GMAIL_QUERY,
-                        pageToken
-                );
+        return importQuery(
+
+                accessToken,
+
+                ownerKey,
+
+                limit,
+
+                pageToken,
+
+                GmailTransactionFilter.initialQuery()
+        );
+    }
+
+
+    // 3. Import from a fixed timestamp
+
+    public GmailBulkImportResponse importSince(
+
+            String accessToken,
+
+            String ownerKey,
+
+            int limit,
+
+            String pageToken,
+
+            Instant after) {
+
+        return importQuery(
+
+                accessToken,
+
+                ownerKey,
+
+                limit,
+
+                pageToken,
+
+                GmailTransactionFilter.querySince(after)
+        );
+    }
+
+
+    // 4. Import specific Gmail message IDs
+
+    public GmailBulkImportResponse importMessageIds(
+
+            String accessToken,
+
+            String ownerKey,
+
+            List<String> messageIds) {
+
+        return importIds(
+
+                accessToken,
+
+                ownerKey,
+
+                messageIds,
+
+                null,
+
+                null
+        );
+    }
+
+
+    // 5. Retrieve Gmail candidates
+
+    private GmailBulkImportResponse importQuery(
+
+            String accessToken,
+
+            String ownerKey,
+
+            int limit,
+
+            String pageToken,
+
+            String query) {
+
+
+        GmailMessageListResponse page;
+
+        try {
+
+            page = gmailService.getMessages(
+
+                    accessToken,
+
+                    limit,
+
+                    query,
+
+                    pageToken
+            );
+
+
+        } catch (RestClientResponseException ex) {
+
+            log.warn(
+
+                    "GMAIL_LIST_FAILED: httpStatus={}, exception={}",
+
+                    ex.getStatusCode().value(),
+
+                    ex.getClass().getSimpleName()
+            );
+
+            throw ex;
+
+
+        } catch (RestClientException ex) {
+
+            log.warn(
+
+                    "GMAIL_LIST_FAILED: exception={}, cause={}",
+
+                    ex.getClass().getSimpleName(),
+
+                    rootCauseType(ex)
+            );
+
+            throw ex;
+        }
+
 
         if (page == null) {
 
@@ -58,235 +210,757 @@ public class GmailBulkImportService {
             );
         }
 
+
         List<GmailMessageListResponse.GmailMessage> messages =
+
                 page.messages() == null
+
                         ? List.of()
+
                         : page.messages();
 
+
+        List<String> messageIds = messages.stream()
+
+                .map(message ->
+                        message == null
+                                ? null
+                                : message.id()
+                )
+
+                .toList();
+
+
+        return importIds(
+
+                accessToken,
+
+                ownerKey,
+
+                messageIds,
+
+                page.nextPageToken(),
+
+                page.resultSizeEstimate()
+        );
+    }
+
+
+    // 6. Process each message independently
+
+    private GmailBulkImportResponse importIds(
+
+            String accessToken,
+
+            String ownerKey,
+
+            List<String> messageIds,
+
+            String nextPageToken,
+
+            Long resultSizeEstimate) {
+
+
         List<GmailBulkImportResponse.Item> items =
+
                 new ArrayList<>();
+
 
         Set<String> seenMessageIds = new HashSet<>();
 
         int imported = 0;
+
         int duplicates = 0;
+
         int unsupported = 0;
+
         int failed = 0;
 
 
-        for (var message : messages) {
-
-            String messageId = message.id();
-
-            if (messageId == null || messageId.isBlank()) {
-
-                failed++;
-
-                items.add(new GmailBulkImportResponse.Item(
-                        messageId,
-                        "FAILED",
-                        null,
-                        "Invalid message ID"
-                ));
-
-                continue;
-            }
-
-            try {
-
-                // 1. Check duplicates
-
-                if (!seenMessageIds.add(messageId) ||
-                        pendingTransactionService.alreadyExists(
-                                ownerKey,
-                                messageId
-                        )) {
-
-                    duplicates++;
-
-                    items.add(new GmailBulkImportResponse.Item(
-                            messageId,
-                            "SKIPPED_DUPLICATE",
-                            null,
-                            "Already imported"
-                    ));
-
-                    continue;
-                }
+        for (String messageId : messageIds) {
 
 
-                // 2. Fetch email details
+            GmailBulkImportResponse.Item item = processMessage(
 
-                GmailMessageDetailsResponse email =
-                        gmailService.getMessageDetails(
-                                accessToken,
-                                messageId
-                        );
+                    accessToken,
 
-                if (email == null ||
-                        !messageId.equals(email.id())) {
+                    ownerKey,
 
-                    throw new RestClientException(
-                            "Invalid Gmail message response"
-                    );
-                }
+                    messageId,
 
-                if (email.body() == null ||
-                        email.body().isBlank() ||
-                        email.body().length() > 50000 ||
-                        email.sender() == null ||
-                        email.subject() == null ||
-                        email.date() == null) {
-
-                    unsupported++;
-
-                    items.add(new GmailBulkImportResponse.Item(
-                            messageId,
-                            "UNSUPPORTED",
-                            null,
-                            "Missing or unsupported email content"
-                    ));
-
-                    continue;
-                }
+                    seenMessageIds
+            );
 
 
-                // 3. Extract and validate locally
-
-                HybridExtractionResponse extraction =
-                        ruleOnlyAiClient.extractRuleCandidate(email);
-
-                if (!"RULE_BASED".equals(extraction.method()) ||
-                        !"EXTRACTED".equals(extraction.status()) ||
-                        !"PASSED".equals(extraction.validationStatus()) ||
-                        extraction.data() == null ||
-                        !Boolean.TRUE.equals(
-                                extraction.data().isTransaction()
-                        ) ||
-                        !messageId.equals(
-                                extraction.data().sourceMessageId()
-                        )) {
-
-                    throw new IllegalArgumentException(
-                            "Invalid extraction result"
-                    );
-                }
+            items.add(item);
 
 
-                // 4. Normalize the transaction
+            switch (item.status()) {
 
-                TransactionCandidateResponse candidate =
-                        transactionCandidateMapper.normalize(
-                                extraction,
-                                messageId
-                        );
+                case "REVIEW_REQUIRED" -> imported++;
 
+                case "SKIPPED_DUPLICATE" -> duplicates++;
 
-                // 5. Save pending transaction independently
+                case "UNSUPPORTED" -> unsupported++;
 
-                Long pendingId =
-                        pendingTransactionService.importRealCandidate(
-                                ownerKey,
-                                candidate
-                        );
-
-                if (pendingId == null) {
-
-                    duplicates++;
-
-                    items.add(new GmailBulkImportResponse.Item(
-                            messageId,
-                            "SKIPPED_DUPLICATE",
-                            null,
-                            "Already imported"
-                    ));
-
-                    continue;
-                }
-
-                imported++;
-
-                items.add(new GmailBulkImportResponse.Item(
-                        messageId,
-                        "REVIEW_REQUIRED",
-                        pendingId,
-                        null
-                ));
-
-            } catch (
-                    HttpClientErrorException.UnprocessableEntity ex
-            ) {
-
-                unsupported++;
-
-                items.add(new GmailBulkImportResponse.Item(
-                        messageId,
-                        "UNSUPPORTED",
-                        null,
-                        "Unsupported transaction email"
-                ));
-
-            } catch (DataIntegrityViolationException ex) {
-
-                // Recheck after the failed insert is rolled back
-
-                if (pendingTransactionService.alreadyExists(
-                        ownerKey, messageId)) {
-
-                    duplicates++;
-
-                    items.add(new GmailBulkImportResponse.Item(
-                            messageId,
-                            "SKIPPED_DUPLICATE",
-                            null,
-                            "Concurrent duplicate import"
-                    ));
-
-                } else {
-
-                    failed++;
-
-                    items.add(new GmailBulkImportResponse.Item(
-                            messageId,
-                            "FAILED",
-                            null,
-                            "Database constraint violation"
-                    ));
-                }
-
-            } catch (IllegalArgumentException ex) {
-
-                unsupported++;
-
-                items.add(new GmailBulkImportResponse.Item(
-                        messageId,
-                        "UNSUPPORTED",
-                        null,
-                        "Transaction validation failed"
-                ));
-
-            } catch (RestClientException | DataAccessException ex) {
-
-                failed++;
-
-                items.add(new GmailBulkImportResponse.Item(
-                        messageId,
-                        "FAILED",
-                        null,
-                        "Transaction processing failed"
-                ));
+                default -> failed++;
             }
         }
 
-        return new GmailBulkImportResponse(
-                messages.size(),
+
+        log.info(
+
+                "GMAIL_IMPORT_PAGE: scanned={}, imported={}, "
+                        + "duplicates={}, unsupported={}, failed={}",
+
+                messageIds.size(),
+
                 imported,
+
                 duplicates,
+
                 unsupported,
+
+                failed
+        );
+
+
+        return new GmailBulkImportResponse(
+
+                messageIds.size(),
+
+                imported,
+
+                duplicates,
+
+                unsupported,
+
                 failed,
-                page.nextPageToken(),
-                page.resultSizeEstimate(),
+
+                nextPageToken,
+
+                resultSizeEstimate,
+
                 items
+        );
+    }
+
+
+    // 7. Individual message processing
+
+    private GmailBulkImportResponse.Item processMessage(
+
+            String accessToken,
+
+            String ownerKey,
+
+            String messageId,
+
+            Set<String> seenMessageIds) {
+
+
+        if (messageId == null || messageId.isBlank()) {
+
+            return failed(
+                    messageId,
+                    "Invalid message ID"
+            );
+        }
+
+
+        ProcessingStage stage =
+
+                ProcessingStage.DUPLICATE_CHECK;
+
+
+        try {
+
+
+            // A. Duplicate prevention
+
+            if (
+
+                    !seenMessageIds.add(messageId)
+
+                            || pendingTransactionService.alreadyExists(
+
+                            ownerKey,
+
+                            messageId
+                    )
+            ) {
+
+                return duplicate(messageId);
+            }
+
+
+            // B. Retrieve Gmail details
+
+            stage = ProcessingStage.GMAIL_FETCH;
+
+
+            GmailMessageDetailsResponse email =
+
+                    gmailService.getMessageDetails(
+
+                            accessToken,
+
+                            messageId
+                    );
+
+
+            if (
+
+                    email == null
+
+                            || !messageId.equals(email.id())
+            ) {
+
+                log.warn(
+                        "GMAIL_FETCH_FAILED: invalid response"
+                );
+
+                return failed(
+                        messageId,
+                        "Invalid Gmail response"
+                );
+            }
+
+
+            // C. Validate email
+
+            stage = ProcessingStage.EMAIL_VALIDATION;
+
+
+            if (
+
+                    email.body() == null
+
+                            || email.body().isBlank()
+
+                            || email.body().length() > 50000
+
+                            || email.date() == null
+
+                            || email.date().isBlank()
+            ) {
+
+                return unsupported(
+
+                        messageId,
+
+                        "Missing or unsupported email content"
+                );
+            }
+
+
+            if (
+
+                    !GmailTransactionFilter.isCandidate(
+
+                            email.sender(),
+
+                            email.subject()
+                    )
+            ) {
+
+                return unsupported(
+
+                        messageId,
+
+                        "Not a financial email candidate"
+                );
+            }
+
+
+            // D. Call Python rule-based extraction
+
+            stage = ProcessingStage.PYTHON_EXTRACTION;
+
+
+            HybridExtractionResponse extraction =
+
+                    ruleOnlyAiClient.extractRuleCandidate(
+                            email
+                    );
+
+
+            if (
+
+                    extraction == null
+
+                            || !"RULE_BASED".equals(extraction.method())
+
+                            || !"EXTRACTED".equals(extraction.status())
+
+                            || !"PASSED".equals(extraction.validationStatus())
+
+                            || extraction.data() == null
+
+                            || !Boolean.TRUE.equals(
+                            extraction.data().isTransaction()
+                    )
+
+                            || !messageId.equals(
+                            extraction.data().sourceMessageId()
+                    )
+            ) {
+
+                log.warn(
+                        "PYTHON_EXTRACTION_FAILED: invalid response"
+                );
+
+                return failed(
+
+                        messageId,
+
+                        "Invalid extraction response"
+                );
+            }
+
+
+            // E. Normalize transaction
+
+            stage = ProcessingStage.NORMALIZATION;
+
+
+            TransactionCandidateResponse candidate =
+
+                    transactionCandidateMapper.normalize(
+
+                            extraction,
+
+                            messageId
+                    );
+
+
+            // F. Save pending transaction
+
+            stage = ProcessingStage.DATABASE_SAVE;
+
+
+            Long pendingId =
+
+                    pendingTransactionService.importRealCandidate(
+
+                            ownerKey,
+
+                            candidate
+                    );
+
+
+            if (pendingId == null) {
+
+                return duplicate(messageId);
+            }
+
+
+            return new GmailBulkImportResponse.Item(
+
+                    messageId,
+
+                    "REVIEW_REQUIRED",
+
+                    pendingId,
+
+                    null
+            );
+
+
+        } catch (RestClientResponseException ex) {
+
+
+            int httpStatus = ex.getStatusCode().value();
+
+
+            // Gmail message deleted or unavailable
+
+            if (
+
+                    stage == ProcessingStage.GMAIL_FETCH
+
+                            && httpStatus == 404
+            ) {
+
+                return unsupported(
+
+                        messageId,
+
+                        "Email no longer available"
+                );
+            }
+
+
+            // Genuine unsupported Python extraction
+
+            if (
+
+                    stage == ProcessingStage.PYTHON_EXTRACTION
+
+                            && httpStatus == 422
+
+                            && isKnownUnsupportedResponse(ex)
+            ) {
+
+                return unsupported(
+
+                        messageId,
+
+                        "Unsupported transaction format"
+                );
+            }
+
+
+            // Unexpected HTTP error
+
+            log.warn(
+
+                    "TRANSACTION_HTTP_FAILED: stage={}, "
+                            + "httpStatus={}, exception={}",
+
+                    stage,
+
+                    httpStatus,
+
+                    ex.getClass().getSimpleName()
+            );
+
+
+            return failed(
+
+                    messageId,
+
+                    stage.name() + "_HTTP_" + httpStatus
+            );
+
+
+        } catch (DataIntegrityViolationException ex) {
+
+
+            // Concurrent duplicate insertion
+
+            if (stage == ProcessingStage.DATABASE_SAVE) {
+
+                try {
+
+                    if (
+                            pendingTransactionService.alreadyExists(
+
+                                    ownerKey,
+
+                                    messageId
+                            )
+                    ) {
+
+                        return duplicate(messageId);
+                    }
+
+
+                } catch (RuntimeException recheckException) {
+
+                    log.warn(
+
+                            "DUPLICATE_RECHECK_FAILED: exception={}",
+
+                            recheckException.getClass().getSimpleName()
+                    );
+                }
+            }
+
+
+            log.warn(
+
+                    "TRANSACTION_DATABASE_FAILED: stage={}, "
+                            + "sqlState={}, exception={}",
+
+                    stage,
+
+                    sqlState(ex),
+
+                    ex.getClass().getSimpleName()
+            );
+
+
+            return failed(
+
+                    messageId,
+
+                    "Database constraint violation"
+            );
+
+
+        } catch (DataAccessException ex) {
+
+
+            log.warn(
+
+                    "TRANSACTION_DATABASE_FAILED: stage={}, "
+                            + "sqlState={}, exception={}, cause={}",
+
+                    stage,
+
+                    sqlState(ex),
+
+                    ex.getClass().getSimpleName(),
+
+                    rootCauseType(ex)
+            );
+
+
+            return failed(
+
+                    messageId,
+
+                    stage.name() + "_DATABASE_ERROR"
+            );
+
+
+        } catch (IllegalArgumentException ex) {
+
+
+            if (stage == ProcessingStage.NORMALIZATION) {
+
+                log.debug(
+
+                        "TRANSACTION_VALIDATION_REJECTED: stage={}",
+
+                        stage
+                );
+
+
+                return unsupported(
+
+                        messageId,
+
+                        "Transaction normalization rejected"
+                );
+            }
+
+
+            log.warn(
+
+                    "TRANSACTION_ARGUMENT_FAILED: stage={}, exception={}",
+
+                    stage,
+
+                    ex.getClass().getSimpleName()
+            );
+
+
+            return failed(
+
+                    messageId,
+
+                    stage.name() + "_INVALID_ARGUMENT"
+            );
+
+
+        } catch (RestClientException ex) {
+
+
+            log.warn(
+
+                    "TRANSACTION_NETWORK_FAILED: stage={}, "
+                            + "exception={}, cause={}",
+
+                    stage,
+
+                    ex.getClass().getSimpleName(),
+
+                    rootCauseType(ex)
+            );
+
+
+            return failed(
+
+                    messageId,
+
+                    stage.name() + "_NETWORK_ERROR"
+            );
+
+
+        } catch (RuntimeException ex) {
+
+
+            log.warn(
+
+                    "TRANSACTION_UNEXPECTED_FAILED: stage={}, "
+                            + "exception={}, cause={}",
+
+                    stage,
+
+                    ex.getClass().getSimpleName(),
+
+                    rootCauseType(ex)
+            );
+
+
+            return failed(
+
+                    messageId,
+
+                    stage.name() + "_UNEXPECTED_ERROR"
+            );
+        }
+    }
+
+
+    // 8. Distinguish unsupported emails from
+    // FastAPI request validation errors
+
+    private boolean isKnownUnsupportedResponse(
+
+            RestClientResponseException exception) {
+
+
+        try {
+
+            JsonNode response = objectMapper.readTree(
+
+                    exception.getResponseBodyAsByteArray()
+            );
+
+
+            if (response == null) {
+
+                return false;
+            }
+
+
+            JsonNode detail = response.path("detail");
+
+
+            if (!detail.isTextual()) {
+
+                return false;
+            }
+
+
+            String message = detail.asText();
+
+
+            return
+
+                    "Unsupported transaction email".equals(message)
+
+                            || "Invalid transaction format".equals(message)
+
+                            || "Transaction validation failed".equals(message);
+
+
+        } catch (IOException ex) {
+
+            return false;
+        }
+    }
+
+
+    // 9. Safe error diagnostics
+
+    private String rootCauseType(Throwable exception) {
+
+        Throwable root = exception;
+
+        for (int i = 0; i < 10; i++) {
+
+            if (
+
+                    root.getCause() == null
+
+                            || root.getCause() == root
+            ) {
+
+                break;
+            }
+
+            root = root.getCause();
+        }
+
+
+        return root.getClass().getSimpleName();
+    }
+
+
+    private String sqlState(Throwable exception) {
+
+        Throwable current = exception;
+
+        for (
+
+                int i = 0;
+
+                current != null && i < 10;
+
+                i++
+        ) {
+
+            if (current instanceof SQLException sqlException) {
+
+                return sqlException.getSQLState();
+            }
+
+
+            current = current.getCause();
+        }
+
+
+        return "UNKNOWN";
+    }
+
+
+    // 10. Response helpers
+
+    private GmailBulkImportResponse.Item duplicate(
+
+            String messageId) {
+
+        return new GmailBulkImportResponse.Item(
+
+                messageId,
+
+                "SKIPPED_DUPLICATE",
+
+                null,
+
+                "Already imported"
+        );
+    }
+
+
+    private GmailBulkImportResponse.Item unsupported(
+
+            String messageId,
+
+            String reason) {
+
+        return new GmailBulkImportResponse.Item(
+
+                messageId,
+
+                "UNSUPPORTED",
+
+                null,
+
+                reason
+        );
+    }
+
+
+    private GmailBulkImportResponse.Item failed(
+
+            String messageId,
+
+            String reason) {
+
+        return new GmailBulkImportResponse.Item(
+
+                messageId,
+
+                "FAILED",
+
+                null,
+
+                reason
         );
     }
 }

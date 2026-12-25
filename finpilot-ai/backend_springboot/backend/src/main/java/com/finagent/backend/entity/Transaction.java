@@ -3,6 +3,8 @@ package com.finagent.backend.entity;
 import com.finagent.backend.entity.enums.PaymentMethod;
 import com.finagent.backend.entity.enums.SourceType;
 import com.finagent.backend.entity.enums.TransactionType;
+import com.finagent.backend.entity.enums.TransactionTimeSource;
+
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -30,13 +32,29 @@ public class Transaction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "owner_key", length = 512, updatable = false)
+    @Column(
+            name = "owner_key",
+            length = 512,
+            updatable = false
+    )
     private String ownerKey;
 
-    @Column(name = "source_message_id", length = 255)
+    @Column(
+            name = "source_message_id",
+            length = 255
+    )
     private String sourceMessageId;
 
     private LocalDateTime transactionDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(
+            name = "transaction_time_source",
+            nullable = false,
+            length = 32
+    )
+    private TransactionTimeSource transactionTimeSource =
+            TransactionTimeSource.UNKNOWN;
 
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal amount;
@@ -65,6 +83,11 @@ public class Transaction {
 
     @PrePersist
     public void prePersist() {
+
         createdAt = LocalDateTime.now();
+
+        if (transactionTimeSource == null) {
+            transactionTimeSource = TransactionTimeSource.UNKNOWN;
+        }
     }
 }
