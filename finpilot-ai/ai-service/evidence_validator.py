@@ -1,46 +1,35 @@
+"""Amount evidence from transaction phrases, not arbitrary balances or limits."""
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
-
-currency = r"(?:INR|Rs\.?|₹)"
-
-amount = r"(?P<amount>\d[\d,]*(?:\.\d{1,2})?)(?![\d,]|\.\d)"
-
-patterns = [
-    rf"{currency}\s*{amount}\s+(?:was\s+)?(?:debited|credited|spent|paid)\b",
-
-    rf"\btransaction\s+of\s+{currency}\s*{amount}"
-]
+CURRENCY = r"(?:INR\b|Rs\.?|₹)"
+AMOUNT = r"(?P<amount>\d[\d,]*(?:\.\d{1,2})?)(?![\d,]|\.\d)"
+ACTION = r"(?:debited|credited|spent|paid|received|withdrawn|transferred)"
+PATTERNS = (
+    re.compile(rf"{CURRENCY}\s*{AMOUNT}\s+(?:(?:has been|was|is)\s+)?{ACTION}\b", re.I),
+    re.compile(rf"\b{ACTION}\s+(?:(?:by|with|for|of|amount of)\s+)?{CURRENCY}\s*{AMOUNT}", re.I),
+    re.compile(rf"\bhas been used for a transaction of\s+{CURRENCY}\s*{AMOUNT}", re.I),
+)
+VALID_NUMBER = re.compile(r"(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2})?")
 
 
 def verify_amount_evidence(email_body, extracted_amount):
-
-    candidates = set()
-
-    for pattern in patterns:
-
-        matches = re.finditer(
-            pattern,
-            email_body,
-            re.IGNORECASE
-        )
-
-        for match in matches:
-
-            value = match.group("amount")
-            value = value.replace(",", "")
-
-            candidates.add(Decimal(value))
-
-    if not candidates:
+    text = " ".join((email_body or "").split())
+    matches = {}
+    try:
+        expected = Decimal(str(extracted_amount))
+        if not expected.is_finite() or expected <= 0:
+            return "MISMATCH"
+        for pattern in PATTERNS:
+            for match in pattern.finditer(text):
+                raw = match["amount"]
+                if not VALID_NUMBER.fullmatch(raw):
+                    return "AMBIGUOUS"
+                matches[match.span("amount")] = Decimal(raw.replace(",", ""))
+    except (InvalidOperation, ValueError, TypeError):
+        return "MISMATCH"
+    if not matches:
         return "NOT_FOUND"
-
-    if len(candidates) > 1:
+    if len(matches) != 1:
         return "AMBIGUOUS"
-
-    expected_amount = Decimal(str(extracted_amount))
-
-    if expected_amount in candidates:
-        return "MATCHED"
-
-    return "MISMATCH"
+    return "MATCHED" if next(iter(matches.values())) == expected else "MISMATCH"

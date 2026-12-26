@@ -22,6 +22,12 @@ const reasons: Record<string, string> = {
   AMOUNT_OUTSIDE_LIMIT: "Amount outside your limit",
   TIME_NOT_BANK_REPORTED: "Exact bank-reported time unavailable",
   PREVIOUSLY_EDITED: "Previously changed or recovered",
+  ELIGIBLE: "Passed verification at import",
+  AMOUNT_EVIDENCE_REQUIRED: "Amount evidence was not matched",
+  SOURCE_NOT_VERIFIED: "Independent signature verification unavailable",
+  POSSIBLE_DUPLICATE: "Possible repeated bank transaction",
+  LEARNED_CATEGORY_CHANGED: "Learned category differs from the bank extraction",
+  IMPORT_DECISION_REVIEW: "Original import requires review",
   SOURCE_EVIDENCE_UNAVAILABLE: "Passed preliminary checks; source evidence still required",
 };
 
@@ -29,6 +35,7 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy 
   const authRef = useRef(onAuthExpired);
   authRef.current = onAuthExpired;
   const [settings, setSettings] = useState<AutoApprovalSettings | null>(null);
+  const [consent, setConsent] = useState(false);
   const [mode, setMode] = useState<AutoApprovalMode>("OFF");
   const [limit, setLimit] = useState("2000");
   const [preview, setPreview] = useState<AutoApprovalPreview | null>(null);
@@ -72,8 +79,8 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy 
 
   async function run(kind: "save" | "preview") {
     if (locked || running.current || !settings) return;
-    if (kind === "save" && (!changed || !validLimit)) return;
-    if (kind === "preview" && (changed || settings.mode !== "PREVIEW")) return;
+    if (kind === "save" && (!changed || !validLimit || (mode === "AUTOMATIC" && (!settings.automaticPostingAvailable || !consent)))) return;
+    if (kind === "preview" && (changed || settings.mode === "OFF")) return;
     running.current = true;
     setBusy(kind);
     onBusy(true);
@@ -103,7 +110,7 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy 
         <div><h2>Smart automatic approval</h2><p>Approval preferences and eligibility checks</p></div>
       </div>
     </div>
-    <p className="connection-desc">Preview only. Financial records stay unchanged, and every imported transaction still requires review.</p>
+    <p className="connection-desc">Verified ICICI credit-card alerts may qualify for automatic posting. Other alerts, ambiguous data and historical records stay in review.</p>
     {loading ? <p role="status">Loading preferences…</p> : !settings ? <>
       {error && <p className="inline-error" role="alert">{error}</p>}
       <button className="secondary-button" disabled={externalBusy} onClick={() => setRevision(v => v + 1)}>Retry</button>
@@ -111,9 +118,10 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy 
       <form onSubmit={e => { e.preventDefault(); void run("save"); }}>
         <fieldset className="review-form-grid" disabled={locked} style={{ margin: "16px 0" }}>
           <label>Approval mode
-            <select value={mode} onChange={e => { setMode(e.target.value as AutoApprovalMode); setPreview(null); setSaved(false); }}>
+            <select value={mode} onChange={e => { setMode(e.target.value as AutoApprovalMode); setPreview(null); setSaved(false); setConsent(false); }}>
               <option value="OFF">Off — manual review</option>
               <option value="PREVIEW">Preview — no automatic posting</option>
+              <option value="AUTOMATIC" disabled={!settings.automaticPostingAvailable}>Automatic — verified new alerts</option>
             </select>
           </label>
           <label>Maximum per transaction (INR)
@@ -122,9 +130,14 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy 
           </label>
         </fieldset>
         {!validLimit && <p className="inline-error" role="alert">Enter an amount between ₹0.01 and ₹10,000, with at most two decimal places.</p>}
+        {!settings.automaticPostingAvailable && <p className="connection-desc">Automatic posting is disabled on the server until the verification pilot is tested.</p>}
+        {mode === "AUTOMATIC" && <label style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "14px 0", fontSize: 13 }}>
+          <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} disabled={locked}/>
+          I understand eligible new alerts will enter my confirmed ledger without manual approval.
+        </label>}
         <div className="connection-actions">
-          <button type="submit" className="primary-button" disabled={locked || !changed || !validLimit}>{busy === "save" ? "Saving…" : "Save preferences"}</button>
-          <button type="button" className="secondary-button" disabled={locked || changed || settings.mode !== "PREVIEW"}
+          <button type="submit" className="primary-button" disabled={locked || !changed || !validLimit || (mode === "AUTOMATIC" && (!settings.automaticPostingAvailable || !consent))}>{busy === "save" ? "Saving…" : "Save preferences"}</button>
+          <button type="button" className="secondary-button" disabled={locked || changed || settings.mode === "OFF"}
             onClick={() => void run("preview")}><RefreshCw size={16} className={busy === "preview" ? "spin" : ""}/>{busy === "preview" ? "Checking…" : "Run preview"}</button>
         </div>
       </form>
@@ -136,7 +149,7 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy 
         <div className="run-metrics" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
           <div><span>Pending checked</span><strong>{preview.totalPending}</strong></div>
           <div><span>Passed preliminary checks</span><strong>{preview.preliminaryPassed}</strong></div>
-          <div><span>Automatic approval eligible</span><strong>{preview.eligibleForAutomaticApproval}</strong></div>
+          <div><span>Eligible at import</span><strong>{preview.eligibleForAutomaticApproval}</strong></div>
         </div>
         <div className="connection-details" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
           {Object.entries(preview.reasonCounts).map(([reason, count]) => <div key={reason} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
@@ -144,7 +157,7 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy 
           </div>)}
           {preview.totalPending === 0 && <span>No pending transactions to check.</span>}
         </div>
-        <div className="secure-note"><CircleAlert size={18}/><p>No transactions were approved. Sender authentication and amount evidence must be verified before automatic posting can be enabled.</p></div>
+        <div className="secure-note"><CircleAlert size={18}/><p>Preview does not approve any transaction. Eligibility is a historical snapshot; only new verified alerts can post automatically.</p></div>
       </div>}
     </>}
   </section>;

@@ -1,0 +1,186 @@
+package com.finagent.backend.service;
+
+import com.finagent.backend.dto.response.TransactionCandidateResponse;
+import com.finagent.backend.entity.PendingTransaction;
+import com.finagent.backend.entity.Transaction;
+import com.finagent.backend.entity.enums.*;
+import com.finagent.backend.repository.PendingTransactionRepository;
+import com.finagent.backend.repository.TransactionRepository;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.Objects;
+
+@Service
+@RequiredArgsConstructor
+public class SmartTransactionImportService {
+    private static final ZoneId IST = ZoneId.of("Asia/Kolkata");
+
+    private final PendingTransactionRepository pendingRepository;
+    private final TransactionRepository transactionRepository;
+    private final PendingTransactionService pendingService;
+    private final AutoApprovalService preferences;
+    private final MerchantLearningService learning;
+    private final JdbcTemplate jdbcTemplate;
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public ImportResult importCandidate(String ownerKey, TransactionCandidateResponse candidate,
+                                        String amountEvidence, BankAlertVerificationService.Verification verification) {
+        if (ownerKey == null || ownerKey.isBlank() || candidate == null
+                || candidate.sourceMessageId() == null || candidate.sourceMessageId().isBlank()
+                || candidate.source() != SourceType.GMAIL
+                || !"RULE_BASED".equals(candidate.extractionMethod())
+                || !"REVIEW_REQUIRED".equals(candidate.status())) {
+            throw new IllegalArgumentException("Invalid real import");
+        }
+
+        // Serialize import and preference updates for this account.
+        Long userId = preferences.lockOwner(ownerKey);
+        var settings = preferences.loadSettings(userId);
+        if (pendingService.alreadyExists(ownerKey, candidate.sourceMessageId())) return null;
+
+        String fingerprint = verification.fingerprint();
+        boolean verified = "VERIFIED_DKIM".equals(verification.status())
+                && fingerprint != null && fingerprint.matches("[0-9a-f]{64}");
+        if (verified) {
+            Long count = jdbcTemplate.queryForObject("""
+                    SELECT COUNT(*) FROM transaction_import_evidence
+                    WHERE owner_key = ? AND signed_message_fingerprint = ?
+                    """, Long.class, ownerKey, fingerprint);
+            if (count != null && count > 0) return null;
+        }
+
+        String category = candidate.category();
+        if (candidate.transactionType() == TransactionType.DEBIT) {
+            category = learning.apply(ownerKey, candidate.merchant(), category);
+        }
+
+        String decision = preferences.preliminaryReason(candidate, settings.maxAmount());
+        if ("ELIGIBLE".equals(decision)) {
+            if (!Objects.equals(category, candidate.category())) decision = "LEARNED_CATEGORY_CHANGED";
+            else if (!"MATCHED".equals(amountEvidence)) decision = "AMOUNT_EVIDENCE_REQUIRED";
+            else if (!verified) decision = "SOURCE_NOT_VERIFIED";
+            else if (hasNearbyTransaction(ownerKey, candidate)) decision = "POSSIBLE_DUPLICATE";
+        }
+        boolean post = "ELIGIBLE".equals(decision)
+                && "AUTOMATIC".equals(settings.mode()) && settings.automaticPostingAvailable();
+
+        PendingTransaction p = new PendingTransaction();
+        p.setOwnerKey(ownerKey);
+        p.setSourceMessageId(candidate.sourceMessageId());
+        p.setAmount(candidate.amount());
+        p.setCurrency(candidate.currency());
+        p.setMerchant(candidate.merchant());
+        p.setTransactionDate(candidate.transactionDate());
+        p.setTransactionTimeSource(candidate.transactionTimeSource());
+        p.setTransactionType(candidate.transactionType());
+        p.setPaymentMethod(candidate.paymentMethod());
+        p.setSource(candidate.source());
+        p.setCategory(category);
+        p.setExtractionMethod(candidate.extractionMethod());
+        p.setStatus(PendingTransactionStatus.REVIEW_REQUIRED);
+        p.setSynthetic(false);
+        p = pendingRepository.saveAndFlush(p);
+
+        if (post) {
+            Transaction transaction = new Transaction();
+            transaction.setOwnerKey(ownerKey);
+            transaction.setSourceMessageId(p.getSourceMessageId());
+            transaction.setAmount(p.getAmount());
+            transaction.setMerchant(p.getMerchant());
+            transaction.setCategory(p.getCategory());
+            transaction.setPaymentMethod(p.getPaymentMethod());
+            transaction.setTransactionType(p.getTransactionType());
+            transaction.setSource(p.getSource());
+            transaction.setTransactionDate(p.getTransactionDate().atZoneSameInstant(IST).toLocalDateTime());
+            transaction.setTransactionTimeSource(p.getTransactionTimeSource());
+            transaction.setDescription("Automatic approval - verified bank alert");
+            transaction.setSynthetic(false);
+            Transaction saved = transactionRepository.saveAndFlush(transaction);
+            p.setStatus(PendingTransactionStatus.APPROVED);
+            p.setApprovedTransaction(saved);
+            p.setReviewedAt(Instant.now());
+            pendingRepository.saveAndFlush(p);
+        }
+
+        String evidence = java.util.Set.of("MATCHED", "MISMATCH", "AMBIGUOUS", "NOT_FOUND", "NOT_CHECKED")
+                .contains(amountEvidence == null ? "NOT_CHECKED" : amountEvidence)
+                ? (amountEvidence == null ? "NOT_CHECKED" : amountEvidence) : "NOT_CHECKED";
+        jdbcTemplate.update("""
+                INSERT INTO transaction_import_evidence(
+                    pending_id, owner_key, amount_evidence_status, source_verification_status,
+                    signed_message_fingerprint, decision_reason
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """, p.getId(), ownerKey, evidence, verification.status(),
+                verified ? fingerprint : null, post ? "AUTO_APPROVED" : decision);
+
+        return new ImportResult(p.getId(), post);
+    }
+
+    // Move a ledger row created by automatic approval back to manual review.
+    @Transactional
+    public void reopenAutoApproved(String ownerKey, Long transactionId) {
+        preferences.lockOwner(ownerKey);
+        Long pendingId = jdbcTemplate.query("""
+                SELECT p.id FROM pending_transactions p
+                JOIN transaction_import_evidence e ON e.pending_id = p.id
+                WHERE p.owner_key = ? AND p.approved_transaction_id = ?
+                AND p.status = 'APPROVED' AND p.synthetic = false
+                AND e.decision_reason = 'AUTO_APPROVED'
+                """, (rs, row) -> rs.getLong("id"), ownerKey, transactionId)
+                .stream().findFirst().orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Automatically approved transaction not found"));
+
+        PendingTransaction p = pendingRepository.findByIdAndOwnerKey(pendingId, ownerKey)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Pending transaction not found"));
+        Transaction confirmed = p.getApprovedTransaction();
+        if (p.getStatus() != PendingTransactionStatus.APPROVED || confirmed == null
+                || !Objects.equals(confirmed.getId(), transactionId)
+                || !Objects.equals(confirmed.getOwnerKey(), ownerKey) || confirmed.isSynthetic()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT, "Transaction changed; refresh and try again");
+        }
+
+        p.setApprovedTransaction(null);
+        p.setStatus(PendingTransactionStatus.REVIEW_REQUIRED);
+        p.setReviewedAt(null);
+        pendingRepository.saveAndFlush(p);
+        transactionRepository.delete(confirmed);
+        transactionRepository.flush();
+        jdbcTemplate.update("""
+                UPDATE transaction_import_evidence
+                SET decision_reason = 'REOPENED_BY_USER'
+                WHERE pending_id = ? AND owner_key = ?
+                """, pendingId, ownerKey);
+    }
+
+    private boolean hasNearbyTransaction(String ownerKey, TransactionCandidateResponse c) {
+        var start = c.transactionDate().minusMinutes(5);
+        var end = c.transactionDate().plusMinutes(5);
+        Long count = jdbcTemplate.queryForObject("""
+                SELECT (
+                    SELECT COUNT(*) FROM pending_transactions
+                    WHERE owner_key = ? AND synthetic = false AND amount = ?
+                    AND transaction_type = 'DEBIT'
+                    AND transaction_date BETWEEN ? AND ?
+                ) + (
+                    SELECT COUNT(*) FROM transactions
+                    WHERE owner_key = ? AND synthetic = false AND amount = ?
+                    AND transaction_type = 'DEBIT'
+                    AND transaction_date BETWEEN ? AND ?
+                )
+                """, Long.class, ownerKey, c.amount(), start, end,
+                ownerKey, c.amount(), start.atZoneSameInstant(IST).toLocalDateTime(),
+                end.atZoneSameInstant(IST).toLocalDateTime());
+        return count != null && count > 0;
+    }
+
+    public record ImportResult(Long pendingId, boolean autoApproved) {}
+}

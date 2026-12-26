@@ -34,6 +34,8 @@ public class PendingTransactionReviewService {
 
     private final TransactionRepository transactionRepository;
 
+    private final MerchantLearningService merchantLearningService;
+
 
     // 1. Create synthetic review test data
 
@@ -331,6 +333,9 @@ public class PendingTransactionReviewService {
 
         PendingTransaction savedPending =
                 saveReviewedPending(pending);
+
+        // Learn only after an explicit manual approval, in the same transaction.
+        merchantLearningService.learnApproved(savedPending);
 
         return mapApprovalResponse(savedPending);
     }

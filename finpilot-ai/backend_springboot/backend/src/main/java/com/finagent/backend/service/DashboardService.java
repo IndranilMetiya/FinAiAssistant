@@ -53,6 +53,12 @@ public class DashboardService {
                     )
                     """;
 
+    private static final String INVESTMENT_CATEGORY =
+            CATEGORY + " IN ('INVESTMENT_PURCHASE', 'INVESTMENT_REDEMPTION')";
+
+    private static final String NON_EXPENSE_CATEGORY =
+            "(" + TRANSFER_CATEGORY + ") OR (" + INVESTMENT_CATEGORY + ")";
+
     private static final String PERIOD_FILTER = """
             FROM transactions
             WHERE owner_key = :ownerKey
@@ -97,6 +103,21 @@ public class DashboardService {
                 Long.class
         );
 
+        var noticeParams = new MapSqlParameterSource("ownerKey", account.ownerKey())
+                .addValue("noticeStart", month.atDay(1).atStartOfDay(REPORT_ZONE).toOffsetDateTime())
+                .addValue("noticeEnd", month.plusMonths(1).atDay(1).atStartOfDay(REPORT_ZONE).toOffsetDateTime());
+        Long noticeCount = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM investment_notices
+                WHERE owner_key = :ownerKey AND received_at >= :noticeStart AND received_at < :noticeEnd
+                """, noticeParams, Long.class);
+        var notices = jdbcTemplate.query("""
+                SELECT id, institution, notice_type, received_at FROM investment_notices
+                WHERE owner_key = :ownerKey AND received_at >= :noticeStart AND received_at < :noticeEnd
+                ORDER BY received_at DESC, id DESC LIMIT 10
+                """, noticeParams, (rs, n) -> new DashboardResponse.InvestmentNotice(
+                rs.getLong("id"), rs.getString("institution"), rs.getString("notice_type"),
+                rs.getObject("received_at", OffsetDateTime.class)));
+
         String sql = """
                 SELECT
 
@@ -118,11 +139,21 @@ public class DashboardService {
                         AND (%s)
                     ), 0) AS transfers_out,
 
+                    COALESCE(SUM(amount) FILTER (
+                        WHERE transaction_type = 'CREDIT' AND (%s)
+                    ), 0) AS investments_in,
+
+                    COALESCE(SUM(amount) FILTER (
+                        WHERE transaction_type = 'DEBIT' AND (%s)
+                    ), 0) AS investments_out,
+
                     COUNT(*) AS transaction_count
 
                 """.formatted(
                 TRANSFER_CATEGORY,
-                TRANSFER_CATEGORY
+                TRANSFER_CATEGORY,
+                INVESTMENT_CATEGORY,
+                INVESTMENT_CATEGORY
         ) + PERIOD_FILTER;
 
         return jdbcTemplate.queryForObject(
@@ -142,19 +173,24 @@ public class DashboardService {
                     BigDecimal transfersOut =
                             rs.getBigDecimal("transfers_out");
 
+                    BigDecimal investmentsIn = rs.getBigDecimal("investments_in");
+                    BigDecimal investmentsOut = rs.getBigDecimal("investments_out");
+
                     return new DashboardResponse.Summary(
                             month.toString(),
                             CURRENCY,
                             REPORT_ZONE.getId(),
                             credits,
                             debits,
-                            debits.subtract(transfersOut),
+                            debits.subtract(transfersOut).subtract(investmentsOut),
                             transfersIn,
                             transfersOut,
                             credits.subtract(debits),
                             rs.getLong("transaction_count"),
                             pendingCount == null
-                                    ? 0 : pendingCount
+                                    ? 0 : pendingCount,
+                            investmentsIn, investmentsOut,
+                            noticeCount == null ? 0 : noticeCount, notices
                     );
                 }
         );
@@ -187,7 +223,7 @@ public class DashboardService {
                 GROUP BY 1
                 ORDER BY total_amount DESC,
                          expense_category ASC
-                """.formatted(TRANSFER_CATEGORY);
+                """.formatted(NON_EXPENSE_CATEGORY);
 
         return jdbcTemplate.query(
                 sql,
@@ -250,7 +286,7 @@ public class DashboardService {
                         AND NOT (%s)
                     ), 0) AS expenses
 
-                """.formatted(TRANSFER_CATEGORY)
+                """.formatted(NON_EXPENSE_CATEGORY)
 
                 + PERIOD_FILTER
 
@@ -339,7 +375,15 @@ public class DashboardService {
                     payment_method,
                     transaction_type,
                     source,
-                    transaction_date
+                    transaction_date,
+                    transaction_time_source,
+                    EXISTS (
+                        SELECT 1 FROM pending_transactions p
+                        JOIN transaction_import_evidence e ON e.pending_id = p.id
+                        WHERE p.approved_transaction_id = transactions.id
+                        AND p.owner_key = transactions.owner_key
+                        AND p.status = 'APPROVED' AND e.decision_reason = 'AUTO_APPROVED'
+                    ) AS automatically_approved
                 """.formatted(CATEGORY)
 
                 + PERIOD_FILTER
@@ -374,7 +418,9 @@ public class DashboardService {
                                                 LocalDateTime.class
                                         )
                                         .atZone(REPORT_ZONE)
-                                        .toOffsetDateTime()
+                                        .toOffsetDateTime(),
+                                rs.getString("transaction_time_source"),
+                                rs.getBoolean("automatically_approved")
                         )
         );
     }

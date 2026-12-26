@@ -7,10 +7,14 @@ export interface Summary {
   recordedCredits: Money; recordedDebits: Money; totalExpenses: Money;
   transfersIn: Money; transfersOut: Money; netCashFlow: Money;
   transactionCount: number; pendingReviewCount: number;
+  investmentsIn?: Money; investmentsOut?: Money; investmentNoticeCount?: number; investmentNotices?: InvestmentNotice[];
 }
+export interface InvestmentNotice { id: number; institution: string; noticeType: string; receivedAt: string; }
+export interface InvestmentBackfill { scanned: number; captured: number; duplicates: number; skipped: number; failed: number; nextPageToken: string | null; retryPage: boolean; }
 export interface Category { category: string; amount: Money; transactionCount: number; }
 export interface Trend { month: string; recordedCredits: Money; recordedDebits: Money; totalExpenses: Money; }
 export interface Transaction {
+  automaticallyApproved?: boolean;
   transactionTimeSource?: TransactionTimeSource | null;
   id: number; merchant: string; amount: Money; category: string | null;
   paymentMethod: string | null; transactionType: string; source: string | null; transactionDate: string;
@@ -39,7 +43,7 @@ export interface ApprovalResponse {
   version: number; status: string; reviewedAt: string; synthetic: boolean;
 }
 export interface SyncStatus { syncEnabled: boolean; lastSyncStatus: string; enabledAt: string | null; lastSyncAt: string | null; }
-export interface SyncRun { status: string; scanned: number; importedForReview: number; duplicates: number; unsupported: number; failed: number; }
+export interface SyncRun { autoApproved?: number; status: string; scanned: number; importedForReview: number; duplicates: number; unsupported: number; failed: number; }
 export interface Dashboard { summary: Summary; categories: Category[]; trend: Trend[]; recent: Transaction[]; sync: SyncStatus; }
 interface Envelope<T> { success: boolean; message?: string; data: T; }
 interface Csrf { headerName: string; token: string; }
@@ -96,7 +100,7 @@ async function reviewWrite<T>(path: string, method: "POST" | "PUT", body?: Pendi
   return response.data;
 }
 
-export type AutoApprovalMode = "OFF" | "PREVIEW";
+export type AutoApprovalMode = "OFF" | "PREVIEW" | "AUTOMATIC";
 export interface AutoApprovalSettings {
   mode: AutoApprovalMode; maxAmount: Money; automaticPostingAvailable: boolean;
 }
@@ -107,6 +111,11 @@ export interface AutoApprovalPreview {
 }
 
 export const api = {
+  reopenAutoApproved: (transactionId: number) =>
+    reviewWrite<boolean>("/api/v1/auto-approval/reopen/" + transactionId, "POST"),
+  backfillInvestmentNotices: (pageToken?: string | null) =>
+    reviewWrite<InvestmentBackfill>("/api/v1/investment-notices/backfill" +
+      (pageToken ? "?pageToken=" + encodeURIComponent(pageToken) : ""), "POST"),
   autoApprovalSettings: (signal?: AbortSignal) =>
     wrapped<AutoApprovalSettings>("/api/v1/auto-approval/settings", signal),
   saveAutoApprovalSettings: (mode: AutoApprovalMode, maxAmount: string) =>

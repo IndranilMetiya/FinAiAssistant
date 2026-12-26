@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Activity, ArrowDownLeft, ArrowRight, ArrowUpRight, BarChart3, Calendar,
   CheckCircle, ChevronRight, CircleAlert, Clock, Inbox, LayoutDashboard,
@@ -9,7 +9,7 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { api, ApiError, AuthRequired, dateLabel, googleLogin, human, money, monthLabel, monthNow,
-  type Dashboard, type SyncRun, type Transaction, type User } from "./api";
+  type Dashboard, type SyncRun, type Transaction, type User, type InvestmentBackfill } from "./api";
 
 import ReviewPage from "./ReviewPage";
 import AutoApprovalPanel from "./AutoApprovalPanel";
@@ -89,7 +89,7 @@ function Charts({ data }: { data: Dashboard }) {
   const total = categories.reduce((sum, row) => sum + row.value, 0);
   const hasTrend = trend.some(row => row.credits !== 0 || row.expenses !== 0);
   return <div className="chart-grid">
-    <section className="panel chart-panel"><div className="panel-heading"><div><h2>Monthly activity</h2><p>Recorded credits and non-transfer expenses · 6 months</p></div><BarChart3 size={20} className="muted"/></div>
+    <section className="panel chart-panel"><div className="panel-heading"><div><h2>Monthly activity</h2><p>Recorded credits and ordinary expenses · 6 months</p></div><BarChart3 size={20} className="muted"/></div>
       {hasTrend ? <div className="chart">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={trend} margin={{ left: 5, right: 8, top: 10, bottom: 0 }} barCategoryGap="27%">
@@ -104,7 +104,7 @@ function Charts({ data }: { data: Dashboard }) {
         </ResponsiveContainer>
       </div> : <Empty icon={<BarChart3 size={26}/>} title="No recorded activity yet" text="Reviewed transactions will populate your monthly trends."/>}
     </section>
-    <section className="panel chart-panel"><div className="panel-heading"><div><h2>Spending breakdown</h2><p>Excludes transfers and self-transfers</p></div><Wallet size={20} className="muted"/></div>
+    <section className="panel chart-panel"><div className="panel-heading"><div><h2>Spending breakdown</h2><p>Excludes transfers and investments</p></div><Wallet size={20} className="muted"/></div>
       {categories.length ? <>
       <div className="donut-wrap"><div className="donut">
         <ResponsiveContainer width="100%" height="100%">
@@ -122,7 +122,8 @@ function Charts({ data }: { data: Dashboard }) {
   </div>;
 }
 
-function TransactionTable({ rows, full = false, openAll }: { rows: Transaction[]; full?: boolean; openAll?: () => void }) {
+function TransactionTable({ rows, full = false, openAll, onReopen, busy = false }: { rows: Transaction[]; full?: boolean; openAll?: () => void; onReopen?: (id: number) => void; busy?: boolean }) {
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [direction, setDirection] = useState("ALL");
   const filtered = rows.filter(row =>
@@ -138,10 +139,60 @@ function TransactionTable({ rows, full = false, openAll }: { rows: Transaction[]
     {items.length === 0 ? <Empty icon={<Inbox size={28}/>} title={rows.length ? "No matching transactions" : "No confirmed transactions"} text={rows.length ? "Try a different search or filter." : "After a transaction is reviewed and confirmed, it appears here."}/> :
       <div className="table-scroll"><table><thead><tr><th>Merchant</th><th>Date</th><th>Category</th><th>Payment</th><th className="amount-cell">Amount</th></tr></thead>
         <tbody>{items.map(row => <tr key={row.id}>
-          <td><div className="merchant"><span className={"merchant-icon " + (row.transactionType === "CREDIT" ? "credit" : "")}>{row.transactionType === "CREDIT" ? <ArrowDownLeft size={17}/> : <ArrowUpRight size={17}/>}</span><span><strong>{row.merchant}</strong><small>{human(row.source)}</small></span></div></td>
+          <td><div className="merchant"><span className={"merchant-icon " + (row.transactionType === "CREDIT" ? "credit" : "")}>{row.transactionType === "CREDIT" ? <ArrowDownLeft size={17}/> : <ArrowUpRight size={17}/>}</span><span><strong>{row.merchant}</strong><small>{human(row.source)}{row.automaticallyApproved ? " · Auto-approved" : ""}</small></span></div></td>
           <td className="nowrap"><TransactionTime date={row.transactionDate} source={row.transactionTimeSource} /></td><td><span className="category-pill">{human(row.category)}</span></td><td>{human(row.paymentMethod)}</td>
-          <td className={"amount-cell amount " + (row.transactionType === "CREDIT" ? "text-positive" : "")}>{row.transactionType === "CREDIT" ? "+" : "−"}{money(row.amount)}</td>
+          <td className={"amount-cell amount " + (row.transactionType === "CREDIT" ? "text-positive" : "")}>{row.transactionType === "CREDIT" ? "+" : "−"}{money(row.amount)}
+          {full && onReopen && row.automaticallyApproved && <div style={{ marginTop: 8 }}>
+            {confirming === row.id ? <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+              <small style={{ color: "#657267" }}>Remove from confirmed totals?</small>
+              <button className="secondary-button" disabled={busy} onClick={() => { setConfirming(null); onReopen(row.id); }}>Return to review</button>
+              <button className="text-button" disabled={busy} onClick={() => setConfirming(null)}>Cancel</button>
+            </div> : <button className="text-button" disabled={busy} onClick={() => setConfirming(row.id)}>Review again</button>}
+          </div>}</td>
         </tr>)}</tbody></table></div>}
+  </section>;
+}
+
+function InvestmentScanPanel({ onBusy, onAuthExpired, externalBusy }: {
+  onBusy: (value: boolean) => void; onAuthExpired: () => void; externalBusy: boolean;
+}) {
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [last, setLast] = useState<InvestmentBackfill | null>(null);
+  const [captured, setCaptured] = useState(0);
+  const [error, setError] = useState("");
+  const running = useRef(false);
+  async function scan() {
+    if (running.current || externalBusy) return;
+    running.current = true; setBusy(true); onBusy(true); setError("");
+    try {
+      const result = await api.backfillInvestmentNotices(cursor);
+      setLast(result); setCaptured(v => v + result.captured);
+      if (!result.retryPage) {
+        setCursor(result.nextPageToken);
+        setDone(!result.nextPageToken);
+      }
+    } catch (err) {
+      if (err instanceof AuthRequired) onAuthExpired();
+      else setError(err instanceof ApiError ? err.message : "Unable to scan investment notices.");
+    } finally {
+      running.current = false; setBusy(false); onBusy(false);
+    }
+  }
+  return <section className="panel connection-panel" style={{ gridColumn: "1 / -1" }}>
+    <div className="panel-heading"><div><h2>Find past investment confirmations</h2><p>Scan the last 90 days, one page at a time.</p></div><Mail size={20}/></div>
+    <p className="connection-desc">Find SIP, purchase and redemption confirmation notices. This does not approve transactions or change the incremental Gmail checkpoint.</p>
+    <div className="connection-actions" style={{ marginTop: 15 }}>
+      <button className="primary-button" disabled={busy || externalBusy || done} onClick={() => void scan()}>
+        {busy ? "Scanning…" : done ? "Scan complete" : last?.retryPage ? "Retry page" : last ? "Scan next page" : "Start scan"}
+      </button>
+      {done && <button className="secondary-button" disabled={busy || externalBusy} onClick={() => { setCursor(null); setDone(false); setLast(null); setCaptured(0); }}>Scan again</button>}
+    </div>
+    {last && <div className="run-metrics"><div><span>Notices captured this session</span><strong>{captured}</strong></div><div><span>Last page scanned</span><strong>{last.scanned}</strong></div><div><span>Duplicates</span><strong>{last.duplicates}</strong></div><div><span>Last page errors</span><strong>{last.failed}</strong></div></div>}
+    {last?.retryPage && <p className="inline-error">Some messages could not be checked. Retry this page before continuing.</p>}
+    {error && <p role="alert" className="inline-error">{error}</p>}
+    {last && <p className="connection-desc">Open Overview to see your notices for the selected month.</p>}
   </section>;
 }
 
@@ -191,7 +242,24 @@ function App() {
     return () => controller.abort();
   }, [auth, user, month, revision]);
 
-  function navigate(next: Page) { if (reviewBusy) return; setPage(next); setMobileOpen(false); }
+  function navigate(next: Page) {
+    if (reviewBusy) return;
+    if (page === "connections" && next === "overview") setRevision(v => v + 1);
+    setPage(next); setMobileOpen(false);
+  }
+
+  async function reopenAutoApproved(id: number) {
+    if (reviewBusy || busyAction) return;
+    setReviewBusy(true); setNotice(null);
+    try {
+      await api.reopenAutoApproved(id);
+      setNotice({ kind: "success", message: "Transaction returned to manual review." });
+      setRevision(v => v + 1);
+    } catch (err) {
+      if (err instanceof AuthRequired) endSession();
+      else setNotice({ kind: "error", message: err instanceof ApiError ? err.message : "Could not return transaction to review." });
+    } finally { setReviewBusy(false); }
+  }
 
   async function action(kind: "sync" | "enable" | "disable" | "logout") {
     if (busyAction || reviewBusy) return;
@@ -202,7 +270,7 @@ function App() {
       if (kind === "sync") {
         const run = await api.syncNow(); setLastRun(run);
         const ok = run.status === "SUCCESS";
-        setNotice({ kind: ok ? "success" : "warning", message: human(run.status) + " · " + run.importedForReview + " imported for review, " + run.duplicates + " duplicates skipped." });
+        setNotice({ kind: ok ? "success" : "warning", message: human(run.status) + " · " + run.importedForReview + " imported for review, " + (run.autoApproved ?? 0) + " auto-approved, " + run.duplicates + " duplicates skipped." });
       } else if (kind === "enable") {
         const status = await api.enableSync();
         setNotice({ kind: status.syncEnabled ? "success" : "warning", message: status.syncEnabled ? "Automatic synchronization enabled." : "The connection was not enabled." });
@@ -245,20 +313,31 @@ function App() {
           {page === "overview" && <>
             <div className="metrics-grid">
               <Metric label="Recorded credits" value={money(data.summary.recordedCredits)} detail="All confirmed credits" icon={<ArrowDownLeft size={20}/>} tone="positive"/>
-              <Metric label="Total expenses" value={money(data.summary.totalExpenses)} detail="Excludes transfers" icon={<ArrowUpRight size={20}/>}/>
+              <Metric label="Total expenses" value={money(data.summary.totalExpenses)} detail="Excludes transfers and investments" icon={<ArrowUpRight size={20}/>}/>
               <Metric label="Net cash flow" value={money(data.summary.netCashFlow)} detail="Recorded credits less debits" icon={<Activity size={20}/>} tone={Number(data.summary.netCashFlow) < 0 ? "negative" : "normal"}/>
               <Metric label="Awaiting review" value={String(data.summary.pendingReviewCount)} detail="Not included in totals" icon={<Inbox size={20}/>}/>
             </div>
             {data.summary.pendingReviewCount > 0 && <div className="review-notice"><span className="review-icon"><Inbox size={19}/></span><div><strong>{data.summary.pendingReviewCount} transactions waiting for review</strong><p>These amounts do not count toward the dashboard yet.</p></div><button className="secondary-button review-cta" onClick={() => navigate("review")}>Review now <ChevronRight size={16}/></button></div>}
             <Charts data={data}/>
             <section className="panel flow-panel"><div><h2>Transfers</h2><p>Shown separately from expenses.</p></div><div className="flow-values"><div><span>Transfers in</span><strong>{money(data.summary.transfersIn)}</strong></div><div><span>Transfers out</span><strong>{money(data.summary.transfersOut)}</strong></div><div><span>All recorded debits</span><strong>{money(data.summary.recordedDebits)}</strong></div></div></section>
+            <section className="panel connection-panel">
+              <div className="panel-heading"><div><h2>Investments</h2><p>Confirmed investment cash flows; ordinary expenses exclude these amounts.</p></div><BarChart3 size={20}/></div>
+              <div className="run-metrics"><div><span>Investment outflows</span><strong>{money(data.summary.investmentsOut ?? 0)}</strong></div><div><span>Investment inflows</span><strong>{money(data.summary.investmentsIn ?? 0)}</strong></div></div>
+              <div className="panel-heading"><div><h2>Investment confirmations</h2><p>{data.summary.investmentNoticeCount ?? 0} notices received this month · informational, not posted to the ledger</p></div><button className="secondary-button" onClick={() => navigate("connections")}>Find past notices</button></div>
+              {(data.summary.investmentNotices ?? []).length === 0 ? <p className="connection-desc">No investment confirmations captured in this month.</p> :
+                <div className="connection-details" style={{ gridTemplateColumns: "1fr" }}>
+                  {(data.summary.investmentNotices ?? []).map(item => <div key={item.id} style={{ flexDirection: "row", justifyContent: "space-between", gap: 16, alignItems: "center" }}>
+                    <div><strong>{item.institution}</strong><span>{human(item.noticeType)} · Unverified confirmation</span></div><span>{dateLabel(item.receivedAt, true)}</span>
+                  </div>)}
+                </div>}
+            </section>
             <TransactionTable rows={data.recent} openAll={() => navigate("transactions")}/>
             <p className="footnote"><CircleAlert size={15}/> Your dashboard reflects confirmed INR transactions only, not your complete bank balance or actual savings.</p>
           </>}
-          {page === "transactions" && <TransactionTable rows={data.recent} full/>}
+          {page === "transactions" && <TransactionTable rows={data.recent} full onReopen={reopenAutoApproved} busy={reviewBusy || !!busyAction}/>}
           {page === "connections" && <div className="connections-grid">
             <section className="panel connection-panel"><div className="panel-heading"><div className="connection-title"><span className="gmail-icon"><Mail size={27}/></span><div><h2>Google Gmail</h2><p>{user.email}</p></div></div><Status status={data.sync.lastSyncStatus} enabled={data.sync.syncEnabled}/></div>
-              <p className="connection-desc">FinPilot reads supported bank transaction alerts when you enable synchronization. Imported transactions remain pending until reviewed.</p>
+              <p className="connection-desc">FinPilot reads supported bank transaction alerts when you enable synchronization. Eligible new alerts can enter the ledger automatically only when you enable verified automatic approval.</p>
               <div className="connection-details"><div><span>Automatic sync</span><strong>{data.sync.syncEnabled ? "Enabled" : "Disabled"}</strong></div><div><span>Last successful sync</span><strong>{dateLabel(data.sync.lastSyncAt,true)}</strong></div><div><span>Connection enabled</span><strong>{dateLabel(data.sync.enabledAt,true)}</strong></div><div><span>Background authorization</span><strong>{data.sync.lastSyncStatus === "RECONNECT_REQUIRED" ? "Reconnect required" : data.sync.syncEnabled ? "Enabled" : "Not enabled"}</strong></div></div>
               {data.sync.lastSyncStatus === "RECONNECT_REQUIRED" && <p className="inline-error">Google authorization expired or was revoked. Reconnect, then enable synchronization again.</p>}
               <div className="connection-actions"><button className="secondary-button" disabled={!!busyAction || reviewBusy} onClick={() => googleLogin(true)}><RefreshCw size={16}/> Reconnect Google</button>
@@ -266,10 +345,11 @@ function App() {
               {data.sync.syncEnabled && data.sync.lastSyncStatus === "RECONNECT_REQUIRED" && <button className="danger-button" disabled={!!busyAction || reviewBusy} onClick={() => action("disable")}>Disable sync</button>}</div>
             </section>
             <section className="panel connection-panel"><div className="panel-heading"><div><h2>Last manual run</h2><p>Results from this browser session</p></div><Clock size={20} className="muted"/></div>
-              {lastRun ? <><Status enabled={true} status={lastRun.status}/><div className="run-metrics">{[["Scanned",lastRun.scanned],["Imported for review",lastRun.importedForReview],["Duplicates",lastRun.duplicates],["Unsupported",lastRun.unsupported],["Failed",lastRun.failed]].map(([label,value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></> : <Empty icon={<RefreshCw size={25}/>} title="No manual run yet" text="Select Sync now to check matching transaction alerts."/>}
+              {lastRun ? <><Status enabled={true} status={lastRun.status}/><div className="run-metrics">{[["Scanned",lastRun.scanned],["Imported for review",lastRun.importedForReview],["Auto-approved",lastRun.autoApproved ?? 0],["Duplicates",lastRun.duplicates],["Unsupported",lastRun.unsupported],["Failed",lastRun.failed]].map(([label,value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></> : <Empty icon={<RefreshCw size={25}/>} title="No manual run yet" text="Select Sync now to check matching transaction alerts."/>}
               <div className="secure-note"><ShieldCheck size={19}/><p>Your stored authorization is managed by the backend. OAuth credentials are never sent to this page.</p></div>
             </section>
-            <AutoApprovalPanel onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction}/>
+            <AutoApprovalPanel onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction || reviewBusy}/>
+            <InvestmentScanPanel onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction || reviewBusy}/>
           </div>}
         </>)}
       </div>

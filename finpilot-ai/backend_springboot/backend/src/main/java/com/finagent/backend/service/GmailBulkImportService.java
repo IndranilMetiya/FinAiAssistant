@@ -42,6 +42,9 @@ public class GmailBulkImportService {
     private final PendingTransactionService pendingTransactionService;
 
     private final ObjectMapper objectMapper;
+    private final SmartTransactionImportService smartImportService;
+    private final InvestmentNoticeService investmentNotices;
+    private final BankAlertVerificationService bankVerifier;
 
 
     // 1. Processing stages
@@ -269,6 +272,7 @@ public class GmailBulkImportService {
         Set<String> seenMessageIds = new HashSet<>();
 
         int imported = 0;
+        int autoApproved = 0;
 
         int duplicates = 0;
 
@@ -298,6 +302,9 @@ public class GmailBulkImportService {
             switch (item.status()) {
 
                 case "REVIEW_REQUIRED" -> imported++;
+                case "AUTO_APPROVED" -> autoApproved++;
+                // Notices are separately tracked; they are not ledger candidates.
+                case "INVESTMENT_NOTICE" -> unsupported++;
 
                 case "SKIPPED_DUPLICATE" -> duplicates++;
 
@@ -311,7 +318,7 @@ public class GmailBulkImportService {
         log.info(
 
                 "GMAIL_IMPORT_PAGE: scanned={}, imported={}, "
-                        + "duplicates={}, unsupported={}, failed={}",
+                        + "duplicates={}, unsupported={}, failed={}, autoApproved={}",
 
                 messageIds.size(),
 
@@ -321,7 +328,8 @@ public class GmailBulkImportService {
 
                 unsupported,
 
-                failed
+                failed,
+                autoApproved
         );
 
 
@@ -341,7 +349,8 @@ public class GmailBulkImportService {
 
                 resultSizeEstimate,
 
-                items
+                items,
+                autoApproved
         );
     }
 
@@ -381,6 +390,7 @@ public class GmailBulkImportService {
             if (
 
                     !seenMessageIds.add(messageId)
+                            || investmentNotices.alreadyCaptured(ownerKey, messageId)
 
                             || pendingTransactionService.alreadyExists(
 
@@ -426,6 +436,17 @@ public class GmailBulkImportService {
                 );
             }
 
+
+            // Fund notices are isolated from cash-flow before parsing.
+            var notice = investmentNotices.classify(email);
+            if (notice != null) {
+                stage = ProcessingStage.DATABASE_SAVE;
+                if (!investmentNotices.capture(ownerKey, email, notice)) {
+                    return duplicate(messageId);
+                }
+                return new GmailBulkImportResponse.Item(
+                        messageId, "INVESTMENT_NOTICE", null, "Fund notice captured separately");
+            }
 
             // C. Validate email
 
@@ -534,38 +555,22 @@ public class GmailBulkImportService {
                     );
 
 
-            // F. Save pending transaction
+            // F. Independently verify the bank alert, if eligible for the pilot.
+            var verification = bankVerifier.verify(accessToken, ownerKey, email,
+                    candidate, extraction.amountEvidenceStatus());
 
+            // G. Atomically persist the pending row, evidence and optional ledger posting.
             stage = ProcessingStage.DATABASE_SAVE;
+            var importedResult = smartImportService.importCandidate(ownerKey, candidate,
+                    extraction.amountEvidenceStatus(), verification);
 
-
-            Long pendingId =
-
-                    pendingTransactionService.importRealCandidate(
-
-                            ownerKey,
-
-                            candidate
-                    );
-
-
-            if (pendingId == null) {
-
+            if (importedResult == null) {
                 return duplicate(messageId);
             }
 
-
-            return new GmailBulkImportResponse.Item(
-
-                    messageId,
-
-                    "REVIEW_REQUIRED",
-
-                    pendingId,
-
-                    null
-            );
-
+            return new GmailBulkImportResponse.Item(messageId,
+                    importedResult.autoApproved() ? "AUTO_APPROVED" : "REVIEW_REQUIRED",
+                    importedResult.pendingId(), null);
 
         } catch (RestClientResponseException ex) {
 

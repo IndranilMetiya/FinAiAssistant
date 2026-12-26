@@ -6,7 +6,7 @@ import { api, ApiError, AuthRequired, human, money, PAYMENT_METHODS,
 import TransactionTime from "./TransactionTime";
 
 const CATEGORIES = ["FOOD_AND_DINING", "GROCERIES", "SHOPPING", "FUEL", "TRANSPORT", "TRAVEL", "ENTERTAINMENT",
-  "UTILITIES", "HEALTHCARE", "TRANSFER", "SELF_TRANSFER", "UNCATEGORIZED"];
+  "UTILITIES", "HEALTHCARE", "ELECTRONICS", "EDUCATION", "PERSONAL_CARE", "OTHER", "INVESTMENT_PURCHASE", "INVESTMENT_REDEMPTION", "TRANSFER", "SELF_TRANSFER", "UNCATEGORIZED"];
 const isReviewable = (row: PendingTransaction) => row.synthetic === false && row.status === "REVIEW_REQUIRED";
 
 function istInput(value: string) {
