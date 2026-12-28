@@ -1,6 +1,7 @@
 package com.finagent.backend.service;
 
 import com.finagent.backend.dto.response.TransactionCandidateResponse;
+import com.finagent.backend.entity.enums.PaymentMethod;
 import com.finagent.backend.entity.enums.SourceType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -89,6 +91,9 @@ public class ReconciliationService {
         if (t.accountLast4() != null && c.accountLast4() != null && !sameAccount(t, c)) return false;
 
         Duration gap = Duration.between(t.date(), c.transactionDate()).abs();
+        // A card statement can show the day after the alert, so ask instead of adding it twice.
+        if (!t.hasSameSource() && c.paymentMethod() == PaymentMethod.CREDIT_CARD && sameAccount(t, c)
+                && (c.source() == SourceType.PDF || t.onStatement()) && daysApart(t, c) <= 1) return true;
         if (t.hasSameSource()) {
             // The same bank rarely repeats an alert, so ask only when nearly everything agrees.
             String merchant = MerchantLearningService.key(c.merchant());
@@ -114,8 +119,12 @@ public class ReconciliationService {
     }
 
     private static boolean sameDay(Target t, TransactionCandidateResponse c) {
-        return t.date().atZoneSameInstant(IST).toLocalDate()
-                .equals(c.transactionDate().atZoneSameInstant(IST).toLocalDate());
+        return daysApart(t, c) == 0;
+    }
+
+    private static long daysApart(Target t, TransactionCandidateResponse c) {
+        return Math.abs(ChronoUnit.DAYS.between(t.date().atZoneSameInstant(IST).toLocalDate(),
+                c.transactionDate().atZoneSameInstant(IST).toLocalDate()));
     }
 
     private static boolean isBankReference(String value) {

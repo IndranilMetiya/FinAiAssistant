@@ -5,7 +5,6 @@ import com.finagent.backend.service.AutoApprovalService;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,7 +12,6 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-@Profile("local")
 @RestController
 @RequestMapping("/api/v1/auto-approval")
 @RequiredArgsConstructor

@@ -3,7 +3,6 @@ package com.finagent.backend.controller;
 import com.finagent.backend.common.ApiResponse;
 import com.finagent.backend.service.SmartTransactionImportService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +11,6 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-@Profile("local")
 @RestController
 @RequestMapping("/api/v1/auto-approval")
 @RequiredArgsConstructor
@@ -26,7 +24,7 @@ public class AutoApprovalReopenController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Google login required");
         }
         String ownerKey = principal.getIdToken().getIssuer() + "|" + principal.getSubject();
-        imports.reopenAutoApproved(ownerKey, transactionId);
+        imports.returnToReview(ownerKey, transactionId);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(ApiResponse.<Boolean>builder().success(true)
                         .message("Transaction returned to manual review").data(true).build());

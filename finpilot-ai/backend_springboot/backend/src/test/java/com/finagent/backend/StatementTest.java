@@ -14,7 +14,6 @@ import static com.finagent.backend.entity.enums.SourceType.SMS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -30,7 +29,7 @@ class StatementTest extends DatabaseTest {
     }
 
     private ResultActions upload(StatementClient.Row... rows) throws Exception {
-        when(client.read(any(), any())).thenReturn(new StatementClient.Statement("READ", "SBI", "1234",
+        when(client.read(any(), any())).thenReturn(new StatementClient.Statement("READ", "ACCOUNT", true, null, "SBI", "1234",
                 LocalDate.parse("2026-12-01"), LocalDate.parse("2026-12-31"), List.of(rows), List.of()));
         return mvc.perform(multipart("/api/v1/statements").file(new MockMultipartFile("file", "s.pdf", "application/pdf", new byte[]{1}))
                 .with(as(ALICE)).with(csrf())).andExpect(status().isOk());
@@ -68,6 +67,33 @@ class StatementTest extends DatabaseTest {
     }
 
     @Test
+    void cardStatementMatchesAlertsAndAddsTheRest() throws Exception {
+        load(ALICE, Alert.of(GMAIL, "m1", "60.00", "Tea", "2026-12-10T12:00:00+05:30").last4("1234"));
+        load(ALICE, Alert.of(GMAIL, "m2", "80.00", "Cafe", "2026-12-11T23:58:00+05:30").last4("1234"));
+        load(ALICE, Alert.of(GMAIL, "m3", "60.00", "Tea", "2026-12-14T12:00:00+05:30").last4("5678"));
+        long known = load(ALICE, Alert.of(SMS, "s1", "10.00", "Book Shop", "2026-11-01T12:00:00+05:30")).pendingId();
+        setCategory(known, "SHOPPING");
+        approve(known);
+        var rows = List.of(card("a", "60.00", "TEA", "2026-12-10", "DEBIT", "1234"), card("b", "80.00", "CAFE", "2026-12-12", "DEBIT", "1234"),
+                card("c", "60.00", "TEA", "2026-12-14", "DEBIT", "1234"), card("d", "500.00", "PAYMENT RECEIVED", "2026-12-15", "CREDIT", "1234"),
+                card("e", "20.00", "BOOK SHOP", "2026-12-16", "DEBIT", "1234"));
+        // Totals not confirmed: nothing is approved on its own.
+        when(client.read(any(), any())).thenReturn(new StatementClient.Statement("READ", "CARD", false, null, "ICICI Bank", "1234",
+                LocalDate.parse("2026-12-10"), LocalDate.parse("2026-12-16"), rows, List.of()));
+        mvc.perform(multipart("/api/v1/statements").file(new MockMultipartFile("file", new byte[]{1})).with(as(ALICE)).with(csrf()))
+                .andExpect(jsonPath("$.data.card").value(true)).andExpect(jsonPath("$.data.verified").value(false))
+                .andExpect(jsonPath("$.data.alreadyRecorded").value(1)).andExpect(jsonPath("$.data.possibleDuplicates").value(1))
+                .andExpect(jsonPath("$.data.autoApproved").value(0)).andExpect(jsonPath("$.data.added").value(3));
+        assertThat(jdbc.queryForObject("SELECT account_last4 FROM pending_transactions WHERE amount = 500", String.class)).isEqualTo("1234");
+        mvc.perform(get("/api/v1/statements").with(as(ALICE))).andExpect(jsonPath("$.data[0].card").value(true));
+    }
+
+    private static StatementClient.Row card(String key, String amount, String merchant, String day, String type, String last4) {
+        return new StatementClient.Row(key, amount, merchant, day + "T00:00:00+05:30", type, "CREDIT_CARD", null, null,
+                "CREDIT".equals(type) ? "CARD_BILL_PAYMENT" : "UNCATEGORIZED", last4);
+    }
+
+    @Test
     void lateAlertLinksToTheStatementRow() throws Exception {
         upload(row("a", "60.00", "SHITALA", "2026-12-10", null));
         var late = Alert.of(SMS, "s1", "60.00", "Shitala", "2026-12-10T18:00:00+05:30").last4("1234");
@@ -78,7 +104,7 @@ class StatementTest extends DatabaseTest {
 
     @Test
     void lockedStatementImportsNothing() throws Exception {
-        when(client.read(any(), eq("wrong"))).thenReturn(new StatementClient.Statement("PASSWORD_WRONG", null, null, null, null, null, null));
+        when(client.read(any(), any())).thenReturn(new StatementClient.Statement("PASSWORD_WRONG", null, false, null, null, null, null, null, null, null));
         mvc.perform(multipart("/api/v1/statements").file(new MockMultipartFile("file", new byte[]{1}))
                         .file(new MockMultipartFile("password", "wrong".getBytes())).with(as(ALICE)).with(csrf()))
                 .andExpect(jsonPath("$.data.status").value("PASSWORD_WRONG"));

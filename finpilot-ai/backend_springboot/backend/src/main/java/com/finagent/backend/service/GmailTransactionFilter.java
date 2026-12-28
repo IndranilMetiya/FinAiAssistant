@@ -1,6 +1,8 @@
 package com.finagent.backend.service;
 
 import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -30,6 +32,13 @@ public final class GmailTransactionFilter {
     }
 
     public static String initialQuery() { return baseQuery() + " newer_than:90d"; }
+
+    /** Alerts received in one month (Indian time). */
+    public static String queryMonth(YearMonth month) {
+        ZoneId zone = ZoneId.of("Asia/Kolkata");
+        return querySince(month.atDay(1).atStartOfDay(zone).toInstant().minusSeconds(1))
+                + " before:" + month.plusMonths(1).atDay(1).atStartOfDay(zone).toEpochSecond();
+    }
 
     public static String querySince(Instant after) { return baseQuery() + " after:" + after.getEpochSecond(); }
 

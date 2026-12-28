@@ -5,7 +5,6 @@ import com.finagent.backend.service.GmailSyncService;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +17,6 @@ import org.springframework.web.util.HtmlUtils;
 @RestController
 @RequestMapping("/api/v1/gmail")
 @RequiredArgsConstructor
-@Profile("local")
 public class GmailSyncTestController {
 
     private final GmailSyncService gmailSyncService;

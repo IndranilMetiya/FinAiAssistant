@@ -3,7 +3,7 @@ import { nextPage, runPages } from "./batchOperations";
 import { PlusCircle, RefreshCw, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { api, AuthRequired, ApiError, money, human, dateLabel,
   type ManualExpenseInput, type HistoricalResult, type InvestmentDetail,
-  type DebitMatch, type MerchantPreference, type RecoveryScope, type CommunitySettings, type CommunitySuggestion, type CommunityCandidate } from "./api";
+  type DebitMatch, type MerchantPreference, type CommunitySettings, type CommunitySuggestion, type CommunityCandidate } from "./api";
 
 const CATEGORIES = ["UNCATEGORIZED","GROCERIES","FOOD_AND_DINING","SHOPPING","FUEL","TRANSPORT","TRAVEL","ENTERTAINMENT","UTILITIES","HEALTHCARE","ELECTRONICS","EDUCATION","PERSONAL_CARE","OTHER"];
 type Shared = { externalBusy: boolean; onBusy: (value:boolean)=>void; onAuthExpired: ()=>void };
@@ -110,44 +110,13 @@ export function HistoricalPanel({externalBusy,onBusy,onAuthExpired,onChecked}: S
   const [rows,setRows]=useState<HistoricalResult[]>([]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  const [scope,setScope]=useState<RecoveryScope>("AXIS_CARD");
-  const emptyTotals = () => ({pages:0,scanned:0,importedForReview:0,duplicates:0,unsupported:0,failed:0});
-  const [recoveryTotals,setRecoveryTotals]=useState(emptyTotals);
-  const [recoveryCursor,setRecoveryCursor]=useState<string|null>(null);
-  const [recoveryDone,setRecoveryDone]=useState(false);
-  const [recoveryBusy,setRecoveryBusy]=useState(false);
-  const [recoveryNotice,setRecoveryNotice]=useState("");
   const [historyNotice,setHistoryNotice]=useState("");
   const [historicalScanning,setHistoricalScanning]=useState(false);
   const [stopping,setStopping]=useState(false);
   const stop=useRef(false);
   const lock=useRef(false);
-  const disabled=busy||externalBusy||recoveryBusy;
-  function resetRecovery() {
-    setRecoveryTotals(emptyTotals());setRecoveryCursor(null);setRecoveryDone(false);setRecoveryNotice("");setError("");
-  }
+  const disabled=busy||externalBusy;
   function requestStop() {stop.current=true;setStopping(true);}
-  async function findMissed() {
-    if(lock.current||disabled||recoveryDone)return;
-    lock.current=true;stop.current=false;setStopping(false);setRecoveryBusy(true);onBusy(true);setError("");setRecoveryNotice("");
-    try {
-      const outcome=await runPages({
-        start:recoveryCursor,
-        request:token=>api.recoverMissedAlerts(scope,token),
-        decide:page=>page.retryPage?{kind:"retry",message:"Some messages could not be retrieved. The incomplete page can be retried."}
-          :!page.hasMore?{kind:"done"}
-          :page.nextPageToken?{kind:"next",cursor:page.nextPageToken}
-          :{kind:"pause",message:"Missing next page token. Restart the scan if needed."},
-        onPage:page=>setRecoveryTotals(prev=>({pages:prev.pages+1,scanned:prev.scanned+page.scanned,
-          importedForReview:prev.importedForReview+page.importedForReview,duplicates:prev.duplicates+page.duplicates,
-          unsupported:prev.unsupported+page.unsupported,failed:prev.failed+page.failed})),
-        onCursor:setRecoveryCursor,
-        shouldStop:()=>stop.current,
-      });
-      setRecoveryDone(outcome.kind==="complete");setRecoveryNotice(outcome.message);
-    }catch(err){if(err instanceof AuthRequired)onAuthExpired();else setError(message(err)+" Continue to retry the current page.");}
-    finally{lock.current=false;setRecoveryBusy(false);setStopping(false);onBusy(false);onChecked();}
-  }
   async function scan() {
     if(lock.current||disabled||cursor===null)return;
     lock.current=true;stop.current=false;setStopping(false);setBusy(true);setHistoricalScanning(true);onBusy(true);setError("");setHistoryNotice("");
@@ -188,34 +157,6 @@ export function HistoricalPanel({externalBusy,onBusy,onAuthExpired,onChecked}: S
     </div>
     {historyNotice&&<p className="connection-desc" role="status">{historyNotice}</p>}
     {historicalScanning&&<p className="connection-desc" role="status">Checked {rows.length} transactions. Keep this page open.</p>}
-    <div className="review-edit">
-      <div className="panel-heading"><div><h2>Find missed bank alerts</h2><p>Scan the past 90 days automatically. Recovered transactions require review; the Gmail checkpoint is unchanged.</p></div></div>
-      <div className="review-form-grid" style={{alignItems:"end"}}>
-        <label>Search scope
-          <select value={scope} disabled={disabled||recoveryBusy} onChange={e=>{setScope(e.target.value as RecoveryScope);resetRecovery();}}>
-            <option value="AXIS_CARD">Axis Bank card spending</option>
-            <option value="ALL">All supported financial alerts</option>
-          </select>
-        </label>
-        <div className="connection-actions" style={{marginTop:0}}>
-          <button type="button" className="primary-button" disabled={disabled||recoveryDone} onClick={()=>void findMissed()}>
-            {recoveryBusy?"Scanning…":recoveryDone?"Recovery complete":recoveryTotals.pages?"Continue recovery":"Find all missed alerts"}
-          </button>
-          {recoveryBusy&&<button type="button" className="secondary-button" disabled={stopping} onClick={requestStop}>{stopping?"Stopping…":"Stop after current page"}</button>}
-          {!recoveryBusy&&recoveryTotals.pages>0&&<button type="button" className="secondary-button" disabled={disabled} onClick={resetRecovery}>Restart scan</button>}
-        </div>
-      </div>
-      {recoveryTotals.pages>0&&<div className="run-metrics" aria-live="polite">
-        <div><span>Page requests</span><strong>{recoveryTotals.pages}</strong></div>
-        <div><span>Email checks (including retries)</span><strong>{recoveryTotals.scanned}</strong></div>
-        <div><span>Recovered for review</span><strong>{recoveryTotals.importedForReview}</strong></div>
-        <div><span>Duplicates skipped</span><strong>{recoveryTotals.duplicates}</strong></div>
-        <div><span>Unsupported / failed attempts</span><strong>{recoveryTotals.unsupported} / {recoveryTotals.failed}</strong></div>
-      </div>}
-      {recoveryBusy&&<p className="connection-desc" role="status">Scanning all pages automatically. Keep this page open.</p>}
-      {recoveryNotice&&<p className="connection-desc" role="status">{recoveryNotice}</p>}
-      {!recoveryBusy&&recoveryTotals.importedForReview>0&&<p className="connection-desc">Open Review transactions to see the recovered alerts.</p>}
-    </div>
     {error&&<p className="inline-error" role="alert">{error}</p>}
     {rows.length>0&&<><div className="run-metrics"><div><span>Checked</span><strong>{rows.length}</strong></div><div><span>Amount matched</span><strong>{matched}</strong></div><div><span>Signatures verified</span><strong>{verified}</strong></div></div>
       <div className="table-scroll"><table><thead><tr><th>Transaction</th><th>Check result</th><th>Suggested changes</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}>

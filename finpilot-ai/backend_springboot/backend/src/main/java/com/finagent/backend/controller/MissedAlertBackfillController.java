@@ -4,7 +4,6 @@ import com.finagent.backend.common.ApiResponse;
 import com.finagent.backend.repository.AppUserRepository;
 import com.finagent.backend.service.GmailBulkImportService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +18,6 @@ import org.springframework.web.server.ResponseStatusException;
  * Explicit, bounded recovery of previously missed Gmail alerts.
  * Does not reset history or post expenses automatically.
  */
-@Profile("local")
 @RestController
 @RequestMapping("/api/v1/intelligence")
 @RequiredArgsConstructor

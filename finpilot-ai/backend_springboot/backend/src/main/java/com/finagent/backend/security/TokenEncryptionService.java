@@ -41,7 +41,14 @@ public class TokenEncryptionService {
                 new SecretKeySpec(decodedKey, "AES");
     }
 
+    private static final String GMAIL_TOKEN = "gmail-refresh";
+
     public String encrypt(String token, Long userId) {
+        return encrypt(token, GMAIL_TOKEN, userId);
+    }
+
+    /** The purpose is bound to the result, so a value cannot be moved to another field or user. */
+    public String encrypt(String token, String purpose, Long userId) {
 
         try {
 
@@ -58,7 +65,7 @@ public class TokenEncryptionService {
                     new GCMParameterSpec(TAG_LENGTH, iv)
             );
 
-            cipher.updateAAD(getAssociatedData(userId));
+            cipher.updateAAD(getAssociatedData(purpose, userId));
 
             byte[] encrypted = cipher.doFinal(
                     token.getBytes(StandardCharsets.UTF_8)
@@ -82,6 +89,10 @@ public class TokenEncryptionService {
     }
 
     public String decrypt(String encryptedToken, Long userId) {
+        return decrypt(encryptedToken, GMAIL_TOKEN, userId);
+    }
+
+    public String decrypt(String encryptedToken, String purpose, Long userId) {
 
         try {
 
@@ -121,7 +132,7 @@ public class TokenEncryptionService {
                     new GCMParameterSpec(TAG_LENGTH, iv)
             );
 
-            cipher.updateAAD(getAssociatedData(userId));
+            cipher.updateAAD(getAssociatedData(purpose, userId));
 
             byte[] decrypted = cipher.doFinal(encrypted);
 
@@ -139,9 +150,9 @@ public class TokenEncryptionService {
         }
     }
 
-    private byte[] getAssociatedData(Long userId) {
+    private byte[] getAssociatedData(String purpose, Long userId) {
 
-        return ("finpilot:gmail-refresh:v1:" + userId)
+        return ("finpilot:" + purpose + ":v1:" + userId)
                 .getBytes(StandardCharsets.UTF_8);
     }
 }

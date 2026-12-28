@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { FileText } from "lucide-react";
-import { api, ApiError, AuthRequired, dateLabel, type StatementImport, type StatementResult } from "./api";
+import { api, ApiError, AuthRequired, dateLabel, statementName, type StatementImport, type StatementResult } from "./api";
 
 export default function StatementPanel({ externalBusy, onBusy, onAuthExpired, onImported, openReview }: {
   externalBusy: boolean; onBusy: (value: boolean) => void; onAuthExpired: () => void;
@@ -8,6 +8,7 @@ export default function StatementPanel({ externalBusy, onBusy, onAuthExpired, on
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
   const [result, setResult] = useState<StatementResult | null>(null);
   const [history, setHistory] = useState<StatementImport[]>([]);
   const [error, setError] = useState("");
@@ -36,7 +37,7 @@ export default function StatementPanel({ externalBusy, onBusy, onAuthExpired, on
     lock.current = true; setBusy(true); onBusy(true); setError(""); setResult(null);
     let wrongPassword = false;
     try {
-      const outcome = await api.uploadStatement(file, password);
+      const outcome = await api.uploadStatement(file, password, remember);
       setResult(outcome);
       setPassword("");
       if (outcome.status === "READ") {
@@ -57,13 +58,14 @@ export default function StatementPanel({ externalBusy, onBusy, onAuthExpired, on
   const read = result?.status === "READ";
   const toReview = (result?.added ?? 0) + (result?.possibleDuplicates ?? 0);
   return <section className="panel connection-panel" style={{ gridColumn: "1 / -1" }}>
-    <div className="panel-heading"><div><h2>Bank statement</h2><p>Finds payments your bank never sent an alert for.</p></div><FileText size={20}/></div>
+    <div className="panel-heading"><div><h2>Bank and credit card statements</h2><p>Finds payments your bank never sent an alert for.</p></div><FileText size={20}/></div>
     <form onSubmit={upload}>
-      <p className="connection-desc">Upload the PDF statement of a bank account. Payments you already have are matched, not added again. The file and password are not saved.</p>
+      <p className="connection-desc">Upload the PDF statement of a bank account or credit card. Payments you already have are matched, not added again. The file is not saved. Statements your bank emails are found by Sync now.</p>
       <fieldset className="review-form-grid" disabled={disabled} style={{ marginTop: 14 }}>
         <label>PDF statement<input ref={input} type="file" accept="application/pdf,.pdf" onChange={e => { setFile(e.target.files?.[0] ?? null); setResult(null); setError(""); }}/></label>
         <label>Password, if it has one<input ref={passwordInput} type="password" autoComplete="off" maxLength={128} value={password} onChange={e => setPassword(e.target.value)}/></label>
       </fieldset>
+      {password && <label className="remember" style={{ marginTop: 12 }}><input type="checkbox" checked={remember} disabled={disabled} onChange={e => setRemember(e.target.checked)}/> Keep this password, encrypted, for next month</label>}
       <div className="connection-actions" style={{ marginTop: 14 }}>
         <button className="primary-button" disabled={disabled || !file}>{busy ? "Reading statement…" : "Read statement"}</button>
         {read && toReview > 0 && <button type="button" className="secondary-button" disabled={disabled} onClick={openReview}>Review {toReview} payments</button>}
@@ -72,7 +74,8 @@ export default function StatementPanel({ externalBusy, onBusy, onAuthExpired, on
     {error && <p className="inline-error" role="alert">{error}</p>}
     {result && !read && <div className="notice notice-warning" role="alert" style={{ margin: "14px 0 0" }}><span>{result.message}</span></div>}
     {result && read && <div role="status">
-      <p className="connection-desc"><strong>{result.bank ?? "Bank account"}{result.accountLast4 ? " ending " + result.accountLast4 : ""}</strong>, {dateLabel(result.periodFrom)} to {dateLabel(result.periodTo)}</p>
+      <p className="connection-desc"><strong>{statementName(result)}</strong>, {dateLabel(result.periodFrom)} to {dateLabel(result.periodTo)}</p>
+      {result.verified === false && <div className="notice notice-warning" role="alert"><span>{result.message}</span></div>}
       <div className="run-metrics" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
         <div><span>New, to review</span><strong>{result.added}</strong></div>
         <div><span>Approved, known stores</span><strong>{result.autoApproved}</strong></div>
@@ -85,7 +88,7 @@ export default function StatementPanel({ externalBusy, onBusy, onAuthExpired, on
       </details>}
     </div>}
     {history.length > 0 && <div className="table-scroll"><table><thead><tr><th>Statement</th><th>Period</th><th>Added</th><th>Already recorded</th><th>Not read</th></tr></thead>
-      <tbody>{history.map(row => <tr key={row.id}><td>{row.bank ?? "Bank account"}{row.accountLast4 ? " ending " + row.accountLast4 : ""}</td>
+      <tbody>{history.map(row => <tr key={row.id}><td>{statementName(row)}</td>
         <td className="nowrap">{dateLabel(row.periodFrom)} to {dateLabel(row.periodTo)}</td>
         <td>{row.added + row.autoApproved + row.possibleDuplicates}</td><td>{row.alreadyRecorded}</td><td>{row.unread}</td></tr>)}</tbody></table></div>}
   </section>;

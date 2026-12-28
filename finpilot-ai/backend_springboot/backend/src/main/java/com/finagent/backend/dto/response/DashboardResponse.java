@@ -46,15 +46,17 @@ public final class DashboardResponse {
             Long id, String merchant, BigDecimal amount, String category, String paymentMethod,
             String transactionType, String source, OffsetDateTime transactionDate,
             String transactionTimeSource, boolean automaticallyApproved,
-            long version, String upiId, String sources
+            long version, String upiId, String sources,
+            // It came from an alert or statement, so its approval can be undone.
+            boolean reviewable
     ) {
         public RecentTransaction(Long id, String merchant, BigDecimal amount, String category, String paymentMethod,
                                  String transactionType, String source, OffsetDateTime transactionDate) {
-            this(id, merchant, amount, category, paymentMethod, transactionType, source, transactionDate, "UNKNOWN", false, 0L, null, source);
+            this(id, merchant, amount, category, paymentMethod, transactionType, source, transactionDate, "UNKNOWN", false, 0L, null, source, false);
         }
         public RecentTransaction(Long id, String merchant, BigDecimal amount, String category, String paymentMethod,
                                  String transactionType, String source, OffsetDateTime transactionDate, String transactionTimeSource) {
-            this(id, merchant, amount, category, paymentMethod, transactionType, source, transactionDate, transactionTimeSource, false, 0L, null, source);
+            this(id, merchant, amount, category, paymentMethod, transactionType, source, transactionDate, transactionTimeSource, false, 0L, null, source, false);
         }
     }
 

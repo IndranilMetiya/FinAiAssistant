@@ -2,6 +2,7 @@ package com.finagent.backend.service;
 
 import java.math.BigInteger;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 
 public final class GmailHistoryCursor {
@@ -18,19 +19,27 @@ public final class GmailHistoryCursor {
         return new BigInteger(requireId(a)).compareTo(new BigInteger(requireId(b)));
     }
 
-    // Initial scope remains 90 days. In a recovery, expand only as far as
-    // needed to cover a saved checkpoint or previous successful synchronization,
-    // with a one-day overlap for clock skew and boundary precision.
-    public static Instant recoveryAfter(Instant now, Instant priorCheckpoint,
-                                        Instant lastSuccessfulSync) {
-        Instant lowerBound = now.minus(90, ChronoUnit.DAYS);
+    private static final ZoneId IST = ZoneId.of("Asia/Kolkata");
+    // Alerts from the last days of a month still arrive when the next sync is in the new month.
+    private static final int GRACE_DAYS = 7;
+
+    public static Instant monthStart(Instant now) {
+        return now.atZone(IST).toLocalDate().withDayOfMonth(1).atStartOfDay(IST).toInstant();
+    }
+
+    /** True when continuing from this point would not bring in old months. */
+    public static boolean isRecent(Instant now, Instant previous) {
+        return previous != null && !previous.isBefore(monthStart(now).minus(GRACE_DAYS, ChronoUnit.DAYS));
+    }
+
+    /**
+     * A sync covers the current month. It starts earlier only to continue from a sync a few days
+     * before the month began. Anything older is fetched on request, month by month.
+     */
+    public static Instant syncStart(Instant now, Instant priorCheckpoint, Instant lastSuccessfulSync) {
+        Instant month = monthStart(now);
         Instant previous = priorCheckpoint != null ? priorCheckpoint : lastSuccessfulSync;
-        if (previous != null) {
-            Instant overlap = previous.minus(1, ChronoUnit.DAYS);
-            if (overlap.isBefore(lowerBound)) {
-                lowerBound = overlap;
-            }
-        }
-        return lowerBound;
+        // One day of overlap covers clock differences; known emails are skipped.
+        return isRecent(now, previous) && previous.isBefore(month) ? previous.minus(1, ChronoUnit.DAYS) : month;
     }
 }

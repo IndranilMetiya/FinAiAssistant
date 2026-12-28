@@ -176,19 +176,17 @@ public class SmartTransactionImportService {
         return new ImportResult(p.getId(), post, false, possibleDuplicate);
     }
 
-    // Move a ledger row created by automatic approval back to manual review.
+    /** Undo an approval: the payment leaves the totals and waits in Review again, with any later corrections kept. */
     @Transactional
-    public void reopenAutoApproved(String ownerKey, Long transactionId) {
+    public void returnToReview(String ownerKey, Long transactionId) {
         preferences.lockOwner(ownerKey);
         Long pendingId = jdbcTemplate.query("""
                 SELECT p.id FROM pending_transactions p
-                JOIN transaction_import_evidence e ON e.pending_id = p.id
                 WHERE p.owner_key = ? AND p.approved_transaction_id = ?
                 AND p.status = 'APPROVED' AND p.synthetic = false
-                AND e.decision_reason = 'AUTO_APPROVED'
                 """, (rs, row) -> rs.getLong("id"), ownerKey, transactionId)
                 .stream().findFirst().orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                        org.springframework.http.HttpStatus.NOT_FOUND, "Automatically approved transaction not found"));
+                        org.springframework.http.HttpStatus.NOT_FOUND, "This transaction has no alert to review again. Edit or delete it instead."));
 
         PendingTransaction p = pendingRepository.findByIdAndOwnerKey(pendingId, ownerKey)
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
@@ -201,6 +199,14 @@ public class SmartTransactionImportService {
                     org.springframework.http.HttpStatus.CONFLICT, "Transaction changed; refresh and try again");
         }
 
+        p.setAmount(confirmed.getAmount());
+        p.setMerchant(confirmed.getMerchant());
+        p.setCategory(confirmed.getCategory() == null ? "UNCATEGORIZED" : confirmed.getCategory());
+        p.setCategoryConfirmed(!"UNCATEGORIZED".equals(p.getCategory()));
+        p.setTransactionType(confirmed.getTransactionType());
+        p.setPaymentMethod(confirmed.getPaymentMethod());
+        p.setTransactionDate(confirmed.getTransactionDate().atZone(IST).toOffsetDateTime());
+        p.setTransactionTimeSource(confirmed.getTransactionTimeSource());
         p.setApprovedTransaction(null);
         p.setStatus(PendingTransactionStatus.REVIEW_REQUIRED);
         p.setReviewedAt(null);

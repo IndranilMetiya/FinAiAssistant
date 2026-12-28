@@ -1,6 +1,6 @@
-"""Bank account statement (PDF) extraction. Local rules only.
+"""Bank account and credit card statement (PDF) extraction. Local rules only.
 
-The file, its password and its text are never stored or logged.
+The file, its passwords and its text are never stored or logged.
 
 Layouts differ between banks, so column positions are not trusted. A row is accepted
 only when the running balance proves both its amount and its direction:
@@ -14,10 +14,12 @@ import re
 from collections import Counter, namedtuple
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from typing import Annotated
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
+from card_statement_parser import CARD_STATEMENT, card_rows, parse_card
 from payment_identifiers import UPI_ID
 from transaction_categorizer import CARD_BILL, categorize_transaction
 
@@ -45,7 +47,6 @@ FOOTER = re.compile(
     r"^\s*(?:page\s+(?:no\.?\s*)?\d|statement\s+summary|closing\s+balance|opening\s+balance|brought\s+forward|"
     r"carried\s+forward|grand\s+total|total\b|this\s+is\s+a\s+computer|\*\*|--|txn\s+date|transaction\s+date|date\s)", re.I)
 ACCOUNT = re.compile(r"\b(?:a/?c|account)\s*(?:no|number|num)?\b[\s.:#-]*([\dX*]{2,16}\d{4})\b", re.I)
-CARD_STATEMENT = re.compile(r"\bminimum\s+amount\s+due\b|\btotal\s+amount\s+due\b", re.I)
 IFSC = re.compile(r"\b([A-Z]{4})0[A-Z0-9]{6}\b")
 BANKS = {"SBIN": "SBI", "HDFC": "HDFC Bank", "ICIC": "ICICI Bank", "UTIB": "Axis Bank", "KKBK": "Kotak Mahindra Bank",
          "PUNB": "Punjab National Bank", "BARB": "Bank of Baroda", "CNRB": "Canara Bank", "UBIN": "Union Bank",
@@ -69,20 +70,27 @@ Row = namedtuple("Row", "day text money")
 class StatementRequest(BaseModel):
     pdf: str = Field(min_length=1, max_length=MAX_PDF_BYTES * 4 // 3 + 16)
     password: str | None = Field(default=None, max_length=128)
+    passwords: list[Annotated[str, Field(max_length=128)]] = Field(default=[], max_length=200)
+
+    def all_passwords(self):
+        return ([self.password] if self.password else []) + self.passwords
 
 
-def read_pages(encoded, password):
-    """Return (status, [text versions])."""
+def read_pages(encoded, passwords):
+    """Return (status, [text versions], position of the password that opened it)."""
     from pypdf import PdfReader
+    opened = None
     try:
         data = base64.b64decode(encoded, validate=True)
         if len(data) > MAX_PDF_BYTES or b"%PDF-" not in data[:1024]:
-            return "UNREADABLE", []
+            return "UNREADABLE", [], None
         reader = PdfReader(io.BytesIO(data), strict=False)
-        if reader.is_encrypted and not reader.decrypt(password or ""):
-            return ("PASSWORD_WRONG" if password else "PASSWORD_REQUIRED"), []
+        if reader.is_encrypted and not reader.decrypt(""):
+            opened = next((i for i, value in enumerate(passwords) if value and reader.decrypt(value)), None)
+            if opened is None:
+                return ("PASSWORD_WRONG" if passwords else "PASSWORD_REQUIRED"), [], None
         if len(reader.pages) > MAX_PAGES:
-            return "TOO_LARGE", []
+            return "TOO_LARGE", [], opened
         versions = []
         for mode in ("layout", "plain"):
             try:
@@ -90,12 +98,12 @@ def read_pages(encoded, password):
             except Exception:
                 continue
             if len(text) > MAX_TEXT:
-                return "TOO_LARGE", []
+                return "TOO_LARGE", [], opened
             versions.append(text)
-        return ("READ", versions) if any(v.strip() for v in versions) else ("NO_TEXT", [])
+        return ("READ", versions, opened) if any(v.strip() for v in versions) else ("NO_TEXT", [], opened)
     except Exception as ex:
         logger.info("STATEMENT_UNREADABLE: type=%s", type(ex).__name__)
-        return "UNREADABLE", []
+        return "UNREADABLE", [], opened
 
 
 def to_date(match):
@@ -241,21 +249,12 @@ def parse_statement(versions):
                         key=lambda item: sum(1 for row in item[0] if row[1]))
     if len(checked) > MAX_ROWS:
         return {"status": "TOO_LARGE"}
-    if not any(kind for _, kind, _, _ in checked):
-        return {"status": "CARD_STATEMENT" if CARD_STATEMENT.search(text) else "NOT_RECOGNIZED"}
-
-    # Other people's bank codes appear in the rows, so look only above them.
-    header = []
-    for line in text[:6000].splitlines():
-        if ROW_START.match(line.strip()) and (MONEY.search(line) or "/" in line[12:]):
-            break
-        header.append(line)
-    header = "\n".join(header)
-    accounts = {m[1][-4:] for m in ACCOUNT.finditer(header)}
-    codes = [BANKS[c] for c in IFSC.findall(header) if c in BANKS]
-    named = BANK_NAMES.search(header)
-    names = {name.lower(): name for name in BANKS.values()} | {"state bank of india": "SBI"}
-    bank = codes[0] if codes else names[named[0].lower()] if named else None
+    proven = sum(1 for _, kind, _, _ in checked if kind)
+    if any(CARD_STATEMENT.search(v) for v in versions) and (proven < 2 or proven * 2 < len(checked)):
+        return parse_card_statement(versions)
+    if not proven:
+        return {"status": "NOT_RECOGNIZED"}
+    accounts, bank = read_header(text)
 
     rows, unread, seen = [], [], Counter()
     for row, kind, amount, balance in checked:
@@ -273,14 +272,48 @@ def parse_statement(versions):
             "category": categorize(row.text, merchant, method, kind),
         })
     days = [row.day for row, *_ in checked]
-    return {"status": "READ", "bank": bank, "accountLast4": accounts.pop() if len(accounts) == 1 else None,
+    return {"status": "READ", "type": "ACCOUNT", "verified": True, "bank": bank, "accountLast4": accounts.pop() if len(accounts) == 1 else None,
             "periodFrom": min(days).isoformat(), "periodTo": max(days).isoformat(), "rows": rows, "unread": unread}
+
+
+def read_header(text):
+    """Return (last four account digits, bank name)."""
+    # Other people's bank codes appear in the rows, so look only above them.
+    header = []
+    for line in text[:6000].splitlines():
+        if ROW_START.match(line.strip()) and (MONEY.search(line) or "/" in line[12:]):
+            break
+        header.append(line)
+    header = "\n".join(header)
+    accounts = {m[1][-4:] for m in ACCOUNT.finditer(header)}
+    codes = [BANKS[c] for c in IFSC.findall(header) if c in BANKS]
+    named = BANK_NAMES.search(header)
+    names = {name.lower(): name for name in BANKS.values()} | {"state bank of india": "SBI"}
+    bank = codes[0] if codes else names[named[0].lower()] if named else None
+    return accounts, bank
+
+
+def parse_card_statement(versions):
+    options = [(*parse_card(v, DATE, to_date), v) for v in versions]
+    rows, verified, text = max(options, key=lambda o: (o[1], len(o[0])))
+    if not rows:
+        return {"status": "CARD_STATEMENT"}
+    if len(rows) > MAX_ROWS:
+        return {"status": "TOO_LARGE"}
+    named = BANK_NAMES.search(text)
+    names = {name.lower(): name for name in BANKS.values()} | {"state bank of india": "SBI"}
+    cards = {row[4] for row in rows}
+    days = [row[0] for row in rows]
+    return {"status": "READ", "type": "CARD", "verified": verified, "bank": names[named[0].lower()] if named else None,
+            "accountLast4": cards.pop() if len(cards) == 1 else None,
+            "periodFrom": min(days).isoformat(), "periodTo": max(days).isoformat(), "rows": card_rows(rows), "unread": []}
 
 
 @router.post("/api/v1/extract/statement")
 def extract_statement(request: StatementRequest):
-    status, versions = read_pages(request.pdf, request.password)
+    status, versions, opened = read_pages(request.pdf, request.all_passwords())
     result = parse_statement(versions) if status == "READ" else {"status": status}
+    result["passwordIndex"] = opened
     logger.info("STATEMENT_PARSED: status=%s, rows=%s, unread=%s", result["status"],
                 len(result.get("rows", [])), len(result.get("unread", [])))
     return result

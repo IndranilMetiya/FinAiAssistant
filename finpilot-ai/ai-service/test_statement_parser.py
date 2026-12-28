@@ -66,6 +66,14 @@ class StatementTests(unittest.TestCase):
         self.assertEqual(read(SBI, lock="secret1", password="nope")["status"], "PASSWORD_WRONG")
         self.assertEqual(len(read(SBI, lock="secret1", password="secret1")["rows"]), 4)
 
+    def test_several_passwords(self):
+        locked = pdf(SBI, "secret1")
+        r = extract_statement(StatementRequest(pdf=locked, passwords=["a", "b", "secret1", "c"]))
+        self.assertEqual((r["status"], r["passwordIndex"], len(r["rows"])), ("READ", 2, 4))
+        r = extract_statement(StatementRequest(pdf=locked, passwords=["a", "b"]))
+        self.assertEqual((r["status"], r["passwordIndex"]), ("PASSWORD_WRONG", None))
+        self.assertIsNone(extract_statement(StatementRequest(pdf=pdf(SBI), passwords=["a"]))["passwordIndex"])
+
     def test_wrong_amount_is_reported_not_imported(self):
         r = read(SBI.replace("5,000.00     54", "5,100.00     54"))
         self.assertEqual(len(r["rows"]), 3)
@@ -104,7 +112,7 @@ class StatementTests(unittest.TestCase):
 
     def test_unsupported_files(self):
         self.assertEqual(read("Dear customer, 01/12/2026 hello")["status"], "NOT_RECOGNIZED")
-        self.assertEqual(read("Credit Card Statement\nMinimum Amount Due 500.00\n01/12/2026 AMAZON 499.00")["status"], "CARD_STATEMENT")
+        self.assertEqual(read("Credit Card Statement\nMinimum Amount Due 500.00\nNo payments")["status"], "CARD_STATEMENT")
         junk = base64.b64encode(b"not a pdf").decode()
         self.assertEqual(extract_statement(StatementRequest(pdf=junk))["status"], "UNREADABLE")
 

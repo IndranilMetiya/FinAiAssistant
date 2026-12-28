@@ -519,7 +519,12 @@ public class DashboardService {
                             SELECT p.id FROM pending_transactions p
                             WHERE p.approved_transaction_id = transactions.id
                         ))
-                    ), source) AS sources
+                    ), source) AS sources,
+                    EXISTS (
+                        SELECT 1 FROM pending_transactions p
+                        WHERE p.approved_transaction_id = transactions.id
+                        AND p.owner_key = transactions.owner_key AND p.synthetic = FALSE
+                    ) AS reviewable
                 """.formatted(CATEGORY)
 
                 + PERIOD_FILTER
@@ -559,7 +564,8 @@ public class DashboardService {
                                 rs.getBoolean("automatically_approved"),
                                 rs.getLong("version"),
                                 rs.getString("upi_id"),
-                                rs.getString("sources")
+                                rs.getString("sources"),
+                                rs.getBoolean("reviewable")
                         )
         );
     }

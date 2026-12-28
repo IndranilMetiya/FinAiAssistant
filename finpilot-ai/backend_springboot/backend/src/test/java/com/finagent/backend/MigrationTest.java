@@ -40,7 +40,7 @@ class MigrationTest {
             var result = Flyway.configure().dataSource(postgres.getPostgresDatabase())
                     .baselineOnMigrate(true).baselineVersion("1").load().migrate();
 
-            assertThat(result.migrationsExecuted).isEqualTo(3);
+            assertThat(result.migrationsExecuted).isEqualTo(5);
             assertThat(db.queryForMap("SELECT category, merchant, version FROM transactions"))
                     .containsEntry("category", "GROCERIES").containsEntry("merchant", "Shop")
                     .containsEntry("version", 0L);

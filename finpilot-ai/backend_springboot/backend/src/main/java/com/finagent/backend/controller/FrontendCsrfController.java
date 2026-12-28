@@ -1,6 +1,5 @@
 package com.finagent.backend.controller;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -14,7 +13,6 @@ import java.util.Map;
  * This is not a Google OAuth token.
  */
 @RestController
-@Profile("local")
 public class FrontendCsrfController {
 
     @GetMapping("/api/v1/auth/csrf")

@@ -26,15 +26,26 @@ public class StatementClient {
     }
 
     public record Row(String key, String amount, String merchant, String transactionDate, String transactionType,
-                      String paymentMethod, String upiId, String referenceNumber, String category) {}
+                      String paymentMethod, String upiId, String referenceNumber, String category,
+                      String accountLast4) {
+        public Row(String key, String amount, String merchant, String transactionDate, String transactionType,
+                   String paymentMethod, String upiId, String referenceNumber, String category) {
+            this(key, amount, merchant, transactionDate, transactionType, paymentMethod, upiId, referenceNumber, category, null);
+        }
+    }
     public record Unread(LocalDate date, String description) {}
-    public record Statement(String status, String bank, String accountLast4, LocalDate periodFrom, LocalDate periodTo,
+    /**
+     * @param type     ACCOUNT or CARD
+     * @param verified the rows agree with the balances or totals the bank printed
+     */
+    public record Statement(String status, String type, boolean verified, Integer passwordIndex, String bank, String accountLast4, LocalDate periodFrom, LocalDate periodTo,
                             List<Row> rows, List<Unread> unread) {}
 
-    public Statement read(byte[] pdf, String password) {
+    /** The reply says which password opened the file, by position. */
+    public Statement read(byte[] pdf, List<String> passwords) {
         Map<String, Object> request = new HashMap<>();
         request.put("pdf", Base64.getEncoder().encodeToString(pdf));
-        request.put("password", password);
+        request.put("passwords", passwords);
         Statement statement = python.post().uri("/api/v1/extract/statement")
                 .contentType(MediaType.APPLICATION_JSON).body(request).retrieve().body(Statement.class);
         if (statement == null || statement.status() == null) throw new RestClientException("Empty statement response");

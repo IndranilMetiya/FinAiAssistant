@@ -5,7 +5,6 @@ import com.finagent.backend.repository.AppUserRepository;
 import com.finagent.backend.service.CommunityMerchantService;
 import com.finagent.backend.service.MerchantLearningService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +17,6 @@ import java.util.List;
 import java.util.Set;
 
 // Same local profile and OIDC ownership pattern as the existing intelligence API.
-@Profile("local")
 @RestController
 @RequestMapping("/api/v1/intelligence/community")
 @RequiredArgsConstructor

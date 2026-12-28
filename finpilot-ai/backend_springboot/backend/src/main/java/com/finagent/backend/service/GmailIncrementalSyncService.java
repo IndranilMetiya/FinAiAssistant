@@ -51,7 +51,9 @@ public class GmailIncrementalSyncService {
 
             if (progress.checkpoint.id() == null ||
                     !connectionVersion.equals(
-                            progress.checkpoint.version())) {
+                            progress.checkpoint.version()) ||
+                    // Continuing from an old position would fetch the months in between.
+                    !GmailHistoryCursor.isRecent(Instant.now(), progress.checkpoint.anchor())) {
 
                 return bootstrap(
                         userId,
@@ -125,7 +127,7 @@ public class GmailIncrementalSyncService {
 
         Checkpoint old = progress.checkpoint;
 
-        Instant after = GmailHistoryCursor.recoveryAfter(
+        Instant after = GmailHistoryCursor.syncStart(
                 anchor,
                 old.anchor(),
                 old.lastSyncAt()

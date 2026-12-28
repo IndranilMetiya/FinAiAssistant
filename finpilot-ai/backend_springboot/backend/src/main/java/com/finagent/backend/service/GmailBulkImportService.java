@@ -22,6 +22,7 @@ import org.springframework.web.client.RestClientResponseException;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -120,6 +121,12 @@ public class GmailBulkImportService {
 
                 GmailTransactionFilter.querySince(after), false
         );
+    }
+
+
+    /** One page of a month the user asked for. The incremental checkpoint does not move. */
+    public GmailBulkImportResponse importMonth(String accessToken, String ownerKey, YearMonth month, String pageToken) {
+        return importQuery(accessToken, ownerKey, 20, pageToken, GmailTransactionFilter.queryMonth(month), false);
     }
 
 

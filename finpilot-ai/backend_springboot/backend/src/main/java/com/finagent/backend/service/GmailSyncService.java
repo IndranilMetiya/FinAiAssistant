@@ -12,12 +12,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +37,8 @@ public class GmailSyncService {
     private final AppUserRepository appUserRepository;
 
     private final GmailSyncRunHistoryService syncRunHistory;
+
+    private final StatementEmailService statementEmails;
 
     private final Set<Long> runningUsers =
             ConcurrentHashMap.newKeySet();
@@ -195,48 +199,10 @@ public class GmailSyncService {
 
         try {
 
-            // Decrypt stored authorization
+            String accessToken = accessToken(connection, userId);
 
-            String refreshToken =
-                    tokenEncryptionService.decrypt(
-                            connection.encryptedToken(),
-                            userId
-                    );
-
-            // Refresh Google access token
-
-            var tokenResult =
-                    googleTokenClient.refreshAccessToken(
-                            refreshToken
-                    );
-
-            // Preserve rotated refresh token
-
-            if (tokenResult.newRefreshToken() != null
-                    && !tokenResult.newRefreshToken().isBlank()) {
-
-                String encrypted =
-                        tokenEncryptionService.encrypt(
-                                tokenResult.newRefreshToken(),
-                                userId
-                        );
-
-                int updated = jdbcTemplate.update("""
-                        UPDATE gmail_connections
-                        SET refresh_token_ciphertext = ?,
-                            updated_at = CURRENT_TIMESTAMP
-                        WHERE user_id = ?
-                          AND connection_version = ?
-                        """,
-                        encrypted,
-                        userId,
-                        connection.version()
-                );
-
-                if (updated == 0) {
-
-                    return emptyResult("CANCELLED");
-                }
+            if (accessToken == null) {
+                return emptyResult("CANCELLED");
             }
 
             // Execute incremental synchronization
@@ -246,7 +212,7 @@ public class GmailSyncService {
                             userId,
                             connection.ownerKey(),
                             connection.version(),
-                            tokenResult.accessToken()
+                            accessToken
                     );
 
             scanned = result.scanned();
@@ -266,7 +232,10 @@ public class GmailSyncService {
                 return result;
             }
 
-            return finish(
+            // Alerts are already saved. A problem with a statement must not undo or hide that.
+            var statements = collectStatements(connection, userId, accessToken);
+
+            var finished = finish(
                     connection,
                     userId,
                     result.status(),
@@ -277,6 +246,9 @@ public class GmailSyncService {
                     failed,
                     autoApproved
             );
+
+            return new GmailSyncRunResponse(finished.status(), scanned, imported, duplicates, unsupported,
+                    failed, autoApproved, statements.statements(), statements.payments(), statements.leftOut());
 
         } catch (
                 GoogleTokenClient.ReconnectRequiredException ex
@@ -314,6 +286,94 @@ public class GmailSyncService {
                     autoApproved
             );
         }
+    }
+
+
+    private StatementEmailService.Collected collectStatements(Connection connection, Long userId, String accessToken) {
+
+        try {
+
+            return statementEmails.collect(connection.ownerKey(), accessToken, () -> {
+                Connection now = getConnection(userId);
+                return now != null && now.version().equals(connection.version());
+            });
+
+        } catch (RuntimeException ex) {
+
+            log.warn("STATEMENT_COLLECTION_FAILED: userId={}, type={}", userId, ex.getClass().getSimpleName());
+
+            return new StatementEmailService.Collected(0, 0, 0);
+        }
+    }
+
+
+    /** Runs work that needs Gmail, never at the same time as a sync of the same account. */
+    public <T> T withAccess(String ownerKey, Function<String, T> work) {
+
+        Long userId = appUserRepository.findByOwnerKey(ownerKey).orElseThrow().getId();
+
+        if (!runningUsers.add(userId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A sync is running. Try again when it finishes.");
+        }
+
+        try {
+
+            Connection connection = getConnection(userId);
+            String accessToken = null;
+
+            if (connection != null && !"RECONNECT_REQUIRED".equals(connection.status())) {
+                try {
+                    accessToken = accessToken(connection, userId);
+                } catch (GoogleTokenClient.ReconnectRequiredException ex) {
+                    finish(connection, userId, "RECONNECT_REQUIRED", 0, 0, 0, 0, 0, 0);
+                }
+            }
+
+            if (accessToken == null) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Connect Gmail and enable automatic sync in Connections first.");
+            }
+
+            try {
+                return work.apply(accessToken);
+            } catch (RestClientException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Gmail could not be reached. Try again.");
+            }
+
+        } finally {
+
+            runningUsers.remove(userId);
+        }
+    }
+
+
+    // Returns null when the connection was replaced or removed meanwhile.
+    private String accessToken(Connection connection, Long userId) {
+
+        var tokenResult = googleTokenClient.refreshAccessToken(
+                tokenEncryptionService.decrypt(connection.encryptedToken(), userId));
+
+        // Preserve rotated refresh token
+        if (tokenResult.newRefreshToken() != null && !tokenResult.newRefreshToken().isBlank()) {
+
+            int updated = jdbcTemplate.update("""
+                    UPDATE gmail_connections
+                    SET refresh_token_ciphertext = ?,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE user_id = ?
+                      AND connection_version = ?
+                    """,
+                    tokenEncryptionService.encrypt(tokenResult.newRefreshToken(), userId),
+                    userId,
+                    connection.version()
+            );
+
+            if (updated == 0) {
+                return null;
+            }
+        }
+
+        return tokenResult.accessToken();
     }
 
 

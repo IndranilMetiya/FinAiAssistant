@@ -4,6 +4,7 @@ import com.finagent.backend.security.AdminAuthorization;
 import com.finagent.backend.security.DeviceTokenFilter;
 import com.finagent.backend.service.DeviceTokenService;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -47,7 +48,8 @@ public class SecurityConfig {
             HttpSecurity http,
             AdminAuthorization adminAuthorization,
             OAuth2AuthorizationRequestResolver
-                    googleAuthorizationRequestResolver
+                    googleAuthorizationRequestResolver,
+            @Value("${finpilot.web-url}") String webUrl
     ) throws Exception {
 
         http
@@ -91,7 +93,7 @@ public class SecurityConfig {
                                 )
                         )
 
-                        .defaultSuccessUrl("http://localhost:5173/", true)
+                        .defaultSuccessUrl(webUrl, true)
                 )
 
                 .logout(logout ->

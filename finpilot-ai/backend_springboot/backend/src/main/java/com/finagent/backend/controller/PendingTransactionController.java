@@ -6,7 +6,6 @@ import com.finagent.backend.service.PendingTransactionService;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +13,6 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
-@Profile("local")
 @RestController
 @RequestMapping("/api/v1/pending-transactions")
 @RequiredArgsConstructor

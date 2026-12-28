@@ -314,4 +314,26 @@ class LedgerTest extends DatabaseTest {
         assertThat(failures.shouldSkip(ALICE, "m1", "PYTHON_EXTRACTION_HTTP_500")).isFalse();
         assertThat(failures.shouldSkip(ALICE, "m1", "PYTHON_EXTRACTION_HTTP_500")).isTrue();
     }
+
+    @Test
+    void anApprovalCanBeUndoneKeepingCorrections() throws Exception {
+        long pending = load(ALICE, Alert.of(SMS, "undo", "1.00", "Person A", "2026-11-01T10:00:00+05:30")).pendingId();
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/pending-transactions/" + pending + "/approve?version=" + version("pending_transactions", pending))
+                .with(as(ALICE)).with(csrf())).andExpect(status().isOk());
+        long id = jdbc.queryForObject("SELECT id FROM transactions", Long.class);
+        jdbc.update("UPDATE transactions SET amount = 7, category = 'FUEL' WHERE id = ?", id);
+        mvc.perform(get("/api/v1/dashboard/recent-transactions?month=2026-11").with(as(ALICE)))
+                .andExpect(jsonPath("$.data[0].reviewable").value(true));
+
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/auto-approval/reopen/" + id).with(as(BOB)).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/auto-approval/reopen/" + id).with(as(ALICE)).with(csrf())).andExpect(status().isOk());
+        assertThat(count("transactions")).isZero();
+        assertThat(jdbc.queryForMap("SELECT status, category, amount::text AS amount, transaction_date = '2026-11-01T10:00:00+05:30' AS same_time FROM pending_transactions"))
+                .containsEntry("status", "REVIEW_REQUIRED").containsEntry("category", "FUEL")
+                .containsEntry("amount", "7.00").containsEntry("same_time", true);
+
+        long manual = transaction(ALICE, "5", "DEBIT", "FUEL", "2026-11-02 10:00");
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/auto-approval/reopen/" + manual).with(as(ALICE)).with(csrf())).andExpect(status().isNotFound());
+        assertThat(count("transactions")).isEqualTo(1);
+    }
 }
