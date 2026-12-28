@@ -182,6 +182,47 @@ class LedgerTest extends DatabaseTest {
                 .andExpect(jsonPath("$.data[0].recordedCredits").value(50000.0));
     }
 
+    @Test
+    void allTimeCoversEveryMonthOfThisAccountOnly() throws Exception {
+        mvc.perform(get("/api/v1/dashboard/all-time").with(as(ALICE)))
+                .andExpect(jsonPath("$.data.transactionCount").value(0)).andExpect(jsonPath("$.data.trend", hasSize(0)));
+        transaction(ALICE, "100", "DEBIT", "GROCERIES", "2024-01-05 10:00");
+        transaction(ALICE, "900", "CREDIT", "INCOME", "2024-01-06 10:00");
+        transaction(ALICE, "300", "DEBIT", "SHOPPING", "2026-12-05 10:00");
+        transaction(ALICE, "50", "CREDIT", "SHOPPING", "2026-12-06 10:00");
+        transaction(ALICE, "5000", "DEBIT", "INVESTMENT_PURCHASE", "2026-12-07 10:00");
+        transaction(BOB, "9999", "DEBIT", "SHOPPING", "2020-01-05 10:00");
+        mvc.perform(get("/api/v1/dashboard/all-time").with(as(ALICE)))
+                .andExpect(jsonPath("$.data.firstMonth").value("2024-01"))
+                .andExpect(jsonPath("$.data.lastMonth").value("2026-12"))
+                .andExpect(jsonPath("$.data.trend", hasSize(36)))
+                .andExpect(jsonPath("$.data.trend[35].investments").value(5000.0))
+                .andExpect(jsonPath("$.data.recordedCredits").value(900.0))
+                .andExpect(jsonPath("$.data.totalExpenses").value(350.0))
+                .andExpect(jsonPath("$.data.investments").value(5000.0))
+                .andExpect(jsonPath("$.data.categories[0].amount").value(250.0))
+                .andExpect(jsonPath("$.data.merchants[0].amount").value(350.0));
+    }
+
+    @Test
+    void emailedInvestmentIsShownUntilItsBankDebitIsMatched() throws Exception {
+        long notice = jdbc.queryForObject("SELECT COALESCE(MAX(id), 0) + 1 FROM investment_notices", Long.class);
+        jdbc.update("""
+                INSERT INTO investment_notices (id, owner_key, source_message_id, institution, notice_type, received_at)
+                VALUES (?, ?, 'n1', 'Fund', 'SIP', '2026-12-10T10:00:00+05:30')
+                """, notice, ALICE);
+        jdbc.update("""
+                INSERT INTO investment_notice_details (notice_id, owner_key, extraction_status, extraction_source, pdf_status, amount, transaction_date)
+                VALUES (?, ?, 'EXTRACTED', 'EMAIL_BODY', 'NO_PDF', 2500, '2026-12-09')
+                """, notice, ALICE);
+        var summary = get("/api/v1/dashboard/summary?month=2026-12").with(as(ALICE));
+        mvc.perform(summary).andExpect(jsonPath("$.data.investmentsAwaitingDebit").value(2500.0));
+        long debit = transaction(ALICE, "2500", "DEBIT", "INVESTMENT_PURCHASE", "2026-12-09 10:00");
+        jdbc.update("UPDATE investment_notice_details SET matched_transaction_id = ? WHERE notice_id = ?", debit, notice);
+        mvc.perform(summary).andExpect(jsonPath("$.data.investmentsAwaitingDebit").value(0))
+                .andExpect(jsonPath("$.data.investmentsOut").value(2500.0));
+    }
+
     // --- Learning by UPI ID
 
     @Test

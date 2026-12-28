@@ -78,6 +78,14 @@ public class DashboardController {
     }
 
 
+    @GetMapping("/all-time")
+    public ResponseEntity<ApiResponse<DashboardResponse.AllTime>>
+    getAllTime(@AuthenticationPrincipal OidcUser principal) {
+
+        return success(dashboardService.getAllTime(principal));
+    }
+
+
     @GetMapping("/recent-transactions")
     public ResponseEntity<ApiResponse<
             List<DashboardResponse.RecentTransaction>>>

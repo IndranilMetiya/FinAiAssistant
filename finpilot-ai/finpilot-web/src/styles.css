@@ -246,3 +246,15 @@ tr:last-child td { border-bottom: none; }
 .duplicate-notice p { margin-top: 3px; font-size: 12px; overflow-wrap: anywhere; }
 .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 8px; font-weight: 400; }
 .device-token { display: block; margin: 8px 0; padding: 10px; border-radius: 8px; background: #fff; border: 1px solid var(--border); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+
+/* Dashboard view and month selection */
+.view-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+.view-picker legend { float: left; margin-right: 4px; font-size: 13px; font-weight: 600; color: #546a5d; }
+.view-picker label { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid #dce5df; border-radius: 8px; background: #fff; color: #34483d; font-size: 13px; cursor: pointer; }
+.view-picker label.selected { border-color: var(--green); background: #e7f3ee; color: #08634f; font-weight: 650; }
+.view-picker input { accent-color: var(--green); margin: 0; }
+.chart-grid.chart-grid-single { grid-template-columns: minmax(0,1fr); }
+.chart-clickable .recharts-wrapper { cursor: pointer !important; }
+.period-select { border: 1px solid #dce5df; border-radius: 8px; background: #fff; padding: 7px 9px; font-size: 12px; color: #34483d; max-width: 150px; }
+/* The tooltip already marks the selected month. */
+.chart .recharts-surface:focus { outline: none; }

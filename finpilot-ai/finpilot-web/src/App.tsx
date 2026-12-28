@@ -5,10 +5,6 @@ import {
   CheckCircle, ChevronRight, CircleAlert, Clock, Inbox, LayoutDashboard,
   List, LogOut, Mail, Menu, Plus, RefreshCw, Search, ShieldCheck, Wallet, X,
 } from "lucide-react";
-import {
-  Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart,
-  ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from "recharts";
 import { api, ApiError, AuthRequired, dateLabel, googleLogin, human, money, monthLabel, monthNow, sourceNames,
   type Dashboard, type PendingTransactionEdit, type SyncRun, type Transaction, type User, type InvestmentBackfill } from "./api";
 
@@ -17,27 +13,25 @@ import AutoApprovalPanel from "./AutoApprovalPanel";
 import TransactionTime from "./TransactionTime";
 import TransactionEditForm from "./TransactionEditForm";
 import SmsPanel from "./SmsPanel";
+import AllTimePage from "./AllTimePage";
+import { Charts, Empty, Metric, shows, ViewPicker, type View } from "./Charts";
 import { ManualExpenseForm, HistoricalPanel, LearningPanel, InvestmentsPage } from "./IntelligencePanels";
 
-type Page = "overview" | "transactions" | "review" | "connections" | "investments";
+type Page = "overview" | "alltime" | "transactions" | "review" | "connections" | "investments";
 type Auth = "checking" | "signedOut" | "signedIn" | "error";
 type Notice = { kind: "success" | "warning" | "error"; message: string };
-const COLORS = ["#007b64", "#67bfa8", "#e1a64a", "#627ee7", "#a68bb5", "#6c8192", "#b4c5bb", "#c9a297"];
 const links = [
   { id: "overview" as const, label: "Overview", Icon: LayoutDashboard },
+  { id: "alltime" as const, label: "All time", Icon: BarChart3 },
   { id: "transactions" as const, label: "Transactions", Icon: List },
   { id: "review" as const, label: "Review transactions", Icon: Inbox },
   { id: "investments" as const, label: "Investments", Icon: Wallet },
   { id: "connections" as const, label: "Connections", Icon: Mail },
 ];
-const titles: Record<Page, string> = { overview: "Overview", transactions: "Transactions", review: "Review transactions", connections: "Connections", investments: "Investments" };
+const titles: Record<Page, string> = { overview: "Overview", alltime: "All time", transactions: "Transactions", review: "Review transactions", connections: "Connections", investments: "Investments" };
 
 function Logo() {
   return <div className="brand"><span className="brand-icon"><Activity size={22} strokeWidth={2.7}/></span><span>fin<span className="brand-accent">pilot.</span></span></div>;
-}
-
-function Empty({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
-  return <div className="empty"><div className="empty-icon">{icon}</div><strong>{title}</strong><p>{text}</p></div>;
 }
 
 function Status({ status, enabled }: { status: string; enabled: boolean }) {
@@ -81,50 +75,9 @@ function Login({ auth, error, retry }: { auth: Auth; error: string; retry: () =>
   </div>;
 }
 
-function Metric({ label, value, detail, icon, tone = "normal" }: { label: string; value: string; detail: string; icon: ReactNode; tone?: "normal" | "positive" | "negative" }) {
-  return <div className="metric panel"><div className="metric-top"><span>{label}</span><span className={"metric-icon " + tone}>{icon}</span></div>
-    <div className={"metric-value " + (tone === "positive" ? "text-positive" : tone === "negative" ? "text-negative" : "")}>{value}</div>
-    <div className="metric-detail">{detail}</div>
-  </div>;
-}
-
-function Charts({ data }: { data: Dashboard }) {
-  const trend = data.trend.map(row => ({ month: monthLabel(row.month, true), credits: Number(row.recordedCredits), expenses: Number(row.totalExpenses) }));
-  const categories = data.categories.map(row => ({ name: human(row.category), value: Number(row.amount) })).filter(row => row.value > 0);
-  const total = categories.reduce((sum, row) => sum + row.value, 0);
-  const hasTrend = trend.some(row => row.credits !== 0 || row.expenses !== 0);
-  return <div className="chart-grid">
-    <section className="panel chart-panel"><div className="panel-heading"><div><h2>Monthly activity</h2><p>Recorded credits and ordinary expenses · 6 months</p></div><BarChart3 size={20} className="muted"/></div>
-      {hasTrend ? <div className="chart">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={trend} margin={{ left: 5, right: 8, top: 10, bottom: 0 }} barCategoryGap="27%">
-            <CartesianGrid vertical={false} stroke="#edf0ee" strokeDasharray="3 3"/>
-            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fontSize:12, fill:"#74817c"}}/>
-            <YAxis tickFormatter={v => money(v, true)} axisLine={false} tickLine={false} tick={{fontSize:11, fill:"#74817c"}} width={58} allowDecimals={false}/>
-            <Tooltip formatter={value => money(Number(value))} cursor={{fill:"#f0f4f1"}} contentStyle={{borderRadius:12,border:"1px solid #e3eae5"}}/>
-            <Legend iconType="circle" iconSize={8}/>
-            <Bar dataKey="credits" name="Credits" fill="#86c9b8" isAnimationActive={false} radius={[5,5,0,0]}/>
-            <Bar dataKey="expenses" name="Expenses" fill="#087c65" isAnimationActive={false} radius={[5,5,0,0]}/>
-          </BarChart>
-        </ResponsiveContainer>
-      </div> : <Empty icon={<BarChart3 size={26}/>} title="No recorded activity yet" text="Reviewed transactions will populate your monthly trends."/>}
-    </section>
-    <section className="panel chart-panel"><div className="panel-heading"><div><h2>Spending breakdown</h2><p>Excludes transfers, investments and card bills</p></div><Wallet size={20} className="muted"/></div>
-      {categories.length ? <>
-      <div className="donut-wrap"><div className="donut">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart><Pie data={categories} dataKey="value" nameKey="name" innerRadius="65%" outerRadius="92%" paddingAngle={2} stroke="none" isAnimationActive={false}>
-            {categories.map((row,i) => <Cell key={row.name} fill={COLORS[i % COLORS.length]}/>)}
-          </Pie><Tooltip formatter={value => money(Number(value))}/></PieChart>
-        </ResponsiveContainer>
-        <div className="donut-label"><span>Total spend</span><strong>{money(total, true)}</strong></div>
-      </div></div>
-      <div className="category-list">{categories.map((row,i) => <div className="category-row" key={row.name}>
-        <span className="category-name"><i style={{background: COLORS[i % COLORS.length]}}/>{row.name}</span>
-        <span className="category-value">{money(row.value)} <small>{(row.value/total*100).toFixed(0)}%</small></span>
-      </div>)}</div></> : <Empty icon={<Wallet size={26}/>} title="No expenses to show" text="Approved non-transfer expenses will be grouped by category."/>}
-    </section>
-  </div>;
+function viewOf(row: Transaction): View {
+  if (row.category?.startsWith("INVESTMENT_")) return "investments";
+  return row.transactionType === "CREDIT" ? "credits" : "debits";
 }
 
 function TransactionTable({ rows, full = false, openAll, onReopen, onEdit, onDelete, busy = false }: {
@@ -247,6 +200,15 @@ function App() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [lastRun, setLastRun] = useState<SyncRun | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Remembered in this browser, so income stays hidden for people who prefer that.
+  const [view, setView] = useState<View>(() => {
+    try { const saved = localStorage.getItem("finpilot.view"); return saved === "debits" || saved === "credits" || saved === "investments" ? saved : "all"; }
+    catch { return "all"; }
+  });
+  function changeView(next: View) {
+    setView(next);
+    try { localStorage.setItem("finpilot.view", next); } catch { /* the choice still applies until reload */ }
+  }
   const [reviewBusy, setReviewBusy] = useState(false);
   const [manualOpen,setManualOpen]=useState(false);
   const [pilotRevision,setPilotRevision]=useState(0);
@@ -284,7 +246,7 @@ function App() {
 
   function navigate(next: Page) {
     if (reviewBusy) return;
-    if ((page === "connections" || page === "investments") && (next === "overview" || next === "transactions" || next === "review")) setRevision(v => v + 1);
+    if ((page === "connections" || page === "investments") && (next === "overview" || next === "alltime" || next === "transactions" || next === "review")) setRevision(v => v + 1);
     setManualOpen(false);
     setPage(next); setMobileOpen(false);
   }
@@ -362,8 +324,8 @@ function App() {
     <main className="workspace">
       <header className="topbar"><div className="flex items-center gap-3"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={24}/></button><span className="breadcrumb">Workspace <ChevronRight size={14}/> <strong>{titles[page]}</strong></span></div><div className="topbar-right"><span className="desktop-status"><Status enabled={!!data?.sync.syncEnabled} status={data?.sync.lastSyncStatus || "NEVER_RUN"}/></span><span className="top-avatar">{initial}</span></div></header>
       <div className="content">
-        <div className="page-heading"><div><p className="eyebrow">{page === "overview" ? "Your finances" : page === "transactions" ? "Activity" : page === "review" ? "Transaction imports" : page === "investments" ? "Investment activity" : "Account settings"}</p><h1>{page === "overview" ? "Hello, " + ((user.name || "").trim().split(/\s+/)[0] || "there") : titles[page]}</h1><p>{page === "overview" ? "Here’s your financial snapshot for " + monthLabel(month) + "." : page === "transactions" ? "Browse confirmed transactions from your selected month." : page === "review" ? "Review imported transactions before they enter your financial records." : page === "investments" ? "Review extracted confirmations and reconcile actual bank debits." : "Manage the Gmail connection for your account."}</p></div>
-        <div className="heading-actions">{(page==="overview"||page==="transactions")&&<button className="primary-button" disabled={!!busyAction||reviewBusy} onClick={()=>setManualOpen(v=>!v)}><Plus size={17}/> Add expense</button>}{page !== "connections" && page !== "review" && <label className="month-field"><Calendar size={17}/><input aria-label="Select report month" type="month" value={month} disabled={reviewBusy || !!busyAction} onChange={e => setMonth(e.target.value || monthNow())}/></label>}<button className="primary-button" disabled={!syncReady || !!busyAction || reviewBusy} onClick={() => action("sync")} title={!syncReady ? "Enable Gmail sync in Connections first" : "Sync supported transaction emails"}><RefreshCw className={busyAction === "sync" ? "spin" : ""} size={17}/>{busyAction === "sync" ? "Syncing…" : "Sync now"}</button></div></div>
+        <div className="page-heading"><div><p className="eyebrow">{page === "overview" || page === "alltime" ? "Your finances" : page === "transactions" ? "Activity" : page === "review" ? "Transaction imports" : page === "investments" ? "Investment activity" : "Account settings"}</p><h1>{page === "overview" ? "Hello, " + ((user.name || "").trim().split(/\s+/)[0] || "there") : titles[page]}</h1><p>{page === "overview" ? "Here’s your financial snapshot for " + monthLabel(month) + "." : page === "alltime" ? "Every confirmed transaction so far." : page === "transactions" ? "Browse confirmed transactions from your selected month." : page === "review" ? "Review imported transactions before they enter your financial records." : page === "investments" ? "Review extracted confirmations and reconcile actual bank debits." : "Manage the Gmail connection for your account."}</p></div>
+        <div className="heading-actions">{(page==="overview"||page==="transactions")&&<button className="primary-button" disabled={!!busyAction||reviewBusy} onClick={()=>setManualOpen(v=>!v)}><Plus size={17}/> Add expense</button>}{page !== "connections" && page !== "review" && page !== "alltime" && <label className="month-field"><Calendar size={17}/><input aria-label="Select report month" type="month" value={month} disabled={reviewBusy || !!busyAction} onChange={e => setMonth(e.target.value || monthNow())}/></label>}<button className="primary-button" disabled={!syncReady || !!busyAction || reviewBusy} onClick={() => action("sync")} title={!syncReady ? "Enable Gmail sync in Connections first" : "Sync supported transaction emails"}><RefreshCw className={busyAction === "sync" ? "spin" : ""} size={17}/>{busyAction === "sync" ? "Syncing…" : "Sync now"}</button></div></div>
         {notice && <NoticeBar notice={notice} onClose={() => setNotice(null)}/>}
         {manualOpen && <ManualExpenseForm externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy}
           onAuthExpired={endSession} onClose={()=>setManualOpen(false)}
@@ -371,18 +333,20 @@ function App() {
         {page === "review" && <ReviewPage revision={revision} onChanged={() => setRevision(v => v+1)} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction}/>}
         {page !== "review" && (error ? <div className="panel error-panel"><CircleAlert size={26}/><h2>Unable to load data</h2><p>{error}</p><button className="primary-button" onClick={() => setRevision(v => v+1)}>Try again</button></div> : !data ? <div role="status" className="loading-panel"><RefreshCw className="spin" size={20}/> Loading your dashboard…</div> : <>
           {page === "overview" && <>
+            <ViewPicker view={view} onChange={changeView}/>
             <div className="metrics-grid">
-              <Metric label="Recorded credits" value={money(data.summary.recordedCredits)} detail="Excludes refunds and card bill payments" icon={<ArrowDownLeft size={20}/>} tone="positive"/>
-              <Metric label="Total expenses" value={money(data.summary.totalExpenses)} detail={Number(data.summary.refunds) > 0 ? "After " + money(data.summary.refunds) + " in refunds" : "Excludes transfers, investments and card bills"} icon={<ArrowUpRight size={20}/>}/>
-              <Metric label="Net cash flow" value={money(data.summary.netCashFlow)} detail="Recorded credits less debits" icon={<Activity size={20}/>} tone={Number(data.summary.netCashFlow) < 0 ? "negative" : "normal"}/>
-              <Metric label="Awaiting review" value={String(data.summary.pendingReviewCount)} detail="Not included in totals" icon={<Inbox size={20}/>}/>
+              {shows(view, "credits") && <Metric label="Recorded credits" value={money(data.summary.recordedCredits)} detail="Excludes refunds and card bill payments" icon={<ArrowDownLeft size={20}/>} tone="positive"/>}
+              {shows(view, "debits") && <Metric label="Total expenses" value={money(data.summary.totalExpenses)} detail={Number(data.summary.refunds) > 0 ? "After " + money(data.summary.refunds) + " in refunds" : "Excludes transfers, investments and card bills"} icon={<ArrowUpRight size={20}/>}/>}
+              {shows(view, "investments") && <Metric label="Invested" value={money(data.summary.investmentsOut ?? 0)} detail={Number(data.summary.investmentsAwaitingDebit ?? 0) > 0 ? "Plus " + money(data.summary.investmentsAwaitingDebit!) + " confirmed by email, bank debit not matched" : "Confirmed bank debits"} icon={<Wallet size={20}/>}/>}
+              {view === "all" && <Metric label="Net cash flow" value={money(data.summary.netCashFlow)} detail="Recorded credits less debits" icon={<Activity size={20}/>} tone={Number(data.summary.netCashFlow) < 0 ? "negative" : "normal"}/>}
+              {view !== "all" && <Metric label="Awaiting review" value={String(data.summary.pendingReviewCount)} detail="Not included in totals" icon={<Inbox size={20}/>}/>}
             </div>
             {data.summary.pendingReviewCount > 0 && <div className="review-notice"><span className="review-icon"><Inbox size={19}/></span><div><strong>{data.summary.pendingReviewCount} transactions waiting for review</strong><p>These amounts do not count toward the dashboard yet.</p></div><button className="secondary-button review-cta" onClick={() => navigate("review")}>Review now <ChevronRight size={16}/></button></div>}
-            <Charts data={data}/>
-            <section className="panel flow-panel"><div><h2>Transfers and card bills</h2><p>Shown separately from expenses.</p></div><div className="flow-values"><div><span>Transfers in</span><strong>{money(data.summary.transfersIn)}</strong></div><div><span>Transfers out</span><strong>{money(data.summary.transfersOut)}</strong></div><div><span>Card bills paid</span><strong>{money(data.summary.cardBillPayments)}</strong></div><div><span>Total debits, less refunds and card bills</span><strong>{money(data.summary.recordedDebits)}</strong></div></div></section>
-            <section className="panel connection-panel">
+            <Charts key={month} trend={data.trend} categories={data.categories} period={month} view={view} revision={revision} onAuthExpired={endSession}/>
+            {view !== "investments" && <section className="panel flow-panel"><div><h2>Transfers and card bills</h2><p>Shown separately from expenses.</p></div><div className="flow-values">{shows(view, "credits") && <div><span>Transfers in</span><strong>{money(data.summary.transfersIn)}</strong></div>}{shows(view, "debits") && <><div><span>Transfers out</span><strong>{money(data.summary.transfersOut)}</strong></div><div><span>Card bills paid</span><strong>{money(data.summary.cardBillPayments)}</strong></div><div><span>Total debits, less refunds and card bills</span><strong>{money(data.summary.recordedDebits)}</strong></div></>}</div></section>}
+            {shows(view, "investments") && <section className="panel connection-panel">
               <div className="panel-heading"><div><h2>Investments</h2><p>Confirmed investment cash flows; ordinary expenses exclude these amounts.</p></div><BarChart3 size={20}/></div>
-              <div className="run-metrics"><div><span>Investment outflows</span><strong>{money(data.summary.investmentsOut ?? 0)}</strong></div><div><span>Investment inflows</span><strong>{money(data.summary.investmentsIn ?? 0)}</strong></div></div>
+              <div className="run-metrics"><div><span>Investment outflows</span><strong>{money(data.summary.investmentsOut ?? 0)}</strong></div><div><span>Investment inflows</span><strong>{money(data.summary.investmentsIn ?? 0)}</strong></div><div><span>Confirmed by email, bank debit not matched</span><strong>{money(data.summary.investmentsAwaitingDebit ?? 0)}</strong></div></div>
               <div className="panel-heading"><div><h2>Investment confirmations</h2><p>{data.summary.investmentNoticeCount ?? 0} notices received this month · informational, not posted to the ledger</p></div><button className="secondary-button" onClick={() => navigate("connections")}>Find past notices</button></div>
               {(data.summary.investmentNotices ?? []).length === 0 ? <p className="connection-desc">No investment confirmations captured in this month.</p> :
                 <div className="connection-details" style={{ gridTemplateColumns: "1fr" }}>
@@ -390,10 +354,11 @@ function App() {
                     <div><strong>{item.institution}</strong><span>{human(item.noticeType)} · Unverified confirmation</span></div><span>{dateLabel(item.receivedAt, true)}</span>
                   </div>)}
                 </div>}
-            </section>
-            <TransactionTable rows={data.recent} openAll={() => navigate("transactions")}/>
+            </section>}
+            <TransactionTable rows={data.recent.filter(row => view === "all" || view === viewOf(row))} openAll={() => navigate("transactions")}/>
             <p className="footnote"><CircleAlert size={15}/> Your dashboard reflects confirmed INR transactions only, not your complete bank balance or actual savings.</p>
           </>}
+          {page === "alltime" && <AllTimePage view={view} onView={changeView} revision={revision} onAuthExpired={endSession}/>}
           {page === "investments" && <InvestmentsPage month={month} externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy} onAuthExpired={endSession}/>}
           {page === "transactions" && <TransactionTable rows={data.recent} full onReopen={reopenAutoApproved}
             onEdit={(row, body) => changeTransaction(() => api.editTransaction(row.id, body), "Transaction updated.")}

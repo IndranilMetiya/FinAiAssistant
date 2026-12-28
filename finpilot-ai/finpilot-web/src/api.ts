@@ -8,12 +8,18 @@ export interface Summary {
   transfersIn: Money; transfersOut: Money; netCashFlow: Money;
   transactionCount: number; pendingReviewCount: number;
   investmentsIn?: Money; investmentsOut?: Money; investmentNoticeCount?: number; investmentNotices?: InvestmentNotice[];
-  refunds: Money; cardBillPayments: Money;
+  refunds: Money; cardBillPayments: Money; investmentsAwaitingDebit?: Money;
 }
 export interface InvestmentNotice { id: number; institution: string; noticeType: string; receivedAt: string; }
 export interface InvestmentBackfill { scanned: number; captured: number; duplicates: number; skipped: number; failed: number; nextPageToken: string | null; retryPage: boolean; }
 export interface Category { category: string; amount: Money; transactionCount: number; }
-export interface Trend { month: string; recordedCredits: Money; recordedDebits: Money; totalExpenses: Money; }
+export interface Trend { month: string; recordedCredits: Money; recordedDebits: Money; totalExpenses: Money; investments?: Money; }
+export interface MerchantTotal { merchant: string; amount: Money; transactionCount: number; }
+export interface AllTime {
+  firstMonth: string | null; lastMonth: string | null; transactionCount: number;
+  recordedCredits: Money; recordedDebits: Money; totalExpenses: Money; investments: Money;
+  categories: Category[]; trend: Trend[]; merchants: MerchantTotal[];
+}
 export interface Transaction {
   automaticallyApproved?: boolean;
   transactionTimeSource?: TransactionTimeSource | null;
@@ -153,6 +159,9 @@ export interface InvestmentScanPage { results: {id: number; status: string}[]; n
 export interface DebitMatch { id: number; merchant: string; amount: Money; transactionDate: string; category: string | null; }
 
 export const api = {
+  categories: (month: string, signal?: AbortSignal) =>
+    wrapped<Category[]>("/api/v1/dashboard/categories?month=" + encodeURIComponent(month), signal),
+  allTime: (signal?: AbortSignal) => wrapped<AllTime>("/api/v1/dashboard/all-time", signal),
   editTransaction: (id: number, body: PendingTransactionEdit) =>
     reviewWrite<boolean>("/api/v1/transactions/" + id, "PUT", body),
   deleteTransaction: (id: number, version: number) =>

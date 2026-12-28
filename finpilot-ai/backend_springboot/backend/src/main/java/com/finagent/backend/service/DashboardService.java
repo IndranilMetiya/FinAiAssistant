@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -140,6 +141,19 @@ public class DashboardService {
                 rs.getLong("id"), rs.getString("institution"), rs.getString("notice_type"),
                 rs.getObject("received_at", OffsetDateTime.class)));
 
+        // Purchases a fund confirmed by email whose bank debit is not matched yet.
+        // Kept apart from the ledger total so that nothing is counted twice.
+        BigDecimal awaitingDebit = jdbcTemplate.queryForObject("""
+                SELECT COALESCE(SUM(d.amount), 0)
+                FROM investment_notices n
+                JOIN investment_notice_details d ON d.notice_id = n.id AND d.owner_key = n.owner_key
+                WHERE n.owner_key = :ownerKey
+                AND n.notice_type IN ('SIP', 'PURCHASE')
+                AND d.matched_transaction_id IS NULL
+                AND COALESCE(d.transaction_date, (n.received_at AT TIME ZONE 'Asia/Kolkata')::date) >= :startDate
+                AND COALESCE(d.transaction_date, (n.received_at AT TIME ZONE 'Asia/Kolkata')::date) < :endDate
+                """, params, BigDecimal.class);
+
         String sql = """
                 SELECT
 
@@ -222,7 +236,8 @@ public class DashboardService {
                             investmentsIn, investmentsOut,
                             noticeCount == null ? 0 : noticeCount, notices,
                             rs.getBigDecimal("refunds"),
-                            rs.getBigDecimal("card_bill_payments")
+                            rs.getBigDecimal("card_bill_payments"),
+                            awaitingDebit
                     );
                 }
         );
@@ -239,6 +254,14 @@ public class DashboardService {
         Account account = requireAccount(principal);
 
         YearMonth month = parseMonth(requestedMonth);
+
+        return categories(account.ownerKey(), month, month);
+    }
+
+    private List<DashboardResponse.CategoryExpense> categories(
+            String ownerKey,
+            YearMonth firstMonth,
+            YearMonth lastMonth) {
 
         String sql = """
                 SELECT
@@ -258,11 +281,7 @@ public class DashboardService {
 
         return jdbcTemplate.query(
                 sql,
-                periodParams(
-                        account.ownerKey(),
-                        month,
-                        month.plusMonths(1)
-                ),
+                periodParams(ownerKey, firstMonth, lastMonth.plusMonths(1)),
                 (rs, rowNum) ->
                         new DashboardResponse.CategoryExpense(
                                 rs.getString("expense_category"),
@@ -293,8 +312,13 @@ public class DashboardService {
 
         YearMonth endMonth = parseMonth(requestedMonth);
 
-        YearMonth startMonth =
-                endMonth.minusMonths(months - 1L);
+        return trend(account.ownerKey(), endMonth.minusMonths(months - 1L), endMonth);
+    }
+
+    private List<DashboardResponse.MonthlyTrend> trend(
+            String ownerKey,
+            YearMonth startMonth,
+            YearMonth endMonth) {
 
         String sql = """
                 SELECT
@@ -311,9 +335,13 @@ public class DashboardService {
                     COALESCE(SUM(amount) FILTER (
                         WHERE transaction_type = 'DEBIT'
                         AND NOT (%s)
-                    ), 0) - COALESCE(SUM(amount) FILTER (WHERE %s), 0) AS expenses
+                    ), 0) - COALESCE(SUM(amount) FILTER (WHERE %s), 0) AS expenses,
 
-                """.formatted(INCOME, NET_DEBITS, NON_EXPENSE_CATEGORY, REFUND)
+                    COALESCE(SUM(amount) FILTER (
+                        WHERE transaction_type = 'DEBIT' AND (%s)
+                    ), 0) AS investments
+
+                """.formatted(INCOME, NET_DEBITS, NON_EXPENSE_CATEGORY, REFUND, INVESTMENT_CATEGORY)
 
                 + PERIOD_FILTER
 
@@ -326,7 +354,7 @@ public class DashboardService {
                 jdbcTemplate.query(
                         sql,
                         periodParams(
-                                account.ownerKey(),
+                                ownerKey,
                                 startMonth,
                                 endMonth.plusMonths(1)
                         ),
@@ -335,7 +363,8 @@ public class DashboardService {
                                         rs.getString("month"),
                                         rs.getBigDecimal("credits"),
                                         rs.getBigDecimal("debits"),
-                                        rs.getBigDecimal("expenses")
+                                        rs.getBigDecimal("expenses"),
+                                        rs.getBigDecimal("investments")
                                 )
                 );
 
@@ -351,16 +380,16 @@ public class DashboardService {
 
         // Fill missing months with zero values
 
-        for (int i = 0; i < months; i++) {
+        for (YearMonth current = startMonth; !current.isAfter(endMonth); current = current.plusMonths(1)) {
 
-            String month =
-                    startMonth.plusMonths(i).toString();
+            String month = current.toString();
 
             result.add(
                     monthlyData.getOrDefault(
                             month,
                             new DashboardResponse.MonthlyTrend(
                                     month,
+                                    BigDecimal.ZERO,
                                     BigDecimal.ZERO,
                                     BigDecimal.ZERO,
                                     BigDecimal.ZERO
@@ -370,6 +399,75 @@ public class DashboardService {
         }
 
         return result;
+    }
+
+
+    // Everything confirmed so far
+
+    public DashboardResponse.AllTime getAllTime(OidcUser principal) {
+
+        String ownerKey = requireAccount(principal).ownerKey();
+
+        var owner = new MapSqlParameterSource("ownerKey", ownerKey);
+
+        String confirmed = """
+                FROM transactions
+                WHERE owner_key = :ownerKey
+                AND synthetic = false
+                AND transaction_type IN ('DEBIT', 'CREDIT')
+                """;
+
+        record Range(LocalDateTime first, LocalDateTime last, long count) {}
+
+        Range range = jdbcTemplate.queryForObject(
+                "SELECT MIN(transaction_date), MAX(transaction_date), COUNT(*) " + confirmed,
+                owner,
+                (rs, rowNum) -> new Range(
+                        rs.getObject(1, LocalDateTime.class),
+                        rs.getObject(2, LocalDateTime.class),
+                        rs.getLong(3)));
+
+        if (range == null || range.first() == null) {
+            return new DashboardResponse.AllTime(null, null, 0,
+                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                    List.of(), List.of(), List.of());
+        }
+
+        YearMonth first = YearMonth.from(range.first());
+        YearMonth last = YearMonth.from(range.last());
+
+        var trend = trend(ownerKey, first, last);
+
+        // Same spending rule as the category breakdown, so both add up to the same total.
+        var merchants = jdbcTemplate.query("""
+                SELECT MIN(merchant) AS name,
+                       SUM(CASE WHEN transaction_type = 'DEBIT' THEN amount ELSE -amount END) AS total,
+                       COUNT(*) AS payments
+                """ + confirmed + """
+                AND ((transaction_type = 'DEBIT' AND NOT (%s)) OR (%s))
+                GROUP BY UPPER(BTRIM(merchant))
+                HAVING SUM(CASE WHEN transaction_type = 'DEBIT' THEN amount ELSE -amount END) > 0
+                ORDER BY total DESC, name
+                LIMIT 10
+                """.formatted(NON_EXPENSE_CATEGORY, REFUND),
+                owner,
+                (rs, rowNum) -> new DashboardResponse.MerchantTotal(
+                        rs.getString("name"), rs.getBigDecimal("total"), rs.getLong("payments")));
+
+        return new DashboardResponse.AllTime(
+                first.toString(), last.toString(), range.count(),
+                sum(trend, DashboardResponse.MonthlyTrend::recordedCredits),
+                sum(trend, DashboardResponse.MonthlyTrend::recordedDebits),
+                sum(trend, DashboardResponse.MonthlyTrend::totalExpenses),
+                sum(trend, DashboardResponse.MonthlyTrend::investments),
+                categories(ownerKey, first, last), trend, merchants);
+    }
+
+    private static BigDecimal sum(
+            List<DashboardResponse.MonthlyTrend> months,
+            Function<DashboardResponse.MonthlyTrend, BigDecimal> value) {
+
+        return months.stream().map(value).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
 
