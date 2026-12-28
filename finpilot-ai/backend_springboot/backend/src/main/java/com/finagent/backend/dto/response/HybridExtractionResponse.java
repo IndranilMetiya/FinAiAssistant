@@ -33,7 +33,13 @@ public record HybridExtractionResponse(
             String transactionType,
             String paymentMethod,
             String source,
-            String transactionTimeSource
+            String transactionTimeSource,
+
+            String upiId,
+
+            String referenceNumber,
+
+            String accountLast4
 
     ) {
 
@@ -59,7 +65,7 @@ public record HybridExtractionResponse(
                     transactionType,
                     paymentMethod,
                     source,
-                    null
+                    null, null, null, null
             );
         }
     }

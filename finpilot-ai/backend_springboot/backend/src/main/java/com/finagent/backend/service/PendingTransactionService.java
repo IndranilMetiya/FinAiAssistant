@@ -37,6 +37,8 @@ public class PendingTransactionService {
 
     private final TransactionRepository transactionRepository;
 
+    private final ReconciliationService reconciliation;
+
 
     // 1. Retrieve authenticated user
 
@@ -174,7 +176,10 @@ public class PendingTransactionService {
                 transaction.getStatus(),
                 transaction.isSynthetic(),
                 transaction.getCreatedAt(),
-                transaction.getTransactionTimeSource()
+                transaction.getTransactionTimeSource(),
+                transaction.getUpiId(),
+                transaction.getReferenceNumber(),
+                transaction.getAccountLast4()
         );
     }
 
@@ -185,19 +190,22 @@ public class PendingTransactionService {
             String ownerKey,
             String sourceMessageId) {
 
-        return transactionRepository
-                .findByOwnerKeyAndSourceAndSourceMessageId(
-                        ownerKey,
-                        SourceType.GMAIL,
-                        sourceMessageId
-                ).isPresent()
+        return alreadyExists(ownerKey, SourceType.GMAIL, sourceMessageId);
+    }
 
+    public boolean alreadyExists(
+            String ownerKey,
+            SourceType source,
+            String sourceMessageId) {
+
+        return transactionRepository
+                .findByOwnerKeyAndSourceAndSourceMessageId(ownerKey, source, sourceMessageId)
+                .isPresent()
                 || pendingTransactionRepository
-                .findByOwnerKeyAndSourceAndSourceMessageId(
-                        ownerKey,
-                        SourceType.GMAIL,
-                        sourceMessageId
-                ).isPresent();
+                .findByOwnerKeyAndSourceAndSourceMessageId(ownerKey, source, sourceMessageId)
+                .isPresent()
+                // Alerts linked to a payment first seen in another message.
+                || reconciliation.eventKnown(ownerKey, source, sourceMessageId);
     }
 
 

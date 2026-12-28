@@ -36,6 +36,8 @@ public class PendingTransactionReviewService {
 
     private final MerchantLearningService merchantLearningService;
 
+    private final ReconciliationService reconciliation;
+
 
     // 1. Create synthetic review test data
 
@@ -143,6 +145,9 @@ public class PendingTransactionReviewService {
             PendingTransactionEditRequest request,
             OidcUser user) {
 
+        // Match the account-first lock order used by Gmail imports and historical repairs.
+        merchantLearningService.lockOwner(getOwnerKey(user));
+
         PendingTransaction pending =
                 loadOwnedTransaction(pendingId, user);
 
@@ -151,6 +156,8 @@ public class PendingTransactionReviewService {
                 request.version()
         );
 
+
+        String previousCategory = pending.getCategory();
 
         pending.setAmount(
                 request.amount().setScale(
@@ -198,6 +205,12 @@ public class PendingTransactionReviewService {
         PendingTransaction saved =
                 saveReviewedPending(pending);
 
+        // Saving a changed expense category is an explicit user preference.
+        // The transaction itself still needs approval.
+        if (!Objects.equals(previousCategory, saved.getCategory())) {
+            merchantLearningService.learnEdited(saved);
+        }
+
         return mapPendingResponse(saved);
     }
 
@@ -209,6 +222,9 @@ public class PendingTransactionReviewService {
             Long pendingId,
             Long version,
             OidcUser user) {
+
+        // Match the account-first lock order used by Gmail imports and historical repairs.
+        merchantLearningService.lockOwner(getOwnerKey(user));
 
         PendingTransaction pending =
                 loadOwnedTransaction(pendingId, user);
@@ -224,6 +240,14 @@ public class PendingTransactionReviewService {
 
         verifyReviewStatus(pending, version);
 
+
+        // Also protects bulk approval from counting one payment twice.
+        if (reconciliation.hasOpenDuplicate(pending.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This may be a payment you already have. Choose Same payment or Different payment first."
+            );
+        }
 
         if (!"INR".equals(pending.getCurrency())) {
 
@@ -318,6 +342,10 @@ public class PendingTransactionReviewService {
         );
 
 
+        transaction.setUpiId(pending.getUpiId());
+        transaction.setReferenceNumber(pending.getReferenceNumber());
+        transaction.setAccountLast4(pending.getAccountLast4());
+
         Transaction savedTransaction =
                 transactionRepository.saveAndFlush(transaction);
 
@@ -334,7 +362,7 @@ public class PendingTransactionReviewService {
         PendingTransaction savedPending =
                 saveReviewedPending(pending);
 
-        // Learn only after an explicit manual approval, in the same transaction.
+        // Approval can seed a missing preference, but cannot erase or replace an existing one.
         merchantLearningService.learnApproved(savedPending);
 
         return mapApprovalResponse(savedPending);
@@ -348,6 +376,9 @@ public class PendingTransactionReviewService {
             Long pendingId,
             Long version,
             OidcUser user) {
+
+        // Match the account-first lock order used by Gmail imports and historical repairs.
+        merchantLearningService.lockOwner(getOwnerKey(user));
 
         PendingTransaction pending =
                 loadOwnedTransaction(pendingId, user);
@@ -484,7 +515,10 @@ public class PendingTransactionReviewService {
                 pending.getStatus(),
                 pending.isSynthetic(),
                 pending.getCreatedAt(),
-                pending.getTransactionTimeSource()
+                pending.getTransactionTimeSource(),
+                pending.getUpiId(),
+                pending.getReferenceNumber(),
+                pending.getAccountLast4()
         );
     }
 

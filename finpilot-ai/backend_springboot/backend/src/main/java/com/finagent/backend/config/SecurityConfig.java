@@ -1,9 +1,16 @@
 package com.finagent.backend.config;
 
 import com.finagent.backend.security.AdminAuthorization;
+import com.finagent.backend.security.DeviceTokenFilter;
+import com.finagent.backend.service.DeviceTokenService;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -12,6 +19,28 @@ import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequest
 
 @Configuration
 public class SecurityConfig {
+
+    // Phones have no browser session. A device token can only reach this path,
+    // and nothing here uses cookies, so CSRF does not apply.
+    @Bean
+    @Order(1)
+    SecurityFilterChain deviceFilterChain(
+            HttpSecurity http,
+            DeviceTokenService devices
+    ) throws Exception {
+
+        return http
+                .securityMatcher("/api/v1/ingest/**")
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .requestCache(cache -> cache.disable())
+                .addFilterBefore(new DeviceTokenFilter(devices), AuthorizationFilter.class)
+                .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("DEVICE"))
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .build();
+    }
 
     @Bean
     SecurityFilterChain securityFilterChain(

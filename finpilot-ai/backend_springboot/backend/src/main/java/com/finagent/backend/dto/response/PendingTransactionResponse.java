@@ -42,7 +42,13 @@ public record PendingTransactionResponse(
 
         Instant createdAt,
 
-        TransactionTimeSource transactionTimeSource
+        TransactionTimeSource transactionTimeSource,
+
+        String upiId,
+
+        String referenceNumber,
+
+        String accountLast4
 
 ) {
 
@@ -88,7 +94,8 @@ public record PendingTransactionResponse(
                 status,
                 synthetic,
                 createdAt,
-                TransactionTimeSource.UNKNOWN
+                TransactionTimeSource.UNKNOWN,
+                null, null, null
         );
     }
 }

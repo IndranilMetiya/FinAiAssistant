@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from email.utils import parseaddr
 from zoneinfo import ZoneInfo
 
+from payment_identifiers import extract_identifiers
 from schemas import EmailRequest, TransactionResponse
 
 
@@ -67,11 +68,28 @@ ICICI = re.compile(
     FLAGS
 )
 
+# Axis Bank's itemized card-alert format (labels rather than action sentences).
+AXIS_SUBJECT = re.compile(
+    r"^" + AMOUNT + r"\s+spent on credit card no\.?\s*(?P<card>(?:X{2,}|\*{2,})\d{4})$",
+    FLAGS
+)
+AXIS_CARD = re.compile(
+    r"\bTransaction Amount\s*:\s*" + AMOUNT
+    + r"\s+Merchant Name\s*:\s*(?P<merchant>.{1,255}?)"
+    + r"\s+Axis Bank Credit Card No\.?\s*:?\s*(?P<card>(?:X{2,}|\*{2,})\d{4})"
+    + r"\s+Date\s*&\s*Time\s*:\s*(?P<date>\d{2}[-/]\d{2}[-/]\d{4})"
+    + r"\s*,?\s*(?P<time>\d{2}:\d{2}:\d{2})\s+IST\b",
+    FLAGS
+)
+AXIS_SUMMARY = re.compile(r"\bsummary of your Axis Bank Credit Card Transaction\b", FLAGS)
+
+
 DATE = (
     r"(?:\d{4}-\d{1,2}-\d{1,2}|"
     r"\d{1,2}[-/]\d{1,2}[-/](?:\d{4}|\d{2})|"
     r"[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}|"
-    r"\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})"
+    r"\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|"
+    r"\d{1,2}[- ]?[A-Za-z]{3}[- ]?(?:\d{4}|\d{2}))"
 )
 
 DATE_PATTERN = re.compile(
@@ -97,6 +115,11 @@ DATE_FORMATS = (
     "%B %d %Y",
     "%d %b %Y",
     "%d %B %Y",
+    "%d-%b-%Y",
+    "%d-%b-%y",
+    "%d %b %y",
+    "%d%b%Y",
+    "%d%b%y",
 )
 
 INSTRUMENT = re.compile(
@@ -180,6 +203,48 @@ def payment_method(body: str) -> str:
 
 # 4. Extract transaction date and time
 
+def received_time(received_at_ms: int | None) -> datetime | None:
+
+    if received_at_ms is None:
+        return None
+
+    try:
+        return (
+            datetime(1970, 1, 1, tzinfo=timezone.utc)
+            + timedelta(milliseconds=received_at_ms)
+        ).astimezone(IST)
+
+    except (ValueError, OverflowError):
+        return None
+
+
+def time_for_day(day, received_at_ms: int | None) -> tuple[datetime, str]:
+    """The alert has a date but no time. Use the arrival time only if it
+    arrived on that same date; never invent an exact time."""
+
+    received = received_time(received_at_ms)
+
+    if received is not None and received.date() == day:
+        return received, "EMAIL_RECEIVED"
+
+    return datetime.combine(day, time.min, tzinfo=IST), "DATE_ONLY"
+
+
+def parse_clock(value: str) -> time | None:
+
+    clock = re.sub(r"\s*([AP]M)$", r" \1", value.upper()).strip()
+
+    for fmt in ("%I:%M:%S %p", "%I:%M %p", "%H:%M:%S", "%H:%M"):
+
+        try:
+            return datetime.strptime(clock, fmt).time()
+
+        except ValueError:
+            pass
+
+    return None
+
+
 def transaction_time(
     text: str,
     received_at_ms: int | None = None
@@ -214,50 +279,10 @@ def transaction_time(
 
     if match["time"] is None:
 
-        # Use Gmail arrival time only if the transaction
-        # date and email arrival date are the same.
-
-        if received_at_ms is not None:
-
-            try:
-
-                received = (
-                    datetime(
-                        1970, 1, 1,
-                        tzinfo=timezone.utc
-                    )
-                    + timedelta(
-                        milliseconds=received_at_ms
-                    )
-                ).astimezone(IST)
-
-                if received.date() == day:
-
-                    return received, "EMAIL_RECEIVED"
-
-            except (ValueError, OverflowError):
-                pass
-
-        # Keep the original transaction date.
-        # Do not invent an exact transaction time.
-
-        return (
-            datetime.combine(
-                day,
-                time.min,
-                tzinfo=IST
-            ),
-            "DATE_ONLY"
-        )
+        return time_for_day(day, received_at_ms)
 
 
     # Actual transaction time is available.
-
-    clock = re.sub(
-        r"\s*([AP]M)$",
-        r" \1",
-        match["time"].upper()
-    ).strip()
 
     zone = (match["zone"] or "IST").upper()
 
@@ -272,33 +297,12 @@ def transaction_time(
     except ValueError:
         return None
 
-    for fmt in (
-        "%I:%M:%S %p",
-        "%I:%M %p",
-        "%H:%M:%S",
-        "%H:%M"
-    ):
+    parsed = parse_clock(match["time"])
 
-        try:
+    if parsed is None:
+        return None
 
-            parsed = datetime.strptime(
-                clock,
-                fmt
-            ).time()
-
-            return (
-                datetime.combine(
-                    day,
-                    parsed,
-                    tzinfo=tz
-                ),
-                "BANK_REPORTED"
-            )
-
-        except ValueError:
-            pass
-
-    return None
+    return datetime.combine(day, parsed, tzinfo=tz), "BANK_REPORTED"
 
 
 # 5. Validate merchant name
@@ -402,7 +406,10 @@ def counterparty(text: str, direction: str) -> str:
 
         candidate = match[1]
 
-        name = clean_name(candidate)
+        # "to VPA shop@bank SHOP NAME": the name follows the UPI ID.
+        name = clean_name(
+            re.sub(r"^(?:VPA\s+)?\S+@\S+\s+", "", candidate)
+        )
 
         if name:
             return name
@@ -453,14 +460,17 @@ def make_transaction(
 
         source="GMAIL",
 
-        transactionTimeSource=time_source
+        transactionTimeSource=time_source,
+
+        **extract_identifiers(email.body)
     )
 
 
 # 8. Main extraction engine
 
 def extract_transaction(
-    email: EmailRequest
+    email: EmailRequest,
+    use_received_date: bool = False
 ) -> TransactionResponse | None:
 
     body = re.sub(
@@ -481,6 +491,30 @@ def extract_transaction(
         return reject("EXCLUDED_BODY")
 
     try:
+
+        # A specific labeled Axis credit-card-alert template. The subject and
+        # transaction block must agree; never use the available credit limit.
+        if sender == "alerts@axis.bank.in" and (
+            AXIS_SUMMARY.search(body) or AXIS_SUBJECT.fullmatch(email.subject.strip())
+        ):
+            subject = AXIS_SUBJECT.fullmatch(email.subject.strip())
+            rows = list(AXIS_CARD.finditer(body))
+            if not subject or not AXIS_SUMMARY.search(body) or len(rows) != 1:
+                return reject("AXIS_CARD_FORMAT_UNSUPPORTED")
+            if len(re.findall(r"\bTransaction Amount\s*:", body, FLAGS)) != 1:
+                return reject("AXIS_CARD_AMBIGUOUS")
+            row = rows[0]
+            amount = parse_amount(row["amount"])
+            if amount != parse_amount(subject["amount"]) or row["card"][-4:] != subject["card"][-4:]:
+                return reject("AXIS_CARD_SUBJECT_MISMATCH")
+            date = datetime.strptime(
+                row["date"].replace("/", "-") + " " + row["time"],
+                "%d-%m-%Y %H:%M:%S"
+            ).replace(tzinfo=IST)
+            merchant = clean_name(row["merchant"])
+            if merchant is None:
+                return reject("AXIS_CARD_MERCHANT_MISSING")
+            return make_transaction(email, amount, date, merchant, "DEBIT", "CREDIT_CARD", "BANK_REPORTED")
 
         # Existing ICICI format with actual transaction time.
 
@@ -571,6 +605,18 @@ def extract_transaction(
                     after,
                     FLAGS
                 )
+            ) or (
+                # A bill payment that the card issuer has received.
+                action == "received"
+                and not you
+                and bool(
+                    re.match(
+                        r"\s+(?:on|to|towards|for|against)\s+your\s+"
+                        r"(?:\w+\s+){0,3}credit\s+card\b",
+                        after,
+                        FLAGS
+                    )
+                )
             )
 
             outgoing = bool(
@@ -630,6 +676,13 @@ def extract_transaction(
             remaining,
             email.receivedAtEpochMillis
         )
+
+        if date_result is None and use_received_date:
+
+            received = received_time(email.receivedAtEpochMillis)
+
+            if received is not None:
+                date_result = received, "EMAIL_RECEIVED"
 
         if date_result is None:
 

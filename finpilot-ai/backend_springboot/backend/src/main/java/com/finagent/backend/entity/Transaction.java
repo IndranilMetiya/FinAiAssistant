@@ -32,6 +32,9 @@ public class Transaction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    private Long version;
+
     @Column(
             name = "owner_key",
             length = 512,
@@ -72,6 +75,15 @@ public class Transaction {
 
     @Enumerated(EnumType.STRING)
     private SourceType source;
+
+    @Column(name = "upi_id")
+    private String upiId;
+
+    @Column(name = "reference_number", length = 64)
+    private String referenceNumber;
+
+    @Column(name = "account_last4", length = 4)
+    private String accountLast4;
 
     @Column(length = 1000)
     private String description;

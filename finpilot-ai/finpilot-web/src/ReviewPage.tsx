@@ -1,69 +1,26 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDownLeft, ArrowUpRight, Check, CheckCircle, CircleAlert, Inbox, Pencil, RefreshCw, Search, Sparkles, X } from "lucide-react";
-import { api, ApiError, AuthRequired, human, money, PAYMENT_METHODS,
-  type PaymentMethod, type PendingTransaction, type PendingTransactionEdit } from "./api";
+import { useEffect, useRef, useState } from "react";
+import { nextPage, runPages, runApprovalBatch, type ApprovalProgress } from "./batchOperations";
+import { ArrowDownLeft, ArrowUpRight, Check, CheckCircle, CircleAlert, Copy, Inbox, Pencil, RefreshCw, Search, Sparkles, X } from "lucide-react";
+import { api, ApiError, AuthRequired, dateLabel, human, money, sourceNames,
+  type PendingTransaction, type PendingTransactionEdit, type ReviewDetail } from "./api";
 
 import TransactionTime from "./TransactionTime";
+import TransactionEditForm from "./TransactionEditForm";
 
-const CATEGORIES = ["FOOD_AND_DINING", "GROCERIES", "SHOPPING", "FUEL", "TRANSPORT", "TRAVEL", "ENTERTAINMENT",
-  "UTILITIES", "HEALTHCARE", "ELECTRONICS", "EDUCATION", "PERSONAL_CARE", "OTHER", "INVESTMENT_PURCHASE", "INVESTMENT_REDEMPTION", "TRANSFER", "SELF_TRANSFER", "UNCATEGORIZED"];
 const isReviewable = (row: PendingTransaction) => row.synthetic === false && row.status === "REVIEW_REQUIRED";
 
-function istInput(value: string) {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "";
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-  }).formatToParts(d);
-  const part = (key: string) => parts.find(p => p.type === key)?.value;
-  return part("year") + "-" + part("month") + "-" + part("day") + "T" + part("hour") + ":" + part("minute") + ":" + part("second");
-}
-
-function EditForm({ row, busy, save, cancel }: {
-  row: PendingTransaction; busy: boolean;
-  save: (body: PendingTransactionEdit) => void; cancel: () => void;
+function DuplicateNotice({ row, detail, disabled, decide }: {
+  row: PendingTransaction; detail?: ReviewDetail; disabled: boolean; decide: (same: boolean) => void;
 }) {
-  const [amount, setAmount] = useState(String(row.amount));
-  const [merchant, setMerchant] = useState(row.merchant);
-  const [category, setCategory] = useState(row.category);
-  const [date, setDate] = useState(istInput(row.transactionDate));
-  const [type, setType] = useState(row.transactionType);
-  const [payment, setPayment] = useState(row.paymentMethod);
-  const [error, setError] = useState("");
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    const parsedAmount = Number(amount);
-    if (!/^\d{1,13}(\.\d{1,2})?$/.test(amount.trim()) || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setError("Enter a positive amount with up to 13 digits and two decimal places."); return;
-    }
-    if (!merchant.trim() || !category.trim() || merchant.trim().length > 255 || category.trim().length > 255) {
-      setError("Merchant and category must be between 1 and 255 characters."); return;
-    }
-    const local = date.length === 16 ? date + ":00" : date;
-    const transactionDate = date === istInput(row.transactionDate) ? row.transactionDate : local + "+05:30";
-    if (!date || Number.isNaN(Date.parse(transactionDate))) { setError("Enter a valid transaction date and time."); return; }
-    if (!PAYMENT_METHODS.includes(payment)) { setError("Select a supported payment method."); return; }
-    if (type !== "DEBIT" && type !== "CREDIT") { setError("Select Debit or Credit."); return; }
-    setError("");
-    save({ version: row.version, amount: parsedAmount, merchant: merchant.trim(), category: category.trim(),
-      transactionDate, transactionType: type, paymentMethod: payment });
-  }
-  return <form className="review-edit" onSubmit={submit}>
-    <div className="review-edit-heading"><strong>Edit transaction</strong><span>Changes remain pending until approved.</span></div>
-    <fieldset disabled={busy} className="review-form-grid">
-      <label>Merchant or recipient<input autoFocus required maxLength={255} value={merchant} onChange={e => setMerchant(e.target.value)}/></label>
-      <label>Amount (INR)<input required inputMode="decimal" type="text" value={amount} onChange={e => setAmount(e.target.value)}/></label>
-      <label>Category<input required maxLength={255} list="review-categories" value={category} onChange={e => setCategory(e.target.value)}/>
-        <datalist id="review-categories">{CATEGORIES.map(item => <option value={item} key={item}/>)}</datalist></label>
-      <label>Transaction date &amp; time (IST)<input required type="datetime-local" step="1" value={date} onChange={e => setDate(e.target.value)}/></label>
-      <label>Transaction type<select aria-label="Transaction type" value={type} onChange={e => setType(e.target.value as "DEBIT" | "CREDIT")}><option value="DEBIT">Debit</option><option value="CREDIT">Credit</option></select></label>
-      <label>Payment method<select aria-label="Payment method" value={payment} onChange={e => setPayment(e.target.value as PaymentMethod)}>{PAYMENT_METHODS.map(method => <option key={method} value={method}>{human(method)}</option>)}</select></label>
-    </fieldset>
-    {error && <p className="inline-error" role="alert">{error}</p>}
-    <div className="review-edit-actions"><button type="button" className="secondary-button" disabled={busy} onClick={cancel}>Cancel</button><button className="primary-button" type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button></div>
-  </form>;
+  const other = detail?.duplicate;
+  if (!other) return null;
+  return <div className="duplicate-notice" role="group" aria-label={"Possible duplicate of " + other.merchant}>
+    <Copy size={18}/>
+    <div><strong>You may already have this payment</strong>
+      <p>{other.merchant} · {money(other.amount)} · {dateLabel(other.transactionDate, true)} · {sourceNames(other.source)} · {other.confirmed ? "Confirmed" : "Also waiting for review"}</p></div>
+    <button className="secondary-button" disabled={disabled} aria-label={"Same payment: " + row.merchant} onClick={() => decide(true)}>Same payment</button>
+    <button className="secondary-button" disabled={disabled} aria-label={"Different payment: " + row.merchant} onClick={() => decide(false)}>Different payment</button>
+  </div>;
 }
 
 export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy, externalBusy }: {
@@ -71,6 +28,7 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
   onBusy: (value: boolean) => void; externalBusy: boolean;
 }) {
   const [rows, setRows] = useState<PendingTransaction[] | null>(null);
+  const [details, setDetails] = useState<Map<number, ReviewDetail>>(new Map());
   const [loadError, setLoadError] = useState("");
   const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [search, setSearch] = useState("");
@@ -80,6 +38,14 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
   const [confirmation, setConfirmation] = useState<{ id: number; version: number; kind: "approve" | "reject" } | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
+  const [bulkConfirm,setBulkConfirm]=useState<PendingTransaction[]|null>(null);
+  const [bulkBusy,setBulkBusy]=useState(false);
+  const [bulkProgress,setBulkProgress]=useState<ApprovalProgress|null>(null);
+  const [bulkErrors,setBulkErrors]=useState<string[]>([]);
+  const [stopping,setStopping]=useState(false);
+  const stop=useRef(false);
+  const [repairProgress,setRepairProgress]=useState({scanned:0,updated:0,unchanged:0,conflicts:0,unsupported:0,failed:0,timingUpdated:0,merchantsUpdated:0,categoriesUpdated:0});
+  const requestStop=()=>{stop.current=true;setStopping(true);};
   const [recoverConfirm, setRecoverConfirm] = useState(false);
   const [nextRecoveryAfterId, setNextRecoveryAfterId] = useState<number | null>(null);
   const lock = useRef(false);
@@ -89,9 +55,11 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoadError(""); setRows(null); setConfirmation(null); setEditing(null); setRecoverConfirm(false);
-    api.pending(controller.signal).then(result => {
-      if (!controller.signal.aborted) setRows(result.filter(isReviewable));
+    setLoadError(""); setRows(null); setConfirmation(null); setEditing(null); setRecoverConfirm(false); setBulkConfirm(null);
+    Promise.all([api.pending(controller.signal), api.reviewDetails(controller.signal)]).then(([result, extra]) => {
+      if (controller.signal.aborted) return;
+      setDetails(new Map(extra.map(item => [item.pendingId, item])));
+      setRows(result.filter(isReviewable));
     }).catch(err => {
       if (controller.signal.aborted) return;
       if (err instanceof AuthRequired) authCallback.current();
@@ -101,7 +69,7 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
   }, [revision, reload]);
 
   async function perform(row: PendingTransaction, kind: "approve" | "reject" | "edit", body?: PendingTransactionEdit) {
-    if (lock.current || externalBusy || recoverConfirm || !isReviewable(row)) return;
+    if (lock.current || externalBusy || recoverConfirm || bulkConfirm || !isReviewable(row)) return;
     // The inline confirmation is tied to this exact row and version.
     if (kind !== "edit" && (!confirmation || confirmation.id !== row.id ||
         confirmation.version !== row.version || confirmation.kind !== kind)) return;
@@ -136,51 +104,147 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
     } finally { lock.current = false; setBusyId(null); onBusy(false); }
   }
 
-  async function recoverDetails() {
-    if (lock.current || externalBusy || editing !== null || confirmation !== null || !recoverConfirm) return;
-    lock.current = true; setRecoverConfirm(false); setRecoveryBusy(true); onBusy(true); setMessage(null);
+  async function resolveDuplicate(row: PendingTransaction, same: boolean) {
+    if (lock.current || blocked || editing !== null || confirmation !== null) return;
+    lock.current = true; onBusy(true); setBusyId(row.id); setMessage(null);
+    let authExpired = false;
     try {
-      const result = await api.recoverPending(nextRecoveryAfterId ?? 0);
-      setNextRecoveryAfterId(result.nextAfterId ?? null);
-      const totals = `${result.scanned} checked · ${result.updated} improved · ${result.unchanged} unchanged · ${result.conflicts} conflicts · ${result.unsupported} unsupported · ${result.failed} failed.`;
-      const details = ` Timing: ${result.timingUpdated}, merchant: ${result.merchantsUpdated}, category: ${result.categoriesUpdated}.`;
-      const extra = result.status === "RECONNECT_REQUIRED"
-        ? " Reconnect Google in Connections, then retry."
-        : result.nextAfterId != null ? " Select Improve next batch to continue."
-        : result.status === "PARTIAL" ? " Review the results and retry if needed."
-        : " No transactions were approved.";
-      setMessage({kind: result.status === "COMPLETED" ? "success" : "error", text: totals + details + extra});
+      await (same ? api.mergeDuplicate(row.id, row.version) : api.keepSeparate(row.id, row.version));
+      setMessage({kind:"success",text:same ? "Combined into one payment." : "Kept as two different payments. You can approve both."});
     } catch (err) {
-      if (err instanceof AuthRequired) onAuthExpired();
-      else setMessage({kind: "error", text: err instanceof ApiError ? err.message + " Refresh before retrying." : "Recovery did not return a result. Some records may have been updated; refresh before retrying."});
+      if (err instanceof AuthRequired) { authExpired = true; onAuthExpired(); }
+      else setMessage({kind:"error",text:err instanceof ApiError ? err.message : "Could not save your choice. Try again."});
     } finally {
-      setReload(v => v + 1); onChanged();
-      lock.current = false; setRecoveryBusy(false); onBusy(false);
+      lock.current = false; setBusyId(null); onBusy(false);
+      if (!authExpired) onChanged();
     }
   }
 
-  const blocked = busyId !== null || externalBusy || recoveryBusy || recoverConfirm;
+  // One explicit confirmation approves only the IDs and versions in its snapshot.
+  // Existing server approval, owner, version and duplicate checks are unchanged.
+  async function approveBatch() {
+    if(lock.current||externalBusy||editing!==null||confirmation!==null||recoverConfirm||!bulkConfirm?.length)return;
+    const snapshot=bulkConfirm.filter(isReviewable);
+    if(!snapshot.length)return;
+    setBulkConfirm(null);lock.current=true;stop.current=false;setStopping(false);setBulkBusy(true);onBusy(true);setMessage(null);setBulkErrors([]);
+    let authExpired=false;
+    const failures:string[]=[];
+    setBulkProgress({total:snapshot.length,processed:0,approved:0,skipped:0,failed:0});
+    try{
+      const result=await runApprovalBatch({
+        items:snapshot,shouldStop:()=>stop.current,
+        attempt:async row=>{
+          try{
+            const response=await api.approvePending(row.id,row.version);
+            if(response.status!=="APPROVED"||response.synthetic!==false||response.pendingTransactionId!==row.id||response.approvedTransactionId==null){
+              throw new ApiError("Unexpected approval response. Refresh before retrying.");
+            }
+            return {kind:"approved"};
+          }catch(err){
+            if(err instanceof AuthRequired)return {kind:"auth",message:"Session expired. Sign in again and review the remaining transactions."};
+            if(err instanceof ApiError&&[400,404,409,422].includes(err.status))return {kind:"skipped",message:err.message};
+            return {kind:"failed",message:err instanceof ApiError?err.message:"Approval response unavailable."};
+          }
+        },
+        onResult:(row,outcome,progress)=>{
+          setBulkProgress(progress);
+          if(outcome.kind==="approved")setRows(prev=>prev?.filter(item=>item.id!==row.id)??null);
+          else if(outcome.kind!=="auth"){
+            failures.push("#"+row.id+" · "+row.merchant+": "+outcome.message);
+            setBulkErrors([...failures]);
+          }
+        }
+      });
+      authExpired=result.authExpired;
+      if(!authExpired){
+        const totals=result.approved+" approved · "+result.skipped+" skipped · "+result.failed+" uncertain/failed · "+result.remaining+" not attempted.";
+        const halt=result.haltMessage?" Stopped after an unexpected response. Check the refreshed list before retrying; the last request may have committed."
+          :result.stopped?" Stopped after the last completed request."
+          :result.skipped?" Skipped records were not force-approved.":" The dashboard will refresh automatically.";
+        setMessage({kind:!result.haltMessage&&!result.skipped&&!result.failed&&result.remaining===0?"success":"error",text:totals+halt});
+      }
+    }catch(err){
+      setMessage({kind:"error",text:"Bulk approval interrupted. The dashboard and review list will refresh; check the latest status before retrying."});
+    }finally{
+      lock.current=false;setBulkBusy(false);setStopping(false);onBusy(false);
+      if(authExpired)onAuthExpired();else onChanged();
+    }
+  }
+
+  async function recoverDetails() {
+    if (lock.current || externalBusy || editing !== null || confirmation !== null || bulkConfirm || !recoverConfirm) return;
+    lock.current=true;stop.current=false;setStopping(false);setRecoverConfirm(false);setRecoveryBusy(true);onBusy(true);setMessage(null);
+    const totals={scanned:0,updated:0,unchanged:0,conflicts:0,unsupported:0,failed:0,timingUpdated:0,merchantsUpdated:0,categoriesUpdated:0};
+    setRepairProgress({...totals});
+    let authExpired=false;
+    try {
+      const outcome=await runPages({
+        start:nextRecoveryAfterId??0,
+        request:after=>api.recoverPending(after),
+        decide:page=>page.status==="RECONNECT_REQUIRED"
+          ?{kind:"pause",message:"Reconnect Google in Connections, then continue."}
+          :nextPage(page.nextAfterId),
+        onPage:page=>{
+          for(const key of Object.keys(totals) as (keyof typeof totals)[])totals[key]+=page[key];
+          setRepairProgress({...totals});
+        },
+        onCursor:setNextRecoveryAfterId,
+        shouldStop:()=>stop.current,
+      });
+      const summary=totals.scanned+" checked · "+totals.updated+" improved · "+totals.unchanged+" unchanged · "+totals.conflicts+" conflicts · "+totals.unsupported+" unsupported · "+totals.failed+" failed.";
+      setMessage({kind:outcome.kind==="complete"&&!totals.failed&&!totals.conflicts?"success":"error",text:summary+" "+outcome.message+" No transactions were approved."});
+    }catch(err){
+      if(err instanceof AuthRequired){authExpired=true;onAuthExpired();}
+      else setMessage({kind:"error",text:(err instanceof ApiError?err.message:"Recovery request failed.")+" Continue from the current batch. Previously saved changes are preserved."});
+    }finally{
+      lock.current=false;setRecoveryBusy(false);setStopping(false);onBusy(false);
+      if(!authExpired)onChanged();
+    }
+  }
+
+  const blocked = busyId !== null || externalBusy || recoveryBusy || recoverConfirm || bulkBusy || bulkConfirm !== null;
   const filtered = (rows ?? []).filter(row =>
     (filter === "ALL" || filter === row.extractionMethod) &&
     (direction === "ALL" || direction === row.transactionType) &&
     [row.merchant, row.category, row.paymentMethod].some(value => (value || "").toLowerCase().includes(search.trim().toLowerCase()))
   );
+  const duplicateOf = (row: PendingTransaction) => details.get(row.id)?.duplicate ?? null;
+  // Possible duplicates need an individual decision, so bulk approval leaves them out.
+  const approvable = filtered.filter(row => !duplicateOf(row));
   const methods = [...new Set((rows ?? []).map(row => row.extractionMethod))];
+  const allVisible=approvable.length===(rows?.length??0);
+  const bulkDebit=(bulkConfirm??[]).filter(row=>row.transactionType==="DEBIT").reduce((sum,row)=>sum+Number(row.amount),0);
+  const bulkCredit=(bulkConfirm??[]).filter(row=>row.transactionType==="CREDIT").reduce((sum,row)=>sum+Number(row.amount),0);
+  const bulkUnknown=(bulkConfirm??[]).filter(row=>!row.category||row.category==="UNCATEGORIZED"||/^UNKNOWN(?: MERCHANT)?$/i.test(row.merchant)).length;
   return <section className="panel review-panel">
-    <div className="panel-heading"><div><h2>Awaiting your review {rows !== null && <span className="review-count">{rows.length}</span>}</h2><p>Verify each entry against your bank alert before approving it.</p></div><div className="heading-actions">
-      <button className="primary-button" disabled={blocked || editing !== null || confirmation !== null || !rows?.length} onClick={() => setRecoverConfirm(true)}><Sparkles size={16}/>{recoveryBusy ? "Improving…" : nextRecoveryAfterId !== null ? "Improve next batch" : "Improve transaction details"}</button>
+    <div className="panel-heading"><div><h2>Awaiting your review {rows !== null && <span className="review-count">{rows.length}</span>}</h2><p>Review individual entries or confirm all matching transactions together.</p></div><div className="heading-actions">
+      <button className="primary-button" disabled={blocked||editing!==null||confirmation!==null||!approvable.length} onClick={()=>setBulkConfirm([...approvable])}><CheckCircle size={16}/>{allVisible?"Approve all":"Approve matching"} ({approvable.length})</button>
+      <button className="primary-button" disabled={blocked || editing !== null || confirmation !== null || !rows?.length} onClick={() => setRecoverConfirm(true)}><Sparkles size={16}/>{recoveryBusy ? "Improving…" : nextRecoveryAfterId !== null ? "Continue improvement" : "Improve all transaction details"}</button>
       <button className="secondary-button" disabled={blocked || editing !== null} title={editing !== null ? "Save or cancel your edits first" : "Refresh pending transactions"} onClick={() => { setConfirmation(null); setReload(v => v+1); onChanged();}}><RefreshCw size={16}/> Refresh</button>
     </div></div>
+    {bulkConfirm&&<div className="review-edit" role="group" aria-label="Confirm bulk approval">
+      <div className="review-edit-heading"><strong>Approve {bulkConfirm.length} transactions?</strong><span>{allVisible?"All pending transactions currently shown.":"Only matching transactions. Possible duplicates are left out."}</span></div>
+      <div className="run-metrics"><div><span>Debits</span><strong>{money(bulkDebit)}</strong></div><div><span>Credits</span><strong>{money(bulkCredit)}</strong></div><div><span>Uncategorized or unidentified</span><strong>{bulkUnknown}</strong></div></div>
+      <p className="connection-desc">Confirm only if you have reviewed these entries. This is manual bulk approval, not bank signature verification. Entries will enter their original transaction months; incomplete categories will stay unchanged.</p>
+      <div className="review-card-actions"><button className="secondary-button" autoFocus onClick={()=>setBulkConfirm(null)}>Cancel</button><button className="primary-button" disabled={externalBusy||bulkBusy} onClick={()=>void approveBatch()}><Check size={16}/> Confirm approval of {bulkConfirm.length}</button></div>
+    </div>}
+    {bulkBusy&&bulkProgress&&<div className="review-edit" role="status" aria-live="polite">
+      <strong>Approving {bulkProgress.processed} of {bulkProgress.total}</strong>
+      <progress max={bulkProgress.total} value={bulkProgress.processed} style={{width:"100%",accentColor:"#087c65"}}/>
+      <p>{bulkProgress.approved} approved · {bulkProgress.skipped} skipped · {bulkProgress.failed} uncertain/failed</p>
+      <button type="button" className="secondary-button" disabled={stopping} onClick={requestStop}>{stopping?"Stopping…":"Stop after current transaction"}</button>
+    </div>}
     {recoverConfirm && <div className="mt-3 rounded-xl border border-[#d4eadc] bg-[#f0f8f4] p-4" role="group" aria-label="Confirm transaction recovery">
       <strong>Improve existing pending transactions?</strong>
-      <p className="mt-2 text-sm">FinPilot will reread original Gmail alerts for up to 20 untouched pending entries. Amounts, manually edited entries and confirmed records will not be changed. Recovered details will still need your review.</p>
+      <p className="mt-2 text-sm">FinPilot will reread original Gmail alerts for untouched pending entries automatically, across all batches. Amounts, manually edited entries and confirmed records will not be changed. Recovered details will still need your review.</p>
       <div className="review-card-actions">
         <button className="secondary-button" autoFocus onClick={() => setRecoverConfirm(false)}>Cancel</button>
         <button className="primary-button" disabled={externalBusy || recoveryBusy} onClick={recoverDetails}><Sparkles size={16}/> Start recovery</button>
       </div>
     </div>}
-    {recoveryBusy && <div className="notice notice-success" role="status"><RefreshCw size={16} className="spin"/><span>Checking original Gmail alerts. Keep this page open; retries may take a few minutes.</span></div>}
+    {recoveryBusy && <div className="review-edit" role="status"><strong>Improving existing transactions…</strong><p>{repairProgress.scanned} checked · {repairProgress.updated} improved · {repairProgress.failed} failed. Keep this page open.</p><button className="secondary-button" disabled={stopping} onClick={requestStop}>{stopping?"Stopping…":"Stop after current batch"}</button></div>}
     {message && <div className={"notice review-message notice-" + message.kind} role={message.kind === "error" ? "alert" : "status"}>{message.kind === "success" ? <CheckCircle size={18}/> : <CircleAlert size={18}/>}<span>{message.text}</span><button className="icon-button" aria-label="Dismiss review message" onClick={() => setMessage(null)}><X size={16}/></button></div>}
+    {!bulkBusy&&bulkErrors.length>0&&<details className="review-edit"><summary>{bulkErrors.length} approval responses need attention</summary><ul>{bulkErrors.map((entry,index)=><li key={index}>{entry}</li>)}</ul></details>}
     {loadError ? <div className="inline-error" role="alert">{loadError}<button className="text-button" onClick={() => setReload(v=>v+1)}>Try again</button></div> :
     rows === null ? <div className="loading-panel" role="status"><RefreshCw className="spin" size={18}/> Loading pending transactions…</div> : <>
       <div className="table-filters review-filters">
@@ -191,10 +255,12 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
       {filtered.length === 0 ? <div className="empty"><div className="empty-icon"><Inbox size={27}/></div><strong>{rows.length ? "No matching transactions" : "You're all caught up"}</strong><p>{rows.length ? "Change your search or filters." : "New transaction alerts will appear here after synchronization."}</p></div> :
       <div className="review-list">{filtered.map(row => <article className="review-card" key={row.id}>
         <div className="review-card-main"><div className={"merchant-icon review-card-icon " + (row.transactionType === "CREDIT" ? "credit" : "")}>{row.transactionType === "CREDIT" ? <ArrowDownLeft size={22}/> : <ArrowUpRight size={22}/>}</div>
-          <div className="review-card-description"><strong>{row.merchant}</strong><p><TransactionTime date={row.transactionDate} source={row.transactionTimeSource} inline /> · {human(row.paymentMethod)}</p><div className="review-labels"><span className="category-pill">{human(row.category)}</span><span className={"review-method " + (row.extractionMethod === "GEMINI" ? "review-ai" : "")}>{human(row.extractionMethod)}</span><span className="review-source">{human(row.source)}</span></div></div>
+          <div className="review-card-description"><strong>{row.merchant}</strong><p><TransactionTime date={row.transactionDate} source={row.transactionTimeSource} inline /> · {human(row.paymentMethod)}</p><div className="review-labels"><span className="category-pill">{human(row.category)}</span><span className={"review-method " + (row.extractionMethod === "GEMINI" ? "review-ai" : "")}>{human(row.extractionMethod)}</span><span className="review-source">{sourceNames(details.get(row.id)?.sources ?? row.source)}</span></div>
+            {(row.upiId || row.referenceNumber || row.accountLast4) && <p className="review-identifiers">{[row.upiId && "UPI ID " + row.upiId, row.referenceNumber && "Ref " + row.referenceNumber, row.accountLast4 && "Account ending " + row.accountLast4].filter(Boolean).join(" · ")}</p>}</div>
           <div className="review-card-total"><strong className={row.transactionType === "CREDIT" ? "text-positive" : ""}>{row.transactionType === "CREDIT" ? "+" : "−"}{money(row.amount)}</strong><small>{human(row.transactionType)}</small></div>
         </div>
-        {editing === row.id ? <EditForm key={row.id + ":" + row.version} row={row} busy={blocked} save={body => perform(row,"edit",body)} cancel={()=>setEditing(null)}/> :
+        <DuplicateNotice row={row} detail={details.get(row.id)} disabled={blocked || editing !== null || confirmation !== null} decide={same => void resolveDuplicate(row, same)}/>
+        {editing === row.id ? <TransactionEditForm note="Changes remain pending until approved." key={row.id + ":" + row.version} row={row} busy={blocked} save={body => perform(row,"edit",body)} cancel={()=>setEditing(null)}/> :
         confirmation?.id === row.id && confirmation.version === row.version ?
         <div className={"mt-3 rounded-xl border p-3 sm:p-4 " + (confirmation.kind === "approve" ? "border-[#d4eadc] bg-[#f0f8f4]" : "border-[#f0d7cd] bg-[#fff6f2]")}
           role="group" aria-label={confirmation.kind === "approve" ? "Confirm transaction approval" : "Confirm transaction rejection"}
@@ -222,7 +288,7 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
         <div className="review-card-actions">
           <button className="secondary-button" disabled={blocked || editing !== null || confirmation !== null} onClick={()=>setEditing(row.id)} aria-label={"Edit " + row.merchant}><Pencil size={15}/> Edit</button>
           <button className="danger-button" disabled={blocked || editing !== null || confirmation !== null} onClick={()=>setConfirmation({id:row.id, version:row.version, kind:"reject"})} aria-label={"Reject " + row.merchant}><X size={16}/> Reject</button>
-          <button className="primary-button" disabled={blocked || editing !== null || confirmation !== null} onClick={()=>setConfirmation({id:row.id, version:row.version, kind:"approve"})} aria-label={"Approve " + row.merchant}><Check size={17}/> {busyId === row.id ? "Working…" : "Approve"}</button>
+          <button className="primary-button" title={duplicateOf(row) ? "Choose Same payment or Different payment first" : undefined} disabled={blocked || editing !== null || confirmation !== null || duplicateOf(row) !== null} onClick={()=>setConfirmation({id:row.id, version:row.version, kind:"approve"})} aria-label={"Approve " + row.merchant}><Check size={17}/> {busyId === row.id ? "Working…" : "Approve"}</button>
         </div>}
       </article>)}</div>}
       <p className="footnote">{filtered.length} of {rows.length} pending transactions · All dates displayed in IST</p>

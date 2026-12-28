@@ -9,6 +9,7 @@ type Props = {
   onAuthExpired: () => void;
   onBusy: (busy: boolean) => void;
   externalBusy: boolean;
+  verificationRevision?: number;
 };
 
 const reasons: Record<string, string> = {
@@ -31,7 +32,7 @@ const reasons: Record<string, string> = {
   SOURCE_EVIDENCE_UNAVAILABLE: "Passed preliminary checks; source evidence still required",
 };
 
-export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy }: Props) {
+export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy, verificationRevision }: Props) {
   const authRef = useRef(onAuthExpired);
   authRef.current = onAuthExpired;
   const [settings, setSettings] = useState<AutoApprovalSettings | null>(null);
@@ -69,7 +70,7 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy 
       if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
-  }, [revision]);
+  }, [revision, verificationRevision]);
 
   const validLimit = /^\d+(?:\.\d{1,2})?$/.test(limit) &&
     Number(limit) > 0 && Number(limit) <= 10000;
@@ -130,7 +131,7 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy 
           </label>
         </fieldset>
         {!validLimit && <p className="inline-error" role="alert">Enter an amount between ₹0.01 and ₹10,000, with at most two decimal places.</p>}
-        {!settings.automaticPostingAvailable && <p className="connection-desc">Automatic posting is disabled on the server until the verification pilot is tested.</p>}
+        {!settings.automaticPostingAvailable && <p className="connection-desc">Automatic posting needs the server switch and a genuine supported bank alert that passes signature verification. Keep Preview enabled and run the historical check.</p>}
         {mode === "AUTOMATIC" && <label style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "14px 0", fontSize: 13 }}>
           <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} disabled={locked}/>
           I understand eligible new alerts will enter my confirmed ledger without manual approval.

@@ -8,6 +8,7 @@ export interface Summary {
   transfersIn: Money; transfersOut: Money; netCashFlow: Money;
   transactionCount: number; pendingReviewCount: number;
   investmentsIn?: Money; investmentsOut?: Money; investmentNoticeCount?: number; investmentNotices?: InvestmentNotice[];
+  refunds: Money; cardBillPayments: Money;
 }
 export interface InvestmentNotice { id: number; institution: string; noticeType: string; receivedAt: string; }
 export interface InvestmentBackfill { scanned: number; captured: number; duplicates: number; skipped: number; failed: number; nextPageToken: string | null; retryPage: boolean; }
@@ -18,6 +19,7 @@ export interface Transaction {
   transactionTimeSource?: TransactionTimeSource | null;
   id: number; merchant: string; amount: Money; category: string | null;
   paymentMethod: string | null; transactionType: string; source: string | null; transactionDate: string;
+  version: number; upiId: string | null; sources: string | null;
 }
 export const PAYMENT_METHODS = ["UPI", "CREDIT_CARD", "DEBIT_CARD", "BANK_TRANSFER", "WALLET", "CASH", "OTHER", "CARD", "NET_BANKING", "UNKNOWN"] as const;
 export type PaymentMethod = typeof PAYMENT_METHODS[number];
@@ -27,6 +29,7 @@ export interface PendingTransaction {
   merchant: string; transactionDate: string; transactionType: "DEBIT" | "CREDIT";
   paymentMethod: PaymentMethod; source: string; category: string; extractionMethod: string;
   status: string; synthetic: boolean; createdAt: string;
+  upiId: string | null; referenceNumber: string | null; accountLast4: string | null;
 }
 export interface PendingTransactionEdit {
   version: number; amount: number; merchant: string; category: string;
@@ -89,7 +92,7 @@ async function post<T>(path: string): Promise<T> {
   return request<T>(path, { method: "POST", headers: { [headerName]: token } });
 }
 
-async function reviewWrite<T>(path: string, method: "POST" | "PUT", body?: PendingTransactionEdit): Promise<T> {
+async function reviewWrite<T>(path: string, method: "POST" | "PUT" | "DELETE", body?: unknown): Promise<T> {
   const { headerName, token } = await csrf();
   const response = await request<Envelope<T>>(path, {
     method,
@@ -99,6 +102,16 @@ async function reviewWrite<T>(path: string, method: "POST" | "PUT", body?: Pendi
   if (!response.success) throw new ApiError(response.message || "The review could not be completed.");
   return response.data;
 }
+
+export interface PossibleDuplicate { merchant: string; amount: Money; transactionDate: string; source: string; confirmed: boolean; }
+export interface ReviewDetail { pendingId: number; sources: string | null; duplicate: PossibleDuplicate | null; }
+export interface SmsInput { body: string; receivedAt: string | null; }
+export interface SmsResult {
+  status: "IMPORTED" | "POSSIBLE_DUPLICATE" | "LINKED" | "ALREADY_IMPORTED" | "UNSUPPORTED";
+  pendingId: number | null; message: string;
+}
+export interface Device { id: number; name: string; createdAt: string; lastUsedAt: string | null; }
+export interface NewDevice { id: number; name: string; token: string; }
 
 export type AutoApprovalMode = "OFF" | "PREVIEW" | "AUTOMATIC";
 export interface AutoApprovalSettings {
@@ -110,7 +123,82 @@ export interface AutoApprovalPreview {
   reasonCounts: Record<string, number>;
 }
 
+export interface ManualExpenseInput {
+  requestId: string; merchant: string; amount: string; category: string;
+  paymentMethod: string; transactionDate: string; allowPossibleDuplicate: boolean;
+}
+export type RecoveryScope = "AXIS_CARD" | "ALL";
+export interface MissedAlertRecovery {
+  scanned: number; importedForReview: number; duplicates: number; unsupported: number; failed: number;
+  nextPageToken: string | null; hasMore: boolean; retryPage: boolean;
+}
+export interface HistoricalResult {
+  id: number; version: number | null; merchant: string; amount: Money; status: string;
+  checkStatus: string; amountEvidenceStatus: string; sourceVerificationStatus: string;
+  proposedMerchant: string | null; proposedCategory: string | null; proposedDate: string | null;
+  proposedTimeSource: string | null; applyAvailable: boolean;
+}
+export interface HistoricalPage { results: HistoricalResult[]; nextAfterId: number | null; }
+export interface MerchantPreference { merchant: string; category: string; }
+export interface CommunitySettings { optedIn: boolean; }
+export interface CommunitySuggestion { category: string; source: "PERSONAL" | "MASTER" | "COMMUNITY" | "LOCAL_RULE" | "UNCATEGORIZED"; }
+export interface CommunityCandidate { id: number; version: number; merchant: string; category: string; contributed: boolean; }
+export interface InvestmentDetail {
+  id: number; institution: string; noticeType: string; receivedAt: string;
+  extractionStatus: string | null; extractionSource: string | null; pdfStatus: string | null;
+  schemeName: string | null; amount: Money | null; transactionDate: string | null;
+  nav: Money | null; units: Money | null; matchedTransactionId: number | null;
+}
+export interface InvestmentScanPage { results: {id: number; status: string}[]; nextAfterId: number | null; }
+export interface DebitMatch { id: number; merchant: string; amount: Money; transactionDate: string; category: string | null; }
+
 export const api = {
+  editTransaction: (id: number, body: PendingTransactionEdit) =>
+    reviewWrite<boolean>("/api/v1/transactions/" + id, "PUT", body),
+  deleteTransaction: (id: number, version: number) =>
+    reviewWrite<boolean>("/api/v1/transactions/" + id + "?version=" + version, "DELETE"),
+  reviewDetails: (signal?: AbortSignal) =>
+    wrapped<ReviewDetail[]>("/api/v1/reconciliation/pending", signal),
+  mergeDuplicate: (id: number, version: number) =>
+    reviewWrite<boolean>("/api/v1/reconciliation/pending/" + id + "/merge?version=" + version, "POST"),
+  keepSeparate: (id: number, version: number) =>
+    reviewWrite<boolean>("/api/v1/reconciliation/pending/" + id + "/keep-separate?version=" + version, "POST"),
+  importSms: (input: SmsInput) => reviewWrite<SmsResult>("/api/v1/sms/import", "POST", input),
+  devices: (signal?: AbortSignal) => wrapped<Device[]>("/api/v1/devices", signal),
+  createDevice: (name: string) => reviewWrite<NewDevice>("/api/v1/devices", "POST", { name }),
+  revokeDevice: (id: number) => reviewWrite<boolean>("/api/v1/devices/" + id, "DELETE"),
+  addManualExpense: (input: ManualExpenseInput) =>
+    reviewWrite<{id:number; alreadySaved:boolean}>("/api/v1/intelligence/manual-expense", "POST", input),
+  recoverMissedAlerts: (scope: RecoveryScope, pageToken: string | null) =>
+    reviewWrite<MissedAlertRecovery>("/api/v1/intelligence/missed-alerts?" +
+      new URLSearchParams({scope, ...(pageToken ? {pageToken} : {})}).toString(), "POST"),
+  analyzeHistory: (afterId: number) =>
+    reviewWrite<HistoricalPage>("/api/v1/intelligence/history/analyze?afterId="+afterId+"&limit=5","POST"),
+  applyHistory: (id: number, version: number | null) =>
+    reviewWrite<boolean>("/api/v1/intelligence/history/"+id+"/apply","POST",{version}),
+  merchantPreferences: () => wrapped<MerchantPreference[]>("/api/v1/intelligence/learning"),
+  testMerchantLearning: (merchant: string) =>
+    wrapped<string>("/api/v1/intelligence/learning/test?"+new URLSearchParams({merchant})),
+  communitySettings: (signal?: AbortSignal) =>
+    wrapped<CommunitySettings>("/api/v1/intelligence/community/settings",signal),
+  saveCommunitySettings: (optedIn:boolean) =>
+    reviewWrite<CommunitySettings>("/api/v1/intelligence/community/settings","POST",{optedIn}),
+  communitySuggestion: (merchant:string,paymentMethod:string) =>
+    wrapped<CommunitySuggestion>("/api/v1/intelligence/community/suggestion?"+new URLSearchParams({merchant,paymentMethod})),
+  communityCandidates: () =>
+    wrapped<CommunityCandidate[]>("/api/v1/intelligence/community/candidates"),
+  confirmCommunityCategory: (id:number,version:number) =>
+    reviewWrite<boolean>("/api/v1/intelligence/community/confirm/"+id,"POST",{version}),
+  applySharedPending: () =>
+    reviewWrite<number>("/api/v1/intelligence/community/apply-pending","POST"),
+  analyzeInvestments: (afterId: number) =>
+    reviewWrite<InvestmentScanPage>("/api/v1/intelligence/investments/analyze?afterId="+afterId+"&limit=3","POST"),
+  investments: (month: string, signal?: AbortSignal) =>
+    wrapped<InvestmentDetail[]>("/api/v1/intelligence/investments?month="+encodeURIComponent(month),signal),
+  investmentMatches: (id: number) => wrapped<DebitMatch[]>("/api/v1/intelligence/investments/"+id+"/matches"),
+  matchInvestment: (id: number, transactionId: number) =>
+    reviewWrite<boolean>("/api/v1/intelligence/investments/"+id+"/match","POST",{transactionId}),
+
   reopenAutoApproved: (transactionId: number) =>
     reviewWrite<boolean>("/api/v1/auto-approval/reopen/" + transactionId, "POST"),
   backfillInvestmentNotices: (pageToken?: string | null) =>
@@ -185,4 +273,9 @@ export function dateLabel(date: string | null, includeTime = false) {
 export function human(value: string | null | undefined): string {
   if (!value) return "—";
   return value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
+}
+/** "GMAIL,SMS" becomes "Gmail + SMS". */
+export function sourceNames(value: string | null | undefined): string {
+  if (!value) return "—";
+  return value.split(",").map(name => name === "SMS" || name === "PDF" ? name : human(name)).join(" + ");
 }

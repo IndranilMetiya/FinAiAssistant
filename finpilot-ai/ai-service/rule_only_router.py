@@ -10,10 +10,13 @@ from transaction_parser import extract_transaction
 from transaction_validator import validate_transaction
 from transaction_categorizer import categorize_transaction
 from evidence_validator import verify_amount_evidence
+from sms_parser import SmsRequest, extract_sms
 from bank_alert_verifier import BankVerificationRequest, verify_bank_alert
 
 logger = logging.getLogger("uvicorn.error")
 router = APIRouter()
+from investment_detail_router import router as investment_router
+router.include_router(investment_router)
 
 parser_path = Path(transaction_parser.__file__).resolve()
 try:
@@ -44,6 +47,19 @@ def extract_rule_only(email: EmailRequest):
 @router.post("/api/v1/extract/rule-candidate")
 def extract_rule_candidate(email: EmailRequest):
     transaction = extract_rule_only(email)
+    evidence = verify_amount_evidence(email.body, transaction.amount)
+    return build_candidate(transaction, email.body, evidence)
+
+
+@router.post("/api/v1/extract/sms-candidate")
+def extract_sms_candidate(sms: SmsRequest):
+    transaction, evidence = extract_sms(sms)
+    if transaction is None:
+        raise HTTPException(status_code=422, detail="Unsupported transaction message")
+    return build_candidate(transaction, sms.body, evidence)
+
+
+def build_candidate(transaction, body, evidence):
     data = transaction.model_dump(mode="json")
     data["isTransaction"] = True
     data["amount"] = str(transaction.amount)
@@ -51,8 +67,7 @@ def extract_rule_candidate(email: EmailRequest):
     if errors:
         logger.warning("RULE_VALIDATION_REJECTED: error_count=%s", len(errors))
         raise HTTPException(status_code=422, detail="Transaction validation failed")
-    evidence = verify_amount_evidence(email.body, data["amount"])
-    category = categorize_transaction(data["merchant"], email.body, data["paymentMethod"], data["transactionType"])
+    category = categorize_transaction(data["merchant"], body, data["paymentMethod"], data["transactionType"])
     logger.info("RULE_CANDIDATE_SUCCESS: category=%s, amount_evidence=%s", category, evidence)
     return {
         "method": "RULE_BASED", "status": "EXTRACTED", "data": data,

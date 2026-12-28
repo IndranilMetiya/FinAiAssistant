@@ -32,7 +32,13 @@ public record TransactionCandidateResponse(
 
         String status,
 
-        TransactionTimeSource transactionTimeSource
+        TransactionTimeSource transactionTimeSource,
+
+        String upiId,
+
+        String referenceNumber,
+
+        String accountLast4
 
 ) {
 
@@ -68,7 +74,8 @@ public record TransactionCandidateResponse(
                 category,
                 extractionMethod,
                 status,
-                TransactionTimeSource.UNKNOWN
+                TransactionTimeSource.UNKNOWN,
+                null, null, null
         );
     }
 }

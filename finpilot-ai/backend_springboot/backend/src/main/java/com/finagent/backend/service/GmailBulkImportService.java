@@ -44,7 +44,9 @@ public class GmailBulkImportService {
     private final ObjectMapper objectMapper;
     private final SmartTransactionImportService smartImportService;
     private final InvestmentNoticeService investmentNotices;
+    private final InvestmentDetailService investmentDetails;
     private final BankAlertVerificationService bankVerifier;
+    private final GmailFailureTracker failures;
 
 
     // 1. Processing stages
@@ -87,7 +89,7 @@ public class GmailBulkImportService {
 
                 pageToken,
 
-                GmailTransactionFilter.initialQuery()
+                GmailTransactionFilter.initialQuery(), false
         );
     }
 
@@ -116,7 +118,7 @@ public class GmailBulkImportService {
 
                 pageToken,
 
-                GmailTransactionFilter.querySince(after)
+                GmailTransactionFilter.querySince(after), false
         );
     }
 
@@ -141,10 +143,19 @@ public class GmailBulkImportService {
 
                 null,
 
-                null
+                null, false
         );
     }
 
+
+    // Recovery scan does not move the incremental checkpoint and never posts
+    // financial records automatically. Existing message IDs remain deduplicated.
+    public GmailBulkImportResponse findMissedForReview(String accessToken, String ownerKey,
+                                                       int limit, String pageToken, boolean axisOnly) {
+        String query = GmailTransactionFilter.initialQuery();
+        if (axisOnly) query += " from:alerts@axis.bank.in subject:spent";
+        return importQuery(accessToken, ownerKey, limit, pageToken, query, true);
+    }
 
     // 5. Retrieve Gmail candidates
 
@@ -158,7 +169,7 @@ public class GmailBulkImportService {
 
             String pageToken,
 
-            String query) {
+            String query, boolean reviewOnly) {
 
 
         GmailMessageListResponse page;
@@ -244,7 +255,7 @@ public class GmailBulkImportService {
 
                 page.nextPageToken(),
 
-                page.resultSizeEstimate()
+                page.resultSizeEstimate(), reviewOnly
         );
     }
 
@@ -261,7 +272,7 @@ public class GmailBulkImportService {
 
             String nextPageToken,
 
-            Long resultSizeEstimate) {
+            Long resultSizeEstimate, boolean reviewOnly) {
 
 
         List<GmailBulkImportResponse.Item> items =
@@ -292,9 +303,17 @@ public class GmailBulkImportService {
 
                     messageId,
 
-                    seenMessageIds
+                    seenMessageIds, reviewOnly
             );
 
+
+            // One email that can never be processed must not block every later one.
+            // An explicit recovery scan still reports the real failure.
+            if (!reviewOnly && "FAILED".equals(item.status())
+                    && failures.shouldSkip(ownerKey, messageId, item.reason())) {
+                log.warn("GMAIL_MESSAGE_SKIPPED: reason={}", item.reason());
+                item = unsupported(messageId, "Skipped after repeated failures");
+            }
 
             items.add(item);
 
@@ -365,7 +384,7 @@ public class GmailBulkImportService {
 
             String messageId,
 
-            Set<String> seenMessageIds) {
+            Set<String> seenMessageIds, boolean reviewOnly) {
 
 
         if (messageId == null || messageId.isBlank()) {
@@ -443,6 +462,12 @@ public class GmailBulkImportService {
                 stage = ProcessingStage.DATABASE_SAVE;
                 if (!investmentNotices.capture(ownerKey, email, notice)) {
                     return duplicate(messageId);
+                }
+                try {
+                    var detail = investmentDetails.analyzeCapturedNotice(ownerKey, accessToken, messageId);
+                    log.info("INVESTMENT_DETAIL: status={}", detail.status());
+                } catch (RuntimeException ex) {
+                    log.info("INVESTMENT_DETAIL_DEFERRED: type={}", ex.getClass().getSimpleName());
                 }
                 return new GmailBulkImportResponse.Item(
                         messageId, "INVESTMENT_NOTICE", null, "Fund notice captured separately");
@@ -556,7 +581,9 @@ public class GmailBulkImportService {
 
 
             // F. Independently verify the bank alert, if eligible for the pilot.
-            var verification = bankVerifier.verify(accessToken, ownerKey, email,
+            var verification = reviewOnly
+                    ? BankAlertVerificationService.Verification.unverified("HISTORICAL_RESCAN")
+                    : bankVerifier.verify(accessToken, ownerKey, email,
                     candidate, extraction.amountEvidenceStatus());
 
             // G. Atomically persist the pending row, evidence and optional ledger posting.
@@ -564,7 +591,7 @@ public class GmailBulkImportService {
             var importedResult = smartImportService.importCandidate(ownerKey, candidate,
                     extraction.amountEvidenceStatus(), verification);
 
-            if (importedResult == null) {
+            if (importedResult == null || importedResult.linked()) {
                 return duplicate(messageId);
             }
 

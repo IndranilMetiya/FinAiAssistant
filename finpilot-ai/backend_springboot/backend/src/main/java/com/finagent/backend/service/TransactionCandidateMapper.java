@@ -21,6 +21,14 @@ public class TransactionCandidateMapper {
             HybridExtractionResponse response,
             String sourceMessageId) {
 
+        return normalize(response, sourceMessageId, SourceType.GMAIL);
+    }
+
+    public TransactionCandidateResponse normalize(
+            HybridExtractionResponse response,
+            String sourceMessageId,
+            SourceType source) {
+
         // 1. Check extraction response
 
         if (response == null || response.data() == null) {
@@ -195,11 +203,17 @@ public class TransactionCandidateMapper {
                 transactionDate,
                 transactionType,
                 paymentMethod,
-                SourceType.GMAIL,
+                source,
                 category,
                 response.method(),
                 "REVIEW_REQUIRED",
-                transactionTimeSource
+                transactionTimeSource,
+
+                identifier(data.upiId(), 255),
+
+                identifier(data.referenceNumber(), 64),
+
+                identifier(data.accountLast4(), 4)
         );
     }
 
@@ -245,5 +259,14 @@ public class TransactionCandidateMapper {
         }
 
         return timeSource;
+    }
+
+    // Optional details: an unusable value is dropped rather than rejecting the transaction.
+
+    private static String identifier(String value, int maxLength) {
+
+        return value == null || value.isBlank() || value.length() > maxLength
+                ? null
+                : value.strip();
     }
 }

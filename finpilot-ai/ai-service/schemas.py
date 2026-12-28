@@ -49,3 +49,10 @@ class TransactionResponse(BaseModel):
         "DATE_ONLY",
         "UNKNOWN"
     ] = "UNKNOWN"
+
+    # Present only when the alert states exactly one unambiguous value.
+    upiId: str | None = None
+
+    referenceNumber: str | None = None
+
+    accountLast4: str | None = None

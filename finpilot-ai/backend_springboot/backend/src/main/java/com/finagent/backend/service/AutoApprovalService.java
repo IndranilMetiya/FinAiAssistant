@@ -47,14 +47,14 @@ public class AutoApprovalService {
     @Transactional
     public Settings saveSettings(OidcUser principal, String mode, String maxAmount) {
         AppUser user = requireAccount(principal);
-        if (!java.util.Set.of("OFF", "PREVIEW", "AUTOMATIC").contains(mode)) {
+        if (mode == null || !java.util.Set.of("OFF", "PREVIEW", "AUTOMATIC").contains(mode)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid automatic approval mode");
         }
-        if ("AUTOMATIC".equals(mode) && !automaticPostingEnabled) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Automatic posting has not been enabled on the server");
+        lockOwner(user.getOwnerKey());
+        if ("AUTOMATIC".equals(mode) && !available(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Automatic posting requires the server switch and a successful genuine bank signature check");
         }
         BigDecimal limit = validateAmount(maxAmount);
-        lockOwner(user.getOwnerKey());
         jdbcTemplate.update("""
                 INSERT INTO auto_approval_preferences(user_id, mode, max_amount, updated_at)
                 VALUES (?, ?, ?, CURRENT_TIMESTAMP)
@@ -69,13 +69,33 @@ public class AutoApprovalService {
                 .orElseThrow(() -> new IllegalArgumentException("Unknown account")).getId());
     }
 
+    private boolean available(Long userId) {
+        if (!automaticPostingEnabled) return false;
+        Boolean verified = jdbcTemplate.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM historical_transaction_checks h
+                    JOIN app_users u ON u.owner_key=h.owner_key
+                    WHERE u.id=? AND h.check_status IN ('CHECKED','APPLIED')
+                      AND h.amount_evidence_status='MATCHED' AND h.source_verification_status='VERIFIED_DKIM'
+                      AND h.signed_message_fingerprint IS NOT NULL
+                    UNION ALL
+                    SELECT 1 FROM transaction_import_evidence e
+                    JOIN app_users u ON u.owner_key=e.owner_key
+                    WHERE u.id=? AND e.amount_evidence_status='MATCHED'
+                      AND e.source_verification_status='VERIFIED_DKIM' AND e.signed_message_fingerprint IS NOT NULL
+                )
+                """, Boolean.class, userId, userId);
+        return Boolean.TRUE.equals(verified);
+    }
+
     public Settings loadSettings(Long userId) {
+        boolean allowed = available(userId);
         return jdbcTemplate.query("""
                 SELECT mode, max_amount FROM auto_approval_preferences WHERE user_id = ?
                 """, (rs, n) -> new Settings(rs.getString("mode"), rs.getBigDecimal("max_amount"),
-                        automaticPostingEnabled), userId)
+                        allowed), userId)
                 .stream().findFirst()
-                .orElseGet(() -> new Settings("OFF", DEFAULT_LIMIT, automaticPostingEnabled));
+                .orElseGet(() -> new Settings("OFF", DEFAULT_LIMIT, allowed));
     }
 
     public String preliminaryReason(TransactionCandidateResponse c, BigDecimal max) {

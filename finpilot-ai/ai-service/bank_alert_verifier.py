@@ -11,6 +11,7 @@ from decimal import Decimal
 from email import policy
 from email.parser import BytesParser
 from email.utils import parsedate_to_datetime, getaddresses
+from html.parser import HTMLParser
 
 from pydantic import BaseModel, Field
 
@@ -42,6 +43,77 @@ def _addresses(message, field):
     return [address.lower() for _, address in getaddresses(message.get_all(field, [])) if address]
 
 
+class _SignedHtmlText(HTMLParser):
+    """Conservative text extraction; never execute or fetch HTML resources."""
+    SKIP = {"head", "script", "style", "template", "noscript", "svg",
+            "iframe", "object", "title"}
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+            "link", "meta", "param", "source", "track", "wbr"}
+    BREAK = {"br", "hr", "p", "div", "td", "th", "tr", "li", "table",
+             "section", "article", "h1", "h2", "h3", "h4", "h5", "h6"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.chunks = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        hidden = (tag in self.SKIP or "hidden" in attrs
+                  or (attrs.get("aria-hidden") or "").lower() == "true"
+                  or re.search(r"(?:display\s*:\s*none|visibility\s*:\s*hidden)",
+                               attrs.get("style") or "", re.I) is not None)
+        skip = hidden or (bool(self.stack) and self.stack[-1][1])
+        if not skip and tag in self.BREAK:
+            self.chunks.append(" ")
+        if tag not in self.VOID:
+            self.stack.append((tag, skip))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if tag in self.BREAK and not (self.stack and self.stack[-1][1]):
+            self.chunks.append(" ")
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data):
+        if not (self.stack and self.stack[-1][1]):
+            self.chunks.append(data)
+
+    def text(self):
+        return " ".join("".join(self.chunks).split())
+
+
+def _signed_body(msg):
+    """Prefer one non-attachment plaintext part; allow one HTML-only part.
+    Ambiguous/forwarded MIME still fails closed."""
+    plain = [p for p in msg.walk() if p.get_content_type() == "text/plain"
+             and p.get_content_disposition() != "attachment"]
+    html = [p for p in msg.walk() if p.get_content_type() == "text/html"
+            and p.get_content_disposition() != "attachment"]
+    if len(plain) > 1 or len(html) > 1 or (not plain and not html):
+        return None
+    part = (plain or html)[0]
+    content = part.get_content()
+    if part.defects or not isinstance(content, str) or not content.strip():
+        return None
+    if plain:
+        return content if len(content) <= 50000 else None
+    if len(content) > 200000:
+        return None
+    parser = _SignedHtmlText()
+    parser.feed(content)
+    parser.close()
+    content = parser.text()
+    return content if content and len(content) <= 50000 else None
+
+
 def verify_bank_alert(req: BankVerificationRequest):
     try:
         raw = base64.b64decode(req.raw + "=" * (-len(req.raw) % 4), altchars=b"-_", validate=True)
@@ -64,15 +136,10 @@ def verify_bank_alert(req: BankVerificationRequest):
             if any(len(part.get_all(name, [])) > 1 for name in mime_fields):
                 return result("AMBIGUOUS_MIME")
 
-        # Only use a signed text/plain representation for the narrow pilot.
-        plain_parts = [
-            p for p in msg.walk()
-            if p.get_content_type() == "text/plain" and p.get_content_disposition() != "attachment"
-        ]
-        if len(plain_parts) != 1:
-            return result("UNSUPPORTED_MIME")
-        body = plain_parts[0].get_content()
-        if not isinstance(body, str) or len(body) > 50000:
+        # HTML-only alerts can qualify, but only after the same strict DKIM,
+        # signed content, recipient, timestamp and amount checks as plaintext.
+        body = _signed_body(msg)
+        if body is None:
             return result("UNSUPPORTED_MIME")
         normalized = " ".join(body.split())
         if len(list(ICICI.finditer(normalized))) != 1:

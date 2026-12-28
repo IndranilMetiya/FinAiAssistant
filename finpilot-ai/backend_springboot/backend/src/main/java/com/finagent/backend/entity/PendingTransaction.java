@@ -108,6 +108,22 @@ public class PendingTransaction {
     )
     private Transaction approvedTransaction;
 
+    @Column(name = "upi_id")
+    private String upiId;
+
+    @Column(name = "reference_number", length = 64)
+    private String referenceNumber;
+
+    @Column(name = "account_last4", length = 4)
+    private String accountLast4;
+
+    // Another alert that may describe the same payment, until the user decides.
+    @Column(name = "duplicate_of_pending_id")
+    private Long duplicateOfPendingId;
+
+    @Column(name = "duplicate_of_transaction_id")
+    private Long duplicateOfTransactionId;
+
     private Instant reviewedAt;
 
     @Column(nullable = false, updatable = false)

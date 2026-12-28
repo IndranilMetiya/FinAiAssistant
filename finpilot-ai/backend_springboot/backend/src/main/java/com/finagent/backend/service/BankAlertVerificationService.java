@@ -24,12 +24,13 @@ public class BankAlertVerificationService {
     private final AppUserRepository users;
 
     public BankAlertVerificationService(RestClient.Builder builder,
-                                        AutoApprovalService preferences, AppUserRepository users) {
+                                        AutoApprovalService preferences, AppUserRepository users,
+                                        @org.springframework.beans.factory.annotation.Value("${finpilot.ai-service.base-url}") String aiBaseUrl) {
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(3000);
         factory.setReadTimeout(20000);
         gmail = builder.clone().baseUrl("https://gmail.googleapis.com").requestFactory(factory).build();
-        ai = builder.clone().baseUrl("http://127.0.0.1:8000").requestFactory(factory).build();
+        ai = builder.clone().baseUrl(aiBaseUrl).requestFactory(factory).build();
         this.preferences = preferences;
         this.users = users;
     }

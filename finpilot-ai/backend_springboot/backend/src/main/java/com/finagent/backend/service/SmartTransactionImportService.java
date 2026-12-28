@@ -27,6 +27,7 @@ public class SmartTransactionImportService {
     private final PendingTransactionService pendingService;
     private final AutoApprovalService preferences;
     private final MerchantLearningService learning;
+    private final ReconciliationService reconciliation;
     private final JdbcTemplate jdbcTemplate;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -34,7 +35,7 @@ public class SmartTransactionImportService {
                                         String amountEvidence, BankAlertVerificationService.Verification verification) {
         if (ownerKey == null || ownerKey.isBlank() || candidate == null
                 || candidate.sourceMessageId() == null || candidate.sourceMessageId().isBlank()
-                || candidate.source() != SourceType.GMAIL
+                || (candidate.source() != SourceType.GMAIL && candidate.source() != SourceType.SMS)
                 || !"RULE_BASED".equals(candidate.extractionMethod())
                 || !"REVIEW_REQUIRED".equals(candidate.status())) {
             throw new IllegalArgumentException("Invalid real import");
@@ -43,30 +44,46 @@ public class SmartTransactionImportService {
         // Serialize import and preference updates for this account.
         Long userId = preferences.lockOwner(ownerKey);
         var settings = preferences.loadSettings(userId);
-        if (pendingService.alreadyExists(ownerKey, candidate.sourceMessageId())) return null;
+        if (pendingService.alreadyExists(ownerKey, candidate.source(), candidate.sourceMessageId())) return null;
 
         String fingerprint = verification.fingerprint();
         boolean verified = "VERIFIED_DKIM".equals(verification.status())
                 && fingerprint != null && fingerprint.matches("[0-9a-f]{64}");
         if (verified) {
             Long count = jdbcTemplate.queryForObject("""
-                    SELECT COUNT(*) FROM transaction_import_evidence
-                    WHERE owner_key = ? AND signed_message_fingerprint = ?
-                    """, Long.class, ownerKey, fingerprint);
+                    SELECT (
+                        SELECT COUNT(*) FROM transaction_import_evidence
+                        WHERE owner_key = ? AND signed_message_fingerprint = ?
+                    ) + (
+                        SELECT COUNT(*) FROM historical_transaction_checks
+                        WHERE owner_key = ? AND signed_message_fingerprint = ?
+                          AND source_verification_status = 'VERIFIED_DKIM'
+                    )
+                    """, Long.class, ownerKey, fingerprint, ownerKey, fingerprint);
             if (count != null && count > 0) return null;
         }
 
-        String category = candidate.category();
-        if (candidate.transactionType() == TransactionType.DEBIT) {
-            category = learning.apply(ownerKey, candidate.merchant(), category);
+        var match = reconciliation.decide(ownerKey, candidate);
+        if (match.kind() == ReconciliationService.Kind.SAME_PAYMENT) {
+            reconciliation.attach(ownerKey, match.target(), candidate);
+            return new ImportResult(match.target().pendingId(), false, true, false);
         }
+        boolean possibleDuplicate = match.kind() == ReconciliationService.Kind.POSSIBLE_DUPLICATE;
+
+        var resolved = new MerchantLearningService.CategoryResolution(candidate.category(), "LOCAL_RULE");
+        if (candidate.transactionType() == TransactionType.DEBIT) {
+            resolved = learning.resolve(ownerKey, candidate.merchant(), candidate.category(),
+                    candidate.paymentMethod() == null ? null : candidate.paymentMethod().name(), candidate.upiId());
+        }
+        String category = resolved.category();
 
         String decision = preferences.preliminaryReason(candidate, settings.maxAmount());
         if ("ELIGIBLE".equals(decision)) {
-            if (!Objects.equals(category, candidate.category())) decision = "LEARNED_CATEGORY_CHANGED";
+            if ("COMMUNITY".equals(resolved.source())) decision = "LEARNED_CATEGORY_CHANGED";
+            else if (!Objects.equals(category, candidate.category())) decision = "LEARNED_CATEGORY_CHANGED";
             else if (!"MATCHED".equals(amountEvidence)) decision = "AMOUNT_EVIDENCE_REQUIRED";
             else if (!verified) decision = "SOURCE_NOT_VERIFIED";
-            else if (hasNearbyTransaction(ownerKey, candidate)) decision = "POSSIBLE_DUPLICATE";
+            else if (possibleDuplicate || hasNearbyTransaction(ownerKey, candidate)) decision = "POSSIBLE_DUPLICATE";
         }
         boolean post = "ELIGIBLE".equals(decision)
                 && "AUTOMATIC".equals(settings.mode()) && settings.automaticPostingAvailable();
@@ -86,7 +103,17 @@ public class SmartTransactionImportService {
         p.setExtractionMethod(candidate.extractionMethod());
         p.setStatus(PendingTransactionStatus.REVIEW_REQUIRED);
         p.setSynthetic(false);
+        p.setUpiId(candidate.upiId());
+        p.setReferenceNumber(candidate.referenceNumber());
+        p.setAccountLast4(candidate.accountLast4());
+        if (possibleDuplicate) {
+            p.setDuplicateOfPendingId(match.target().pendingId());
+            p.setDuplicateOfTransactionId(match.target().transactionId());
+        }
         p = pendingRepository.saveAndFlush(p);
+        reconciliation.registerPending(ownerKey, p.getId(), candidate);
+        // Bind the original imported card descriptor before any user edit.
+        learning.registerImport(p, amountEvidence, resolved.source());
 
         if (post) {
             Transaction transaction = new Transaction();
@@ -102,6 +129,9 @@ public class SmartTransactionImportService {
             transaction.setTransactionTimeSource(p.getTransactionTimeSource());
             transaction.setDescription("Automatic approval - verified bank alert");
             transaction.setSynthetic(false);
+            transaction.setUpiId(p.getUpiId());
+            transaction.setReferenceNumber(p.getReferenceNumber());
+            transaction.setAccountLast4(p.getAccountLast4());
             Transaction saved = transactionRepository.saveAndFlush(transaction);
             p.setStatus(PendingTransactionStatus.APPROVED);
             p.setApprovedTransaction(saved);
@@ -120,7 +150,7 @@ public class SmartTransactionImportService {
                 """, p.getId(), ownerKey, evidence, verification.status(),
                 verified ? fingerprint : null, post ? "AUTO_APPROVED" : decision);
 
-        return new ImportResult(p.getId(), post);
+        return new ImportResult(p.getId(), post, false, possibleDuplicate);
     }
 
     // Move a ledger row created by automatic approval back to manual review.
@@ -182,5 +212,6 @@ public class SmartTransactionImportService {
         return count != null && count > 0;
     }
 
-    public record ImportResult(Long pendingId, boolean autoApproved) {}
+    /** linked: the alert belongs to a payment that was already recorded, so nothing new was added. */
+    public record ImportResult(Long pendingId, boolean autoApproved, boolean linked, boolean possibleDuplicate) {}
 }

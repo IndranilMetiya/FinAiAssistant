@@ -38,6 +38,7 @@ def validate_transaction(data):
         "UPI",
         "CREDIT_CARD",
         "DEBIT_CARD",
+        "CARD",
         "BANK_TRANSFER",
         "OTHER"
     ]:

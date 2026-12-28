@@ -105,7 +105,7 @@ export function describeTransactionTime(
 
       return {
         label: `${day}, ~${time}`,
-        detail: "Email-based time · estimated"
+        detail: "Time the alert arrived · estimated"
       };
 
 

@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -56,8 +57,29 @@ public class DashboardService {
     private static final String INVESTMENT_CATEGORY =
             CATEGORY + " IN ('INVESTMENT_PURCHASE', 'INVESTMENT_REDEMPTION')";
 
+    // The purchases on the card are the expense. Paying the bill is not a second one,
+    // and the card's "payment received" alert is not income.
+    private static final String CARD_BILL =
+            CATEGORY + " = 'CARD_BILL_PAYMENT'";
+
+    // Money returned for an earlier purchase, marked with that purchase's category.
+    // OTHER is excluded because it is also used for ordinary income.
+    private static final String REFUND =
+            "transaction_type = 'CREDIT' AND " + CATEGORY + " IN ("
+                    + MerchantLearningService.EXPENSE_CATEGORIES.stream()
+                    .filter(name -> !"OTHER".equals(name)).sorted()
+                    .map(name -> "'" + name + "'").collect(Collectors.joining(", ")) + ")";
+
     private static final String NON_EXPENSE_CATEGORY =
-            "(" + TRANSFER_CATEGORY + ") OR (" + INVESTMENT_CATEGORY + ")";
+            "(" + TRANSFER_CATEGORY + ") OR (" + INVESTMENT_CATEGORY + ") OR (" + CARD_BILL + ")";
+
+    private static final String INCOME =
+            "transaction_type = 'CREDIT' AND NOT (" + CARD_BILL + ") AND NOT (" + REFUND + ")";
+
+    // Spending after refunds.
+    private static final String NET_DEBITS =
+            "COALESCE(SUM(amount) FILTER (WHERE transaction_type = 'DEBIT' AND NOT (" + CARD_BILL + ")), 0)"
+                    + " - COALESCE(SUM(amount) FILTER (WHERE " + REFUND + "), 0)";
 
     private static final String PERIOD_FILTER = """
             FROM transactions
@@ -121,13 +143,9 @@ public class DashboardService {
         String sql = """
                 SELECT
 
-                    COALESCE(SUM(amount) FILTER (
-                        WHERE transaction_type = 'CREDIT'
-                    ), 0) AS credits,
+                    COALESCE(SUM(amount) FILTER (WHERE %s), 0) AS credits,
 
-                    COALESCE(SUM(amount) FILTER (
-                        WHERE transaction_type = 'DEBIT'
-                    ), 0) AS debits,
+                    %s AS debits,
 
                     COALESCE(SUM(amount) FILTER (
                         WHERE transaction_type = 'CREDIT'
@@ -147,13 +165,25 @@ public class DashboardService {
                         WHERE transaction_type = 'DEBIT' AND (%s)
                     ), 0) AS investments_out,
 
+                    COALESCE(SUM(amount) FILTER (WHERE %s), 0) AS refunds,
+
+                    GREATEST(
+                        COALESCE(SUM(amount) FILTER (WHERE transaction_type = 'DEBIT' AND %s), 0),
+                        COALESCE(SUM(amount) FILTER (WHERE transaction_type = 'CREDIT' AND %s), 0)
+                    ) AS card_bill_payments,
+
                     COUNT(*) AS transaction_count
 
                 """.formatted(
+                INCOME,
+                NET_DEBITS,
                 TRANSFER_CATEGORY,
                 TRANSFER_CATEGORY,
                 INVESTMENT_CATEGORY,
-                INVESTMENT_CATEGORY
+                INVESTMENT_CATEGORY,
+                REFUND,
+                CARD_BILL,
+                CARD_BILL
         ) + PERIOD_FILTER;
 
         return jdbcTemplate.queryForObject(
@@ -190,7 +220,9 @@ public class DashboardService {
                             pendingCount == null
                                     ? 0 : pendingCount,
                             investmentsIn, investmentsOut,
-                            noticeCount == null ? 0 : noticeCount, notices
+                            noticeCount == null ? 0 : noticeCount, notices,
+                            rs.getBigDecimal("refunds"),
+                            rs.getBigDecimal("card_bill_payments")
                     );
                 }
         );
@@ -211,19 +243,18 @@ public class DashboardService {
         String sql = """
                 SELECT
                     %s AS expense_category,
-                    SUM(amount) AS total_amount,
+                    SUM(CASE WHEN transaction_type = 'DEBIT' THEN amount ELSE -amount END) AS total_amount,
                     COUNT(*) AS transaction_count
                 """.formatted(CATEGORY)
 
                 + PERIOD_FILTER
 
                 + """
-                AND transaction_type = 'DEBIT'
-                AND NOT (%s)
+                AND ((transaction_type = 'DEBIT' AND NOT (%s)) OR (%s))
                 GROUP BY 1
                 ORDER BY total_amount DESC,
                          expense_category ASC
-                """.formatted(NON_EXPENSE_CATEGORY);
+                """.formatted(NON_EXPENSE_CATEGORY, REFUND);
 
         return jdbcTemplate.query(
                 sql,
@@ -273,20 +304,16 @@ public class DashboardService {
                         'YYYY-MM'
                     ) AS month,
 
-                    COALESCE(SUM(amount) FILTER (
-                        WHERE transaction_type = 'CREDIT'
-                    ), 0) AS credits,
+                    COALESCE(SUM(amount) FILTER (WHERE %s), 0) AS credits,
 
-                    COALESCE(SUM(amount) FILTER (
-                        WHERE transaction_type = 'DEBIT'
-                    ), 0) AS debits,
+                    %s AS debits,
 
                     COALESCE(SUM(amount) FILTER (
                         WHERE transaction_type = 'DEBIT'
                         AND NOT (%s)
-                    ), 0) AS expenses
+                    ), 0) - COALESCE(SUM(amount) FILTER (WHERE %s), 0) AS expenses
 
-                """.formatted(NON_EXPENSE_CATEGORY)
+                """.formatted(INCOME, NET_DEBITS, NON_EXPENSE_CATEGORY, REFUND)
 
                 + PERIOD_FILTER
 
@@ -383,7 +410,18 @@ public class DashboardService {
                         WHERE p.approved_transaction_id = transactions.id
                         AND p.owner_key = transactions.owner_key
                         AND p.status = 'APPROVED' AND e.decision_reason = 'AUTO_APPROVED'
-                    ) AS automatically_approved
+                    ) AS automatically_approved,
+                    version,
+                    upi_id,
+                    COALESCE((
+                        SELECT STRING_AGG(DISTINCT s.source_type, ',')
+                        FROM transaction_sources s
+                        WHERE s.owner_key = transactions.owner_key
+                        AND (s.transaction_id = transactions.id OR s.pending_id IN (
+                            SELECT p.id FROM pending_transactions p
+                            WHERE p.approved_transaction_id = transactions.id
+                        ))
+                    ), source) AS sources
                 """.formatted(CATEGORY)
 
                 + PERIOD_FILTER
@@ -420,7 +458,10 @@ public class DashboardService {
                                         .atZone(REPORT_ZONE)
                                         .toOffsetDateTime(),
                                 rs.getString("transaction_time_source"),
-                                rs.getBoolean("automatically_approved")
+                                rs.getBoolean("automatically_approved"),
+                                rs.getLong("version"),
+                                rs.getString("upi_id"),
+                                rs.getString("sources")
                         )
         );
     }
