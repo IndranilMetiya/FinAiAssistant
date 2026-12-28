@@ -589,7 +589,8 @@ public class GmailBulkImportService {
             // G. Atomically persist the pending row, evidence and optional ledger posting.
             stage = ProcessingStage.DATABASE_SAVE;
             var importedResult = smartImportService.importCandidate(ownerKey, candidate,
-                    extraction.amountEvidenceStatus(), verification);
+                    extraction.amountEvidenceStatus(), verification,
+                    !reviewOnly && BankSenders.isBank(email.sender()));
 
             if (importedResult == null || importedResult.linked()) {
                 return duplicate(messageId);

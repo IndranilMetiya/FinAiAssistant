@@ -202,6 +202,8 @@ public class PendingTransactionReviewService {
                 request.paymentMethod()
         );
 
+        pending.setCategoryConfirmed(!"UNCATEGORIZED".equalsIgnoreCase(pending.getCategory()));
+
         PendingTransaction saved =
                 saveReviewedPending(pending);
 
@@ -209,6 +211,9 @@ public class PendingTransactionReviewService {
         // The transaction itself still needs approval.
         if (!Objects.equals(previousCategory, saved.getCategory())) {
             merchantLearningService.learnEdited(saved);
+        } else {
+            // Saving without changing the category still confirms it for this payee.
+            merchantLearningService.learnApproved(saved);
         }
 
         return mapPendingResponse(saved);

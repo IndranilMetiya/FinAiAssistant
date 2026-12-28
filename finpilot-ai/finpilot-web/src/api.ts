@@ -116,12 +116,22 @@ export interface SmsResult {
   status: "IMPORTED" | "POSSIBLE_DUPLICATE" | "LINKED" | "ALREADY_IMPORTED" | "UNSUPPORTED";
   pendingId: number | null; message: string;
 }
+export interface StatementResult {
+  status: string; message: string; bank: string | null; accountLast4: string | null;
+  periodFrom: string | null; periodTo: string | null;
+  added: number; autoApproved: number; possibleDuplicates: number; alreadyRecorded: number;
+  unread: { date: string; description: string }[];
+}
+export interface StatementImport {
+  id: number; bank: string | null; accountLast4: string | null; periodFrom: string; periodTo: string;
+  added: number; autoApproved: number; possibleDuplicates: number; alreadyRecorded: number; unread: number; importedAt: string;
+}
 export interface Device { id: number; name: string; createdAt: string; lastUsedAt: string | null; }
 export interface NewDevice { id: number; name: string; token: string; }
 
 export type AutoApprovalMode = "OFF" | "PREVIEW" | "AUTOMATIC";
 export interface AutoApprovalSettings {
-  mode: AutoApprovalMode; maxAmount: Money; automaticPostingAvailable: boolean;
+  mode: AutoApprovalMode; maxAmount: Money; automaticPostingAvailable: boolean; trustKnownMerchants?: boolean;
 }
 export interface AutoApprovalPreview {
   mode: AutoApprovalMode; maxAmount: Money; totalPending: number;
@@ -173,6 +183,17 @@ export const api = {
   keepSeparate: (id: number, version: number) =>
     reviewWrite<boolean>("/api/v1/reconciliation/pending/" + id + "/keep-separate?version=" + version, "POST"),
   importSms: (input: SmsInput) => reviewWrite<SmsResult>("/api/v1/sms/import", "POST", input),
+  statements: (signal?: AbortSignal) => wrapped<StatementImport[]>("/api/v1/statements", signal),
+  uploadStatement: async (file: File, password: string): Promise<StatementResult> => {
+    const { headerName, token } = await csrf();
+    const body = new FormData();
+    body.append("file", file);
+    if (password) body.append("password", password);
+    const response = await request<Envelope<StatementResult>>("/api/v1/statements", { method: "POST", headers: { [headerName]: token }, body });
+    return response.data;
+  },
+  trustKnownMerchants: (enabled: boolean) =>
+    reviewWrite<AutoApprovalSettings>("/api/v1/auto-approval/known-merchants?enabled=" + enabled, "POST"),
   devices: (signal?: AbortSignal) => wrapped<Device[]>("/api/v1/devices", signal),
   createDevice: (name: string) => reviewWrite<NewDevice>("/api/v1/devices", "POST", { name }),
   revokeDevice: (id: number) => reviewWrite<boolean>("/api/v1/devices/" + id, "DELETE"),
@@ -286,5 +307,5 @@ export function human(value: string | null | undefined): string {
 /** "GMAIL,SMS" becomes "Gmail + SMS". */
 export function sourceNames(value: string | null | undefined): string {
   if (!value) return "—";
-  return value.split(",").map(name => name === "SMS" || name === "PDF" ? name : human(name)).join(" + ");
+  return value.split(",").map(name => name === "SMS" ? name : name === "PDF" ? "Statement" : human(name)).join(" + ");
 }

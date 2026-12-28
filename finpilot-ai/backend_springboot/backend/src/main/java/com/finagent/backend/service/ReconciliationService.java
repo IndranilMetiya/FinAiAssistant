@@ -23,8 +23,9 @@ import java.util.stream.Collectors;
 /**
  * One payment can produce several alerts (SMS, email). This keeps it one transaction.
  *
- * Only a shared bank reference links alerts automatically. Anything weaker is
- * flagged, and the user decides whether it is the same payment.
+ * Alerts are linked automatically by a shared bank reference. A statement lists every
+ * payment of its account exactly once, so an alert for that account with the same day,
+ * amount and direction is one of its rows. Anything weaker is flagged for the user.
  */
 @Service
 @RequiredArgsConstructor
@@ -38,7 +39,7 @@ public class ReconciliationService {
 
     public record Target(Long pendingId, Long transactionId, String status, String merchant,
                          OffsetDateTime date, String timeSource, Set<String> references,
-                         String accountLast4, boolean hasSameSource) {}
+                         String accountLast4, boolean hasSameSource, boolean onStatement) {}
 
     public record Decision(Kind kind, Target target) {}
 
@@ -56,13 +57,23 @@ public class ReconciliationService {
 
     /** The caller holds the account lock. */
     public Decision decide(String owner, TransactionCandidateResponse c) {
-        List<Target> targets = findTargets(owner, c);
+        boolean statementRow = c.source() == SourceType.PDF;
+        // Two rows of a statement are never the same payment.
+        List<Target> targets = findTargets(owner, c).stream()
+                .filter(t -> !(statementRow && t.onStatement())).toList();
 
         if (c.referenceNumber() != null) {
             var same = targets.stream().filter(t -> t.references().contains(c.referenceNumber()))
                     .min(Comparator.comparing((Target t) -> "REJECTED".equals(t.status())));
             if (same.isPresent()) return new Decision(Kind.SAME_PAYMENT, same.get());
         }
+
+        var onStatement = targets.stream()
+                .filter(t -> !"REJECTED".equals(t.status()))
+                .filter(t -> !t.hasSameSource() && (statementRow || t.onStatement()))
+                .filter(t -> sameAccount(t, c) && sameDay(t, c) && !differentReferences(t, c))
+                .min(Comparator.comparing(t -> Duration.between(t.date(), c.transactionDate()).abs()));
+        if (onStatement.isPresent()) return new Decision(Kind.SAME_PAYMENT, onStatement.get());
 
         return targets.stream()
                 .filter(t -> !"REJECTED".equals(t.status()))
@@ -74,12 +85,8 @@ public class ReconciliationService {
     }
 
     private static boolean mayBeSame(Target t, TransactionCandidateResponse c) {
-        // Two different 12-digit UPI/IMPS references are two different payments.
-        if (isBankReference(c.referenceNumber())
-                && t.references().stream().anyMatch(ReconciliationService::isBankReference)) return false;
-        if (t.accountLast4() != null && c.accountLast4() != null
-                && !t.accountLast4().endsWith(c.accountLast4())
-                && !c.accountLast4().endsWith(t.accountLast4())) return false;
+        if (differentReferences(t, c)) return false;
+        if (t.accountLast4() != null && c.accountLast4() != null && !sameAccount(t, c)) return false;
 
         Duration gap = Duration.between(t.date(), c.transactionDate()).abs();
         if (t.hasSameSource()) {
@@ -91,6 +98,22 @@ public class ReconciliationService {
         if ("BANK_REPORTED".equals(t.timeSource()) && "BANK_REPORTED".equals(c.transactionTimeSource().name())) {
             return gap.compareTo(Duration.ofMinutes(5)) <= 0;
         }
+        return sameDay(t, c);
+    }
+
+    // Two different 12-digit UPI/IMPS references are two different payments.
+    private static boolean differentReferences(Target t, TransactionCandidateResponse c) {
+        return isBankReference(c.referenceNumber()) && !t.references().contains(c.referenceNumber())
+                && t.references().stream().anyMatch(ReconciliationService::isBankReference);
+    }
+
+    // Some alerts print only the last three digits.
+    private static boolean sameAccount(Target t, TransactionCandidateResponse c) {
+        return t.accountLast4() != null && c.accountLast4() != null
+                && (t.accountLast4().endsWith(c.accountLast4()) || c.accountLast4().endsWith(t.accountLast4()));
+    }
+
+    private static boolean sameDay(Target t, TransactionCandidateResponse c) {
         return t.date().atZoneSameInstant(IST).toLocalDate()
                 .equals(c.transactionDate().atZoneSameInstant(IST).toLocalDate());
     }
@@ -108,7 +131,9 @@ public class ReconciliationService {
                        CONCAT_WS(',', p.reference_number, (SELECT STRING_AGG(s.reference_number, ',')
                            FROM transaction_sources s WHERE s.pending_id = p.id)) AS refs,
                        EXISTS (SELECT 1 FROM transaction_sources s
-                               WHERE s.pending_id = p.id AND s.source_type = ?) AS same_source
+                               WHERE s.pending_id = p.id AND s.source_type = ?) AS same_source,
+                       EXISTS (SELECT 1 FROM transaction_sources s
+                               WHERE s.pending_id = p.id AND s.source_type = 'PDF') AS on_statement
                 FROM pending_transactions p
                 WHERE p.owner_key = ? AND p.synthetic = FALSE AND p.amount = ?
                   AND p.transaction_type = ? AND p.transaction_date BETWEEN ? AND ?
@@ -118,7 +143,9 @@ public class ReconciliationService {
                        CONCAT_WS(',', t.reference_number, (SELECT STRING_AGG(s.reference_number, ',')
                            FROM transaction_sources s WHERE s.transaction_id = t.id)),
                        EXISTS (SELECT 1 FROM transaction_sources s
-                               WHERE s.transaction_id = t.id AND s.source_type = ?)
+                               WHERE s.transaction_id = t.id AND s.source_type = ?),
+                       EXISTS (SELECT 1 FROM transaction_sources s
+                               WHERE s.transaction_id = t.id AND s.source_type = 'PDF')
                 FROM transactions t
                 WHERE t.owner_key = ? AND t.synthetic = FALSE AND t.amount = ?
                   AND t.transaction_type = ?
@@ -130,7 +157,8 @@ public class ReconciliationService {
                         rs.getObject("happened_at", OffsetDateTime.class), rs.getString("transaction_time_source"),
                         Arrays.stream(rs.getString("refs").split(",")).filter(r -> !r.isBlank())
                                 .collect(Collectors.toSet()),
-                        rs.getString("account_last4"), rs.getBoolean("same_source")),
+                        rs.getString("account_last4"), rs.getBoolean("same_source"),
+                        rs.getBoolean("on_statement")),
                 c.source().name(), owner, c.amount(), c.transactionType().name(), from, to,
                 c.source().name(), owner, c.amount(), c.transactionType().name(), from, to);
     }

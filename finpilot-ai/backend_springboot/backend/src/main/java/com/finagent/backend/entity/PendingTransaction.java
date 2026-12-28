@@ -108,6 +108,10 @@ public class PendingTransaction {
     )
     private Transaction approvedTransaction;
 
+    // The user saved this category, so a later choice for the same payee leaves it alone.
+    @Column(name = "category_confirmed", nullable = false)
+    private boolean categoryConfirmed;
+
     @Column(name = "upi_id")
     private String upiId;
 

@@ -41,7 +41,7 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy,
   const [limit, setLimit] = useState("2000");
   const [preview, setPreview] = useState<AutoApprovalPreview | null>(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState<"save" | "preview" | null>(null);
+  const [busy, setBusy] = useState<"save" | "preview" | "known" | null>(null);
   const running = useRef(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -78,7 +78,7 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy,
     (mode !== settings.mode || Number(limit) !== Number(settings.maxAmount));
   const locked = loading || !!busy || externalBusy;
 
-  async function run(kind: "save" | "preview") {
+  async function run(kind: "save" | "preview" | "known") {
     if (locked || running.current || !settings) return;
     if (kind === "save" && (!changed || !validLimit || (mode === "AUTOMATIC" && (!settings.automaticPostingAvailable || !consent)))) return;
     if (kind === "preview" && (changed || settings.mode === "OFF")) return;
@@ -89,7 +89,10 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy,
     setSaved(false);
     setPreview(null);
     try {
-      if (kind === "save") {
+      if (kind === "known") {
+        // Keeps any unsaved mode or limit the user is editing.
+        setSettings(await api.trustKnownMerchants(!settings.trustKnownMerchants));
+      } else if (kind === "save") {
         applySettings(await api.saveAutoApprovalSettings(mode, limit));
         setSaved(true);
       } else {
@@ -111,11 +114,16 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy,
         <div><h2>Smart automatic approval</h2><p>Approval preferences and eligibility checks</p></div>
       </div>
     </div>
-    <p className="connection-desc">Verified ICICI credit-card alerts may qualify for automatic posting. Other alerts, ambiguous data and historical records stay in review.</p>
     {loading ? <p role="status">Loading preferences…</p> : !settings ? <>
       {error && <p className="inline-error" role="alert">{error}</p>}
       <button className="secondary-button" disabled={externalBusy} onClick={() => setRevision(v => v + 1)}>Retry</button>
     </> : <>
+      <label className="known-stores">
+        <input type="checkbox" checked={!!settings.trustKnownMerchants} disabled={locked || settings.trustKnownMerchants === undefined} onChange={() => void run("known")}/>
+        <span><strong>Approve stores I have already reviewed</strong>
+        New payments up to {money(settings.maxAmount)} are approved with your saved category. Possible duplicates, money received, and emails that are not from a bank still wait for you.</span>
+      </label>
+      <p className="connection-desc">For stores you have not reviewed yet, only verified ICICI credit card alerts can be approved automatically:</p>
       <form onSubmit={e => { e.preventDefault(); void run("save"); }}>
         <fieldset className="review-form-grid" disabled={locked} style={{ margin: "16px 0" }}>
           <label>Approval mode

@@ -80,6 +80,20 @@ public class AutoApprovalController {
     }
 
 
+    @PostMapping("/known-merchants")
+    public ResponseEntity<ApiResponse<AutoApprovalService.Settings>> knownMerchants(
+            @AuthenticationPrincipal OidcUser user, @RequestParam boolean enabled) {
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.<AutoApprovalService.Settings>builder()
+                        .success(true)
+                        .message("Approval settings saved")
+                        .data(autoApprovalService.trustKnownMerchants(user, enabled))
+                        .build());
+    }
+
+
     // 3. Preview approval eligibility
 
     @GetMapping("/preview")

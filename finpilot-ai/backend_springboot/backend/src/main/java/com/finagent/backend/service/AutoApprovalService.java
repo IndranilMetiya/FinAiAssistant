@@ -64,6 +64,20 @@ public class AutoApprovalService {
         return loadSettings(user.getId());
     }
 
+    /** Separate from the mode above, which is about verified alerts from stores never seen before. */
+    @Transactional
+    public Settings trustKnownMerchants(OidcUser principal, boolean enabled) {
+        AppUser user = requireAccount(principal);
+        lockOwner(user.getOwnerKey());
+        jdbcTemplate.update("""
+                INSERT INTO auto_approval_preferences(user_id, mode, max_amount, trust_known_merchants, updated_at)
+                VALUES (?, 'OFF', ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT (user_id) DO UPDATE SET trust_known_merchants = EXCLUDED.trust_known_merchants,
+                    updated_at = CURRENT_TIMESTAMP
+                """, user.getId(), DEFAULT_LIMIT, enabled);
+        return loadSettings(user.getId());
+    }
+
     public Settings settingsForOwner(String ownerKey) {
         return loadSettings(appUserRepository.findByOwnerKey(ownerKey)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown account")).getId());
@@ -91,11 +105,11 @@ public class AutoApprovalService {
     public Settings loadSettings(Long userId) {
         boolean allowed = available(userId);
         return jdbcTemplate.query("""
-                SELECT mode, max_amount FROM auto_approval_preferences WHERE user_id = ?
+                SELECT mode, max_amount, trust_known_merchants FROM auto_approval_preferences WHERE user_id = ?
                 """, (rs, n) -> new Settings(rs.getString("mode"), rs.getBigDecimal("max_amount"),
-                        allowed), userId)
+                        allowed, rs.getBoolean("trust_known_merchants")), userId)
                 .stream().findFirst()
-                .orElseGet(() -> new Settings("OFF", DEFAULT_LIMIT, allowed));
+                .orElseGet(() -> new Settings("OFF", DEFAULT_LIMIT, allowed, true));
     }
 
     public String preliminaryReason(TransactionCandidateResponse c, BigDecimal max) {
@@ -184,7 +198,8 @@ public class AutoApprovalService {
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "User account not found"));
     }
 
-    public record Settings(String mode, BigDecimal maxAmount, boolean automaticPostingAvailable) {}
+    public record Settings(String mode, BigDecimal maxAmount, boolean automaticPostingAvailable,
+                           boolean trustKnownMerchants) {}
     public record Preview(String mode, BigDecimal maxAmount, long totalPending, long preliminaryPassed,
                           long eligibleForAutomaticApproval, Map<String, Long> reasonCounts) {}
     private record Evidence(String amount, String source, String decision) {}

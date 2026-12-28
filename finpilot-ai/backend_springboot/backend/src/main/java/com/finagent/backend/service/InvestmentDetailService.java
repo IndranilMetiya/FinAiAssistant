@@ -198,7 +198,7 @@ public class InvestmentDetailService {
                 JOIN transactions t ON t.owner_key=d.owner_key AND t.amount=d.amount
                 WHERE d.owner_key=? AND d.notice_id=? AND d.extraction_status='EXTRACTED'
                   AND d.matched_transaction_id IS NULL AND n.notice_type IN ('SIP','PURCHASE')
-                  AND t.synthetic=false AND t.source IN ('GMAIL','SMS') AND t.transaction_type='DEBIT'
+                  AND t.synthetic=false AND t.source IN ('GMAIL','SMS','PDF') AND t.transaction_type='DEBIT'
                   AND t.payment_method IN ('UPI','BANK_TRANSFER')
                   AND t.transaction_date>=d.transaction_date-2
                   AND t.transaction_date<d.transaction_date+3

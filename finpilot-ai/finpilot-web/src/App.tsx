@@ -13,6 +13,7 @@ import AutoApprovalPanel from "./AutoApprovalPanel";
 import TransactionTime from "./TransactionTime";
 import TransactionEditForm from "./TransactionEditForm";
 import SmsPanel from "./SmsPanel";
+import StatementPanel from "./StatementPanel";
 import AllTimePage from "./AllTimePage";
 import { Charts, Empty, Metric, shows, ViewPicker, type View } from "./Charts";
 import { ManualExpenseForm, HistoricalPanel, LearningPanel, InvestmentsPage } from "./IntelligencePanels";
@@ -376,6 +377,7 @@ function App() {
               {lastRun ? <><Status enabled={true} status={lastRun.status}/><div className="run-metrics">{[["Scanned",lastRun.scanned],["Imported for review",lastRun.importedForReview],["Auto-approved",lastRun.autoApproved ?? 0],["Duplicates",lastRun.duplicates],["Unsupported",lastRun.unsupported],["Failed",lastRun.failed]].map(([label,value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></> : <Empty icon={<RefreshCw size={25}/>} title="No manual run yet" text="Select Sync now to check matching transaction alerts."/>}
               <div className="secure-note"><ShieldCheck size={19}/><p>Your stored authorization is managed by the backend. OAuth credentials are never sent to this page.</p></div>
             </section>
+            <StatementPanel onImported={()=>setRevision(v=>v+1)} openReview={()=>navigate("review")} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
             <SmsPanel onImported={()=>setRevision(v=>v+1)} openReview={()=>navigate("review")} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
             <HistoricalPanel onChecked={()=>{setPilotRevision(v=>v+1);setRevision(v=>v+1);}} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
             <AutoApprovalPanel verificationRevision={pilotRevision} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction || reviewBusy}/>

@@ -17,6 +17,8 @@ logger = logging.getLogger("uvicorn.error")
 router = APIRouter()
 from investment_detail_router import router as investment_router
 router.include_router(investment_router)
+from statement_parser import router as statement_router
+router.include_router(statement_router)
 
 parser_path = Path(transaction_parser.__file__).resolve()
 try:

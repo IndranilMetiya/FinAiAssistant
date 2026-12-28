@@ -258,3 +258,8 @@ tr:last-child td { border-bottom: none; }
 .period-select { border: 1px solid #dce5df; border-radius: 8px; background: #fff; padding: 7px 9px; font-size: 12px; color: #34483d; max-width: 150px; }
 /* The tooltip already marks the selected month. */
 .chart .recharts-surface:focus { outline: none; }
+
+.known-stores { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; line-height: 1.5; color: #546a5d; cursor: pointer; }
+.known-stores input { margin-top: 3px; accent-color: var(--green); }
+.known-stores strong { display: block; color: #263b30; }
+.unread-rows { margin: 8px 0 0; padding-left: 18px; list-style: disc; max-height: 200px; overflow-y: auto; overflow-wrap: anywhere; }

@@ -243,6 +243,69 @@ class LedgerTest extends DatabaseTest {
     }
 
     @Test
+    void transferIsRememberedForThePerson() throws Exception {
+        long first = load(ALICE, Alert.of(SMS, "s1", "10000.00", "KUNAL P", "2026-11-28T00:00:00+05:30").ref("633252654685")).pendingId();
+        long waiting = load(ALICE, Alert.of(SMS, "s2", "500.00", "KUNAL P", "2026-11-27T00:00:00+05:30").ref("633144647049")).pendingId();
+        jdbc.update("UPDATE pending_transactions SET category = 'TRANSFER' WHERE id = ?", first);
+        post("/api/v1/pending-transactions/" + first + "/approve?version=" + version("pending_transactions", first), 200);
+
+        String category = "SELECT category FROM pending_transactions WHERE id = ?";
+        assertThat(jdbc.queryForObject(category, String.class, waiting)).isEqualTo("TRANSFER");
+        var next = load(ALICE, Alert.of(SMS, "s3", "300.00", "Kunal P", "2026-12-02T00:00:00+05:30"));
+        assertThat(jdbc.queryForObject(category, String.class, next.pendingId())).isEqualTo("TRANSFER");
+        // A transfer gets its category but is still confirmed by the user.
+        assertThat(next.autoApproved()).isFalse();
+        var received = load(ALICE, Alert.of(SMS, "s4", "300.00", "KUNAL P", "2026-12-03T00:00:00+05:30").credit());
+        assertThat(jdbc.queryForObject(category, String.class, received.pendingId())).isEqualTo("TRANSFER");
+    }
+
+    private void save(long id, String merchant, String type, String category) throws Exception {
+        String amount = jdbc.queryForObject("SELECT amount::text FROM pending_transactions WHERE id = ?", String.class, id);
+        mvc.perform(put("/api/v1/pending-transactions/" + id).with(as(ALICE)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"version":%d,"amount":%s,"merchant":"%s","category":"%s",
+                         "transactionDate":"%s","transactionType":"%s","paymentMethod":"UPI"}
+                        """.formatted(version("pending_transactions", id), amount, merchant, category, NOON, type)))
+                .andExpect(status().isOk());
+    }
+
+    private String category(long id) {
+        return jdbc.queryForObject("SELECT category FROM pending_transactions WHERE id = ?", String.class, id);
+    }
+
+    @Test
+    void savingAPersonUpdatesTheirOtherWaitingPayments() throws Exception {
+        long a = load(ALICE, Alert.of(SMS, "a", "1.00", "Person A", "2026-11-01T10:00:00+05:30")).pendingId();
+        long withUpi = load(ALICE, Alert.of(SMS, "b", "2.00", "PERSON A", "2026-11-02T10:00:00+05:30").upi("a@upi")).pendingId();
+        long received = load(ALICE, Alert.of(SMS, "c", "3.00", "Person A", "2026-11-03T10:00:00+05:30").credit()).pendingId();
+        long mine = load(ALICE, Alert.of(SMS, "d", "4.00", "Person A", "2026-11-04T10:00:00+05:30")).pendingId();
+        long other = load(ALICE, Alert.of(SMS, "e", "5.00", "Person B", "2026-11-05T10:00:00+05:30")).pendingId();
+        long bobs = load(BOB, Alert.of(SMS, "f", "6.00", "Person A", "2026-11-06T10:00:00+05:30")).pendingId();
+
+        save(mine, "Person A", "DEBIT", "GROCERIES");
+        assertThat(category(a)).isEqualTo("GROCERIES");
+        assertThat(category(received)).isEqualTo("UNCATEGORIZED");
+
+        // Changing your mind updates what was filled in, but not the payment you saved yourself.
+        save(a, "Person A", "DEBIT", "TRANSFER");
+        assertThat(category(withUpi)).isEqualTo("TRANSFER");
+        assertThat(category(received)).isEqualTo("TRANSFER");
+        assertThat(category(mine)).isEqualTo("GROCERIES");
+        assertThat(category(other)).isEqualTo("UNCATEGORIZED");
+        assertThat(category(bobs)).isEqualTo("UNCATEGORIZED");
+    }
+
+    @Test
+    void aTransferCanBeLearnedFromMoneyReceivedButARefundCannot() throws Exception {
+        long in = load(ALICE, Alert.of(SMS, "a", "1.00", "Person A", "2026-11-01T10:00:00+05:30").credit()).pendingId();
+        long out = load(ALICE, Alert.of(SMS, "b", "2.00", "Person A", "2026-11-02T10:00:00+05:30")).pendingId();
+        save(in, "Person A", "CREDIT", "SHOPPING");
+        assertThat(category(out)).isEqualTo("UNCATEGORIZED");
+        save(in, "Person A", "CREDIT", "TRANSFER");
+        assertThat(category(out)).isEqualTo("TRANSFER");
+    }
+
+    @Test
     void emailThatKeepsFailingIsSkippedButOutagesAreNot() {
         for (int i = 0; i < 5; i++) {
             assertThat(failures.shouldSkip(ALICE, "m1", "PYTHON_EXTRACTION_NETWORK_ERROR")).isFalse();

@@ -33,9 +33,18 @@ public class SmartTransactionImportService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public ImportResult importCandidate(String ownerKey, TransactionCandidateResponse candidate,
                                         String amountEvidence, BankAlertVerificationService.Verification verification) {
+        return importCandidate(ownerKey, candidate, amountEvidence, verification,
+                candidate != null && candidate.source() != SourceType.GMAIL);
+    }
+
+    /** @param trustedOrigin false for an email that does not come from a bank's own domain */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public ImportResult importCandidate(String ownerKey, TransactionCandidateResponse candidate,
+                                        String amountEvidence, BankAlertVerificationService.Verification verification,
+                                        boolean trustedOrigin) {
         if (ownerKey == null || ownerKey.isBlank() || candidate == null
                 || candidate.sourceMessageId() == null || candidate.sourceMessageId().isBlank()
-                || (candidate.source() != SourceType.GMAIL && candidate.source() != SourceType.SMS)
+                || !java.util.Set.of(SourceType.GMAIL, SourceType.SMS, SourceType.PDF).contains(candidate.source())
                 || !"RULE_BASED".equals(candidate.extractionMethod())
                 || !"REVIEW_REQUIRED".equals(candidate.status())) {
             throw new IllegalArgumentException("Invalid real import");
@@ -74,6 +83,8 @@ public class SmartTransactionImportService {
         if (candidate.transactionType() == TransactionType.DEBIT) {
             resolved = learning.resolve(ownerKey, candidate.merchant(), candidate.category(),
                     candidate.paymentMethod() == null ? null : candidate.paymentMethod().name(), candidate.upiId());
+        } else {
+            resolved = learning.resolveReceived(ownerKey, candidate.merchant(), candidate.category(), candidate.upiId());
         }
         String category = resolved.category();
 
@@ -87,6 +98,17 @@ public class SmartTransactionImportService {
         }
         boolean post = "ELIGIBLE".equals(decision)
                 && "AUTOMATIC".equals(settings.mode()) && settings.automaticPostingAvailable();
+        // A store the user already reviewed needs no second review for an ordinary amount.
+        boolean knownMerchant = !post && settings.trustKnownMerchants() && trustedOrigin
+                && candidate.transactionType() == TransactionType.DEBIT && "INR".equals(candidate.currency())
+                && candidate.amount().compareTo(settings.maxAmount()) <= 0
+                && "MATCHED".equals(amountEvidence)
+                // Transfers, card bills and investments are remembered but still reviewed.
+                && "PERSONAL".equals(resolved.source())
+                && MerchantLearningService.EXPENSE_CATEGORIES.contains(category)
+                && learning.isKnown(ownerKey, candidate.merchant(), candidate.upiId())
+                && !possibleDuplicate && !hasNearbyTransaction(ownerKey, candidate);
+        post = post || knownMerchant;
 
         PendingTransaction p = new PendingTransaction();
         p.setOwnerKey(ownerKey);
@@ -127,7 +149,8 @@ public class SmartTransactionImportService {
             transaction.setSource(p.getSource());
             transaction.setTransactionDate(p.getTransactionDate().atZoneSameInstant(IST).toLocalDateTime());
             transaction.setTransactionTimeSource(p.getTransactionTimeSource());
-            transaction.setDescription("Automatic approval - verified bank alert");
+            transaction.setDescription(knownMerchant
+                    ? "Automatic approval - store reviewed before" : "Automatic approval - verified bank alert");
             transaction.setSynthetic(false);
             transaction.setUpiId(p.getUpiId());
             transaction.setReferenceNumber(p.getReferenceNumber());

@@ -54,7 +54,8 @@ public class LedgerService {
             t.setTransactionTimeSource(TransactionTimeSource.USER_ENTERED);
         }
         transactions.saveAndFlush(t);
-        if (categoryChanged && t.getTransactionType() == TransactionType.DEBIT) {
+        if (categoryChanged && (t.getTransactionType() == TransactionType.DEBIT
+                || "TRANSFER".equals(category) || "SELF_TRANSFER".equals(category))) {
             learning.learnExplicit(owner, t.getMerchant(), category, t.getUpiId());
         }
     }

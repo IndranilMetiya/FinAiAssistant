@@ -50,16 +50,25 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
   const [nextRecoveryAfterId, setNextRecoveryAfterId] = useState<number | null>(null);
   const lock = useRef(false);
   const [reload, setReload] = useState(0);
+  // Categories before the last save, to report what it changed on other rows.
+  const beforeSave = useRef<{ id: number; category: string; categories: Map<number, string> } | null>(null);
   const authCallback = useRef(onAuthExpired);
   authCallback.current = onAuthExpired;
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoadError(""); setRows(null); setConfirmation(null); setEditing(null); setRecoverConfirm(false); setBulkConfirm(null);
+    // Keep the list on screen while refreshing, so saving does not lose your place.
+    setLoadError(""); setConfirmation(null); setEditing(null); setRecoverConfirm(false); setBulkConfirm(null);
     Promise.all([api.pending(controller.signal), api.reviewDetails(controller.signal)]).then(([result, extra]) => {
       if (controller.signal.aborted) return;
       setDetails(new Map(extra.map(item => [item.pendingId, item])));
       setRows(result.filter(isReviewable));
+      const before = beforeSave.current;
+      beforeSave.current = null;
+      if (!before) return;
+      const updated = result.filter(row => row.id !== before.id && row.category === before.category
+        && before.categories.has(row.id) && before.categories.get(row.id) !== row.category).length;
+      if (updated) setMessage({ kind: "success", text: "Saved. " + human(before.category) + " was also set on " + updated + " other waiting " + (updated === 1 ? "payment" : "payments") + " with the same name." });
     }).catch(err => {
       if (controller.signal.aborted) return;
       if (err instanceof AuthRequired) authCallback.current();
@@ -78,12 +87,16 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
     lock.current = true; onBusy(true); setBusyId(row.id); setMessage(null);
     try {
       if (kind === "edit" && body) {
+        const categories = new Map((rows ?? []).map(item => [item.id, item.category]));
         const result = await api.editPending(row.id, body);
+        beforeSave.current = { id: row.id, category: result.category, categories };
         setRows(previous => previous?.map(item => item.id === result.id ? result : item).filter(isReviewable) ?? null);
         setMessage({kind:"success",text:"Transaction updated. Review it again before approving."});
         setEditing(null);
       } else if (kind === "approve") {
+        const categories = new Map((rows ?? []).map(item => [item.id, item.category]));
         const result = await api.approvePending(row.id, row.version);
+        beforeSave.current = { id: row.id, category: row.category, categories };
         if (result.status !== "APPROVED" || result.synthetic !== false) throw new ApiError("Unexpected approval response. Refresh to check the latest status.");
         setRows(previous => previous?.filter(item => item.id !== row.id) ?? null);
         setMessage({kind:"success",text:"Transaction approved and added to your ledger."});
@@ -217,7 +230,7 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
   const bulkCredit=(bulkConfirm??[]).filter(row=>row.transactionType==="CREDIT").reduce((sum,row)=>sum+Number(row.amount),0);
   const bulkUnknown=(bulkConfirm??[]).filter(row=>!row.category||row.category==="UNCATEGORIZED"||/^UNKNOWN(?: MERCHANT)?$/i.test(row.merchant)).length;
   return <section className="panel review-panel">
-    <div className="panel-heading"><div><h2>Awaiting your review {rows !== null && <span className="review-count">{rows.length}</span>}</h2><p>Review individual entries or confirm all matching transactions together.</p></div><div className="heading-actions">
+    <div className="panel-heading"><div><h2>Awaiting your review {rows !== null && <span className="review-count">{rows.length}</span>}</h2><p>Review a store once and give it a category. After that, FinPilot approves its payments for you, up to your limit in Connections.</p></div><div className="heading-actions">
       <button className="primary-button" disabled={blocked||editing!==null||confirmation!==null||!approvable.length} onClick={()=>setBulkConfirm([...approvable])}><CheckCircle size={16}/>{allVisible?"Approve all":"Approve matching"} ({approvable.length})</button>
       <button className="primary-button" disabled={blocked || editing !== null || confirmation !== null || !rows?.length} onClick={() => setRecoverConfirm(true)}><Sparkles size={16}/>{recoveryBusy ? "Improving…" : nextRecoveryAfterId !== null ? "Continue improvement" : "Improve all transaction details"}</button>
       <button className="secondary-button" disabled={blocked || editing !== null} title={editing !== null ? "Save or cancel your edits first" : "Refresh pending transactions"} onClick={() => { setConfirmation(null); setReload(v => v+1); onChanged();}}><RefreshCw size={16}/> Refresh</button>
