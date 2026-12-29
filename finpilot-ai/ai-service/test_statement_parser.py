@@ -113,6 +113,11 @@ class StatementTests(unittest.TestCase):
             self.assertEqual([(x["transactionDate"][:10], x["merchant"], x["amount"]) for x in parse_statement([text])["rows"]],
                              [("2026-12-12", "SHITALA", "60.00"), ("2026-12-13", "SHITALA", "40.00")], first)
 
+    def test_cut_off_upi_id_is_ignored(self):
+        for shown, expected in (("bigbasket@okaxis/x", "bigbasket@okaxis"), ("bigb\nasket@okaxis/x", None), ("bigbasket@ok\naxis/x", None)):
+            rows = parse_statement([HEAD + f"1 Dec 2026  WDL TFR UPI/DR/634512345678/BIGBASKET/SBIN/{shown}  60.00  9,940.00\n"])["rows"]
+            self.assertEqual([(x["merchant"], x["upiId"]) for x in rows], [("BIGBASKET", expected)])
+
     def test_opening_balance_with_currency_or_minus(self):
         for opening, balance in (("Rs.1,000.00", "800.00"), ("-1,000.00", "-1,200.00"), ("1,000.00 Dr", "1,200.00 Dr")):
             rows = parse_statement([f"Opening Balance {opening}\n01/12/2026 ZEPTO 200.00 {balance}\n"])["rows"]

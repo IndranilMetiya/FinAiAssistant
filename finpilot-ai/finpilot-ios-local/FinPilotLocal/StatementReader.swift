@@ -257,7 +257,10 @@ enum StatementReader {
             let found = Set(twelveDigits.all(text.filter { !$0.isWhitespace }).map { $0[0]! })
             reference = found.count == 1 ? found.first : nil
         }
-        let ids = Set(SmsReader.upiPattern.all(text).map { $0[1]!.lowercased() })
+        // Next to a space it may be cut off by a narrow column, and half an ID could belong to someone else.
+        let whole = text as NSString
+        func space(_ index: Int) -> Bool { index >= 0 && index < whole.length && whole.substring(with: NSRange(location: index, length: 1)).allSatisfy(\.isWhitespace) }
+        let ids = Set(SmsReader.upiPattern.all(text).filter { !space($0.start - 1) && !space($0.end) }.map { $0[1]!.lowercased() })
         let method = isUpi ? "UPI" : debitCard.found(upper) ? "DEBIT_CARD" : transfer.found(upper) ? "BANK_TRANSFER" : "OTHER"
         if cash.found(upper) { return ("ATM WITHDRAWAL", method, nil, reference) }
 

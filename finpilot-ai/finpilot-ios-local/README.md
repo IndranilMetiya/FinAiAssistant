@@ -1,6 +1,6 @@
 # FinPilot Local for iPhone
 
-FinPilot without a server. It reads bank messages on the iPhone and keeps everything there: no account, no internet, no hosting. Needs iOS 17.4 or later.
+FinPilot without a server. It reads bank messages and PDF statements on the iPhone and keeps everything there: no account, no internet, no hosting. Needs iOS 17.4 or later.
 
 It is a separate app from [finpilot-ios](../finpilot-ios/README.md), which shows the same data as the website. Both can be installed. They do not share data.
 
@@ -18,7 +18,13 @@ iOS does not let apps read messages. Both ways are in the app's Settings:
 - Paste one.
 - Let the Shortcuts app pass them on with the "Add bank message" action. The steps are in the app.
 
+## Add a statement
+For accounts without SMS, or for older payments: Settings > PDF statement > Choose PDF. If the file is locked, enter the password the bank gives in its email.
+- Bank account rows are added only when the running balance confirms them. The others are listed so that you can add them by hand.
+- Payments you already have from an SMS or an earlier statement are not added again.
+- The file, its password and its text are not kept. Scanned images cannot be read.
+
 ## Good to know
 - Deleting the app deletes your payments. Save a backup in Settings now and then. The backup file is not encrypted.
-- Gmail and PDF statements need the server, so they are not in this app.
-- `SmsReader.swift` is the Swift copy of the rules in `ai-service/sms_parser.py`. After changing one, change the other, run `make-examples.py` and run the tests in Xcode (Product > Test).
+- Gmail needs the server, so it is not in this app.
+- `SmsReader.swift` and `StatementReader.swift` are the Swift copies of the rules in `ai-service/sms_parser.py`, `statement_parser.py` and `card_statement_parser.py`. After changing one, change the other, run `make-examples.py` and run the tests in Xcode (Product > Test).

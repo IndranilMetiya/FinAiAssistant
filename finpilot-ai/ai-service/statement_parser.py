@@ -204,7 +204,9 @@ def describe(text):
     if is_upi or re.search(r"\b(?:IMPS|NEFT|RTGS|MMT)\b", upper):
         found = set(re.findall(r"(?<!\d)\d{12}(?!\d)", squeezed))
         reference = found.pop() if len(found) == 1 else None
-    ids = {m[1].lower() for m in UPI_ID.finditer(text)}
+    # Next to a space it may be cut off by a narrow column, and half an ID could belong to someone else.
+    ids = {m[1].lower() for m in UPI_ID.finditer(text)
+           if not text[max(m.start() - 1, 0):m.start()].isspace() and not text[m.end():m.end() + 1].isspace()}
     upi_id = ids.pop() if len(ids) == 1 else None
 
     if is_upi:

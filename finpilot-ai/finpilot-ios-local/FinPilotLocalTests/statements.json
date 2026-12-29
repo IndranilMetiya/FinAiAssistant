@@ -383,7 +383,7 @@
 "day": "2026-01-14",
 "method": "BANK_TRANSFER",
 "category": "UNCATEGORIZED",
-"upiId": "shop@ybl",
+"upiId": null,
 "reference": "634572872345",
 "last4": "4321"
 },
@@ -394,7 +394,7 @@
 "day": "2026-01-14",
 "method": "UPI",
 "category": "UNCATEGORIZED",
-"upiId": "shop@ybl",
+"upiId": null,
 "reference": "634526110977",
 "last4": "4321"
 }
@@ -1444,7 +1444,7 @@
 "day": "2026-01-09",
 "method": "DEBIT_CARD",
 "category": "UNCATEGORIZED",
-"upiId": "rahul@oka",
+"upiId": null,
 "reference": null,
 "last4": "4321"
 },
@@ -2961,7 +2961,7 @@
 "day": "2026-01-05",
 "method": "DEBIT_CARD",
 "category": "UNCATEGORIZED",
-"upiId": "rahul@oka",
+"upiId": null,
 "reference": null,
 "last4": "4321"
 },
@@ -3155,7 +3155,7 @@
 "day": "2026-01-09",
 "method": "UPI",
 "category": "UNCATEGORIZED",
-"upiId": null,
+"upiId": "shop7@okaxis",
 "reference": "634544677646",
 "last4": "4321"
 },
@@ -3393,7 +3393,7 @@
 "day": "2026-01-08",
 "method": "DEBIT_CARD",
 "category": "UNCATEGORIZED",
-"upiId": "rahul@oka",
+"upiId": null,
 "reference": null,
 "last4": "4321"
 },
@@ -3932,7 +3932,7 @@
 "day": "2026-01-06",
 "method": "UPI",
 "category": "UNCATEGORIZED",
-"upiId": "shop@ybl",
+"upiId": null,
 "reference": "634516760483",
 "last4": "4321"
 },
@@ -4661,7 +4661,7 @@
 "day": "2026-01-12",
 "method": "DEBIT_CARD",
 "category": "UNCATEGORIZED",
-"upiId": "rahul@okaxis",
+"upiId": null,
 "reference": null,
 "last4": "1234"
 },
@@ -5110,7 +5110,7 @@
 "day": "2026-01-05",
 "method": "UPI",
 "category": "UNCATEGORIZED",
-"upiId": null,
+"upiId": "shop3@okaxis",
 "reference": "634503861054",
 "last4": null
 }
@@ -5306,7 +5306,7 @@
 "day": "2026-01-09",
 "method": "UPI",
 "category": "UNCATEGORIZED",
-"upiId": null,
+"upiId": "shop1@ybl",
 "reference": "634572015209",
 "last4": "1234"
 },
@@ -6240,7 +6240,7 @@
 "day": "2026-01-07",
 "method": "DEBIT_CARD",
 "category": "UNCATEGORIZED",
-"upiId": "shop@ybl",
+"upiId": null,
 "reference": null,
 "last4": "4321"
 },
