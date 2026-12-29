@@ -100,6 +100,24 @@ class StatementTests(unittest.TestCase):
                          [("ZEPTO", "200.00", "DEBIT"), ("ATM WITHDRAWAL", "900.00", "DEBIT")])
         self.assertEqual((r["bank"], r["accountLast4"]), ("HDFC Bank", "4321"))
 
+    def test_year_on_the_next_line(self):
+        text = (HEAD + "12 Dec  12 Dec  TO TRANSFER-UPI/DR/634512345678/SHITALA/SBIN/s@ybl/x  60.00  9,940.00\n2026  2026  TRANSFER TO 4897690162094\n"
+                "5 Dec   5 Dec   TO TRANSFER-UPI/DR/634512345679/CITY STORE/SBIN/c@ybl/x  40.00  9,900.00\n2026  2026\n")
+        self.assertEqual([(x["transactionDate"][:10], x["merchant"], x["amount"]) for x in parse_statement([text])["rows"]],
+                         [("2026-12-12", "SHITALA", "60.00"), ("2026-12-05", "CITY STORE", "40.00")])
+
+    def test_dates_broken_over_lines(self):
+        for first, second in (("12\nDec\n2026", "13 Dec\n2026"), ("12-12-\n26", "13-12-\n26"), ("12/12/\n2026", "13/12/\n2026")):
+            text = HEAD + "".join(f"{day}\n{day}\nWDL TFR UPI/DR/{ref}/SHITALA/SBIN/s@ybl/x\n{amounts}\n" for day, ref, amounts in (
+                (first, "634512345678", "60.00 9,940.00"), (second, "634512345679", "40.00 9,900.00")))
+            self.assertEqual([(x["transactionDate"][:10], x["merchant"], x["amount"]) for x in parse_statement([text])["rows"]],
+                             [("2026-12-12", "SHITALA", "60.00"), ("2026-12-13", "SHITALA", "40.00")], first)
+
+    def test_opening_balance_with_currency_or_minus(self):
+        for opening, balance in (("Rs.1,000.00", "800.00"), ("-1,000.00", "-1,200.00"), ("1,000.00 Dr", "1,200.00 Dr")):
+            rows = parse_statement([f"Opening Balance {opening}\n01/12/2026 ZEPTO 200.00 {balance}\n"])["rows"]
+            self.assertEqual([(x["amount"], x["transactionType"]) for x in rows], [("200.00", "DEBIT")], opening)
+
     def test_same_row_keeps_its_key_in_an_overlapping_statement(self):
         later = [l for l in SBI.splitlines() if not l.startswith("1 Dec") and "4897690162094" not in l]
         later = "\n".join(later).replace(": 10,000.00", ": 9,940.00")

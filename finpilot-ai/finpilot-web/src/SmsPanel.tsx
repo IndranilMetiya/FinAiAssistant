@@ -70,7 +70,7 @@ export default function SmsPanel({ externalBusy, onBusy, onAuthExpired, onImport
 
   const inReview = result?.status === "IMPORTED" || result?.status === "POSSIBLE_DUPLICATE";
   return <section className="panel connection-panel" style={{ gridColumn: "1 / -1" }}>
-    <div className="panel-heading"><div><h2>Bank messages (SMS)</h2><p>For payments that never arrive by email.</p></div><MessageSquareText size={20}/></div>
+    <div className="panel-heading"><div><h2>Bank messages (SMS)</h2><p>Payments your bank tells you about by message.</p></div><MessageSquareText size={20}/></div>
     <form onSubmit={add}>
       <p className="connection-desc">Paste one bank SMS. FinPilot saves the payment details for your review, not the message itself.</p>
       <fieldset className="review-form-grid" disabled={disabled} style={{ marginTop: 14 }}>

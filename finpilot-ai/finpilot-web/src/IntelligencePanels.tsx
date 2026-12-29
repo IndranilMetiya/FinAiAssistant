@@ -83,7 +83,7 @@ export function ManualExpenseForm({externalBusy,onBusy,onAuthExpired,onClose,onS
     setTime(value);
   }
   return <section className="panel connection-panel" style={{marginBottom:20}}>
-    <div className="panel-heading"><div><h2>Add expense</h2><p>Record a cash or other expense not available from Gmail. INR only.</p></div><PlusCircle size={22}/></div>
+    <div className="panel-heading"><div><h2>Add expense</h2><p>Record a cash or other expense yourself. INR only.</p></div><PlusCircle size={22}/></div>
     <form onSubmit={e=>{e.preventDefault();void save(false);}}>
       <fieldset className="review-form-grid" disabled={disabled} style={{margin:"18px 0"}}>
         <label>Merchant / description<input required maxLength={255} value={merchant} onChange={e=>{setMerchant(e.target.value);clearWarning();}} placeholder="e.g. Local grocery store"/></label>

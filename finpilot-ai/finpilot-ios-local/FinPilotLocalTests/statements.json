@@ -1,0 +1,6367 @@
+[
+{
+"texts": [
+"SBI Card\nTotal Amount Due 0.00\nCredit limit 50,000.00    08-Jan-2026  रमेश 11:42  ₹4,737.81\n08 Jan 2026  AUTOPAY PAYMENT THANK YOU  6,243.61 CR\n08-Jan-2026  10:15 FEE ON CREDIT CARD PAYMENT\n8,159.06 Cr\n10-01-26  10:15 Swiggy 11:42  4,265.39\n13-01-26  NETBANKING PAYMENT RECEIVED  ₹1,130.40CR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": null,
+"last4": null,
+"from": "2026-01-08",
+"to": "2026-01-13",
+"rows": [
+{
+"amount": "6243.61",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "8159.06",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "4265.39",
+"credit": false,
+"merchant": "Swiggy 11:42",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1130.40",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-13",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nOpening Balance 34,347.56\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6 Jan  6 Jan  UPI-12:30 CAFE-shop3@ybl-YESB0000001-634568298763-PAY  1,863.10  32484.46\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  UPI-SHITALA-shop4@ybl-YESB0000001-634536211268-PAY  1,221.68  33706.14\n2026  2026  TRANSFER TO 4897690162094\n8 Jan  8 Jan  CREDIT INTEREST  8,958.80  24,747.34\n2026  2026  TRANSFER TO 4897690162094\n10 Jan  10 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  3,449.35  21,297.99 Cr\n2026  2026  TRANSFER TO 4897690162094\n12 Jan  12 Jan  DEBIT-ACH DR INDIAN CLEARING CORP LTD--  3,865.84  25,163.83\n2026  2026  TRANSFER TO 4897690162094\n12 Jan  12 Jan  UPI-BIGBASKET.COM-shop3@ybl-YESB0000001-634533487130-PAY  6577.14  31,740.97 Cr\n2026  2026  TRANSFER TO 4897690162094\n12 Jan  12 Jan  DEBIT-ACH DR INDIAN CLEARING CORP LTD--  7,203.45  24,537.52\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-06",
+"to": "2026-01-12",
+"rows": [
+{
+"amount": "1863.10",
+"credit": false,
+"merchant": "12:30 CAFE",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634568298763",
+"last4": "1234"
+},
+{
+"amount": "1221.68",
+"credit": true,
+"merchant": "SHITALA",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634536211268",
+"last4": "1234"
+},
+{
+"amount": "8958.80",
+"credit": false,
+"merchant": "INTEREST TRANSFER TO",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "3449.35",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT-- TRANSFER TO",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "3865.84",
+"credit": true,
+"merchant": "INDIAN CLEARING CORP LTD-- TRANSFER TO",
+"day": "2026-01-12",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "6577.14",
+"credit": true,
+"merchant": "BIGBASKET.COM",
+"day": "2026-01-12",
+"method": "UPI",
+"category": "GROCERIES",
+"upiId": null,
+"reference": "634533487130",
+"last4": "1234"
+},
+{
+"amount": "7203.45",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD-- TRANSFER TO",
+"day": "2026-01-12",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan  5 Jan  IMPS/634517660170/रमेश/x  1848.16  18,909.14\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "NOT_RECOGNIZED",
+"expected": null
+},
+{
+"texts": [
+"SBI Card\nCard 4315XXXXXXXX1002\nTotal Amount Due 0.00\nReward Points\nCredit limit 50,000.00    08/01/2026  10:15 NETBANKING PAYMENT RECEIVED\n3748.37 CR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": null,
+"last4": "1002",
+"from": "2026-01-08",
+"to": "2026-01-08",
+"rows": [
+{
+"amount": "3748.37",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06-01-26\n06-01-26\nPOS 123456XXXXXX1234 XXXX1234\n6,006.33 45,657.80\n**This is a computer generated statement"
+],
+"status": "NOT_RECOGNIZED",
+"expected": null
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nOpening Balance 45,353.49\nTxn Date  Value Date  Description  Debit  Credit  Balance\n08-01-26\n08-01-26\nMMT/IMPS/634588582358/SBI MF/self transfer\n2,124.15 43,463.08\n06-01-26\n06-01-26\nAMAZON\n233.74 45,587.23\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-06",
+"to": "2026-01-08",
+"rows": [
+{
+"amount": "233.74",
+"credit": true,
+"merchant": "AMAZON",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "2124.15",
+"credit": false,
+"merchant": "SBI MF",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634588582358",
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nTotal Amount Due 0.00\nCredit limit 50,000.00    06/01/26  REFUND VPA shop@ybl CITY STORE  ₹6,114.33 CR\nCredit limit 50,000.00    09-Jan-2026  10:15 NETBANKING PAYMENT RECEIVED\n₹4,942.49 CR\n11/01/26  your own account  ₹6,370.68\nCredit limit 50,000.00    13/01/2026  10:15 CITY STORE 250  Rs. 2,489.42\nEMI offers\n",
+"SBI Card\nTotal Amount Due 14,539.58\nPurchases 20,169.98 Payments 5,630.40\n6 Jan 2026  10:15 Swiggy USD 12.50  Rs. 4,126.32\n09/01/2026  SBI MF 11:42  5,767.31\n11 Jan 2026  REFUND UBER INDIA  ₹5,630.40 Cr\n13-01-26  10:15 VPA shop@ybl CITY STORE  ₹5,111.26 DR\n16-Jan-2026  12345678901 Apollo Pharmacy Ltd. IN\n₹5,165.09 DR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-16",
+"rows": [
+{
+"amount": "4126.32",
+"credit": false,
+"merchant": "Swiggy",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5767.31",
+"credit": false,
+"merchant": "SBI MF 11:42",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5630.40",
+"credit": true,
+"merchant": "REFUND UBER INDIA",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5111.26",
+"credit": false,
+"merchant": "VPA shop@ybl CITY STORE",
+"day": "2026-01-13",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5165.09",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd.",
+"day": "2026-01-16",
+"method": "CREDIT_CARD",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nOpening Balance 31,577.58\nTxn Date  Value Date  Description  Debit  Credit  Balance\n07/01/2026\n07/01/2026\nDEP TFR UPI/CR/634512512049/KFC (kfc@ybl)/HDFC/shop2@ybl/x\n8399.82 23,177.76 Cr\n08/01/2026  DEBIT-ACH DR INDIAN CLEARING C  2,822.92  26000.68\n   ORP LTD--\n09/01/2026\n09/01/2026\nBY TRANSFER-NEFT*HDFC0000001*N123456789*RAHUL KUMAR--\n6,479.10 32,479.78\n10/01/2026  CREDIT INTEREST  7,587.53  40,067.31\n   \n12/01/2026\n12/01/2026\nTO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--\n2,073.34 37,993.97 Cr\n14/01/2026  IMPS/634572872345/VPA shop@ybl  5,599.45  32,394.52 Cr\n    CITY STORE/x\n14/01/2026\n14/01/2026\nUPI-VPA shop@ybl CITY STORE-shop1@ybl-YESB0000001-634526110977-PAY\n3,312.18 29,082.34\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-07",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "8399.82",
+"credit": false,
+"merchant": "UPI CR KFC (kfc@ybl) HDFC shop2@ybl x",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": "634512512049",
+"last4": "4321"
+},
+{
+"amount": "2822.92",
+"credit": true,
+"merchant": "INDIAN CLEARING C ORP LTD",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "6479.10",
+"credit": true,
+"merchant": "RAHUL KUMAR",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "7587.53",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-10",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "2073.34",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT",
+"day": "2026-01-12",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "5599.45",
+"credit": false,
+"merchant": "VPA shop@ybl CITY STORE x",
+"day": "2026-01-14",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": "shop@ybl",
+"reference": "634572872345",
+"last4": "4321"
+},
+{
+"amount": "3312.18",
+"credit": false,
+"merchant": "UPI-VPA shop@ybl CITY STORE-shop1@ybl- - -PAY",
+"day": "2026-01-14",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop@ybl",
+"reference": "634526110977",
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\nBROUGHT FORWARD Rs.1439.70\nTxn Date  Value Date  Description  Debit  Credit  Balance\n9 Jan  9 Jan  MMT/IMPS/634543445837/SHITALA/self transfer  1,730.96  12,178.97DR\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  TO TRANSFER-UPI/DR/634560928269/UNKNOWN/SBIN/shop5@okaxis/Payment--  428.64  13,909.93DR\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  3,427.04  13,481.29DR\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  DEP TFR UPI/CR/634508314128/रमेश/HDFC/shop2@ybl/x  2,968.47  16908.33DR\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  IMPS/634564595894/रमेश/x  7,990.12  13,939.86 Dr\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  MMT/IMPS/634567482719/SBI MF/self transfer  7,389.44  5,949.74DR\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "7389.44",
+"credit": false,
+"merchant": "SBI MF",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634567482719",
+"last4": null
+},
+{
+"amount": "7990.12",
+"credit": false,
+"merchant": "रमेश x TRANSFER TO",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634564595894",
+"last4": null
+},
+{
+"amount": "2968.47",
+"credit": false,
+"merchant": "UPI CR रमेश HDFC shop2@ybl x TRANSFER TO",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop2@ybl",
+"reference": "634508314128",
+"last4": null
+},
+{
+"amount": "3427.04",
+"credit": true,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT-- TRANSFER TO",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "428.64",
+"credit": false,
+"merchant": "UNKNOWN",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop5@okaxis",
+"reference": "634560928269",
+"last4": null
+},
+{
+"amount": "1730.96",
+"credit": true,
+"merchant": "SHITALA",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634543445837",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nCard 4315XXXXXXXX1002\nTotal Amount Due 0.00\nPurchases 0.00 Payments 8,542.14\nReward Points\n6 Jan 2026  AUTOPAY PAYMENT THANK YOU\n8,542.14 CR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "1002",
+"from": "2026-01-06",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "8542.14",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n8 Jan  8 Jan  BY TRANSFER-NEFT*HDFC0000001*N123456789*12:30 CAFE--  1,133.07  18,490.64\n2026  2026  TRANSFER TO 4897690162094\n6 Jan  6 Jan  POS 123456XXXXXX1234 VPA shop@ybl CITY STORE  5,397.01  19,623.71 Cr\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-08",
+"rows": [
+{
+"amount": "1133.07",
+"credit": true,
+"merchant": "12 30 CAFE-- TRANSFER TO",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": [
+{
+"day": "2026-01-06",
+"text": "POS 123456XXXXXX1234 VPA shop@ybl CITY STORE TRANSFER TO 4897690162094"
+}
+]
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\nOpening Balance 42,548.98\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7 Jan\n2026  WDL TFR UPI/DR/634521465652/XX  6,265.63  36,283.35\n   XX1234/SBIN/shop6@okaxis/Pay\n9 Jan\n2026\n9 Jan\n2026\nDEBIT-ACH DR INDIAN CLEARING CORP LTD--\n613.90 35,669.45\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-07",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "6265.63",
+"credit": false,
+"merchant": "XX XX1234",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop6@okaxis",
+"reference": "634521465652",
+"last4": null
+},
+{
+"amount": "613.90",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nXXXX XXXX XXXX 9876\nTotal Amount Due 23,406.09\nPurchases 30,044.64 Payments 6,638.55\nReward Points\nCredit limit 50,000.00    06/01/2026  10:15 A/c XX5678\n6,142.65 DR\n08-01-26  UNKNOWN USD 12.50  Rs. 770.75\nCredit limit 50,000.00    09/01/2026  12345678901 CITY STORE IN  ₹6,329.45\n11-Jan-2026  10:15 your own account 250\nRs. 4,643.77\n13 Jan 2026  10:15 AMAZON PAY IN E COMMERCE 250\n₹7,699.54 DR\n14 Jan 2026  NETBANKING PAYMENT RECEIVED  Rs. 6,638.55 Cr\n16 Jan 2026  10:15 BIGBASKET.COM  4458.48\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "9876",
+"from": "2026-01-06",
+"to": "2026-01-16",
+"rows": [
+{
+"amount": "6142.65",
+"credit": false,
+"merchant": "A/c XX5678",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "770.75",
+"credit": false,
+"merchant": "UNKNOWN",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "6329.45",
+"credit": false,
+"merchant": "CITY STORE",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "4643.77",
+"credit": false,
+"merchant": "your own account",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "7699.54",
+"credit": false,
+"merchant": "AZON PAY IN E COMMERCE",
+"day": "2026-01-13",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "6638.55",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-14",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "4458.48",
+"credit": false,
+"merchant": "BIGBASKET.COM",
+"day": "2026-01-16",
+"method": "CREDIT_CARD",
+"category": "GROCERIES",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nBalance as on 1 Jan 2026 : 6,186.64\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06-01-26  TO TRANSFER-UPI/DR/63458008184  8,492.18  14,678.82 Cr\n   4/A/c XX5678/SBIN/shop5@okaxis/Payment--\n08-01-26  DEBIT-ACH DR INDIAN CLEARING C  3,871.98  10,806.84 Cr\n   ORP LTD--\n09-01-26\n09-01-26\nWDL TFR UPI/DR/634541627064/Swiggy/SBIN/shop3@okaxis/Pay\n3,133.89 7672.95 Cr\n11-01-26\n11-01-26\nBY TRANSFER-NEFT*HDFC0000001*N123456789*RAHUL KUMAR--\n8,012.69 339.74DR\n13-01-26\n13-01-26\nPOS 123456XXXXXX1234 UBER INDIA\n4,624.02 4,963.76DR\n**This is a computer generated statement",
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7 Jan  7 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  5,911.93  36,203.03\n2026  2026  TRANSFER TO 4897690162094\n8 Jan  8 Jan  IMPS/634573034800/CITY STORE/x  8,512.89  44,715.92\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  BY TRANSFER-NEFT*HDFC0000001*N123456789*Café Coffee--  671.69  44,044.23 Cr\n2026  2026  TRANSFER TO 4897690162094\n10 Jan  10 Jan  POS 123456XXXXXX1234 RAHUL KUMAR  888.15  44,932.38\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-06",
+"to": "2026-01-13",
+"rows": [
+{
+"amount": "8492.18",
+"credit": true,
+"merchant": "c XX5678",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop5@okaxis",
+"reference": "634580081844",
+"last4": "1234"
+},
+{
+"amount": "3871.98",
+"credit": false,
+"merchant": "INDIAN CLEARING C ORP LTD",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "3133.89",
+"credit": false,
+"merchant": "Swiggy",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "FOOD_AND_DINING",
+"upiId": "shop3@okaxis",
+"reference": "634541627064",
+"last4": "1234"
+},
+{
+"amount": "8012.69",
+"credit": false,
+"merchant": "RAHUL KUMAR",
+"day": "2026-01-11",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "4624.02",
+"credit": false,
+"merchant": "UBER INDIA",
+"day": "2026-01-13",
+"method": "DEBIT_CARD",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Opening Balance 27,881.24\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06/01/26  POS 123456XXXXXX1234 NIPPON IN  7,938.21  19,943.03\n   DIA MF\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "7938.21",
+"credit": false,
+"merchant": "NIPPON IN DIA MF",
+"day": "2026-01-06",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"ICICI Bank Credit Card\nXXXX XXXX XXXX 9876\nTotal Amount Due 11,006.67\nPurchases 11,006.67 Payments 0.00\n06-01-26  10:15 A/c XX5678 250\nRs. 7,772.39\n09/01/2026  10:15 12345678901 M/S A&B TRADERS IN  Rs. 3,234.28\nEMI offers\n",
+"HDFC Bank\nXXXX XXXX XXXX 9876\nTotal Amount Due 0.00\nCredit limit 50,000.00    06/01/26  10:15 AUTOPAY PAYMENT THANK YOU\n₹2,947.15 CR\nCredit limit 50,000.00    09 Jan 2026  10:15 AUTOPAY PAYMENT THANK YOU  Rs. 2317.41 CR\n12 Jan 2026  FEE ON CREDIT CARD PAYMENT\n3,896.10CR\n13 Jan 2026  NETBANKING PAYMENT RECEIVED  6,679.08 CR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "ICICI Bank",
+"last4": "9876",
+"from": "2026-01-06",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "7772.39",
+"credit": false,
+"merchant": "A/c XX5678 250",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "3234.28",
+"credit": false,
+"merchant": "M/S A&B TRADERS",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"BROUGHT FORWARD Rs.49,160.38\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6\nJan\n2026\n6\nJan\n2026\nDEP TFR UPI/CR/634527972089/12:30 CAFE/HDFC/shop0@ybl/x\n2024.50 47,135.88 Cr\n7\nJan\n2026\n7\nJan\n2026\nDEP TFR UPI/CR/634541030542/Café Coffee/HDFC/shop7@ybl/x\n3,314.54 50,450.42\n7\nJan\n2026  DEBIT-ACH DR INDIAN CLEARING C  7,000.94  57,451.36\n   ORP LTD--\n8\nJan\n2026\n8\nJan\n2026\nMMT/IMPS/634596533336/SHITALA/self transfer\n5,915.19 63366.55\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-08",
+"rows": [
+{
+"amount": "2024.50",
+"credit": false,
+"merchant": "12:30 CAFE",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop0@ybl",
+"reference": "634527972089",
+"last4": null
+},
+{
+"amount": "3314.54",
+"credit": true,
+"merchant": "Café Coffee",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop7@ybl",
+"reference": "634541030542",
+"last4": null
+},
+{
+"amount": "7000.94",
+"credit": true,
+"merchant": "INDIAN CLEARING C ORP LTD",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5915.19",
+"credit": true,
+"merchant": "SHITALA",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634596533336",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6 Jan  6 Jan  A/c XX5678  2,871.08  4,370.77\n2026  2026  TRANSFER TO 4897690162094\n8 Jan  8 Jan  POS 123456XXXXXX1234 INDIAN OIL-PUMP  989.82  5,360.59\n2026  2026  TRANSFER TO 4897690162094\n10 Jan  10 Jan  UPI-CITY STORE-shop1@ybl-YESB0000001-634521083681-PAY  7,381.32  12,741.91\n2026  2026  TRANSFER TO 4897690162094\n11 Jan  11 Jan  UPI-Apollo Pharmacy Ltd.-shop6@ybl-YESB0000001-634519860677-PAY  5,364.16  18,106.07\n2026  2026  TRANSFER TO 4897690162094\n14 Jan  14 Jan  IMPS/634527498904/XXXX1234/x  6,823.32  7,081.02\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "989.82",
+"credit": true,
+"merchant": "INDIAN OIL-PUMP TRANSFER TO",
+"day": "2026-01-08",
+"method": "DEBIT_CARD",
+"category": "FUEL",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "7381.32",
+"credit": true,
+"merchant": "CITY STORE",
+"day": "2026-01-10",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634521083681",
+"last4": null
+},
+{
+"amount": "5364.16",
+"credit": true,
+"merchant": "UPI-Apollo Pharmacy Ltd.-shop6@ybl- - -PAY TRANSFER TO",
+"day": "2026-01-11",
+"method": "UPI",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": "634519860677",
+"last4": null
+}
+],
+"unread": [
+{
+"day": "2026-01-06",
+"text": "A/c XX5678 TRANSFER TO 4897690162094"
+},
+{
+"day": "2026-01-14",
+"text": "IMPS/634527498904/XXXX1234/x TRANSFER TO 4897690162094"
+}
+]
+}
+},
+{
+"texts": [
+"ICICI Bank Credit Card\nTotal Amount Due 0.00\nPurchases 9,628.87 Payments 13,185.32\nReward Points\n06-Jan-2026  D'MART USD 12.50  6,020.46 DR\n9 Jan 2026  REFUND SBI MF\nRs. 7,309.64CR\n09/01/2026  10:15 NETBANKING PAYMENT RECEIVED\n5,875.68 Cr\nCredit limit 50,000.00    10-01-26  Swiggy 11:42\nRs. 1,945.89\n10 Jan 2026  10:15 UNKNOWN USD 12.50  Rs. 1,662.52\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "ICICI Bank",
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-10",
+"rows": [
+{
+"amount": "6020.46",
+"credit": false,
+"merchant": "D'MART",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "7309.64",
+"credit": true,
+"merchant": "REFUND SBI MF",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5875.68",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1945.89",
+"credit": false,
+"merchant": "Swiggy 11:42",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1662.52",
+"credit": false,
+"merchant": "UNKNOWN",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06-01-26  DEBIT-ACH DR INDIAN CLEARING C  5,093.87  36,593.84\n   ORP LTD--\n08-01-26  WDL TFR UPI/DR/634507339129/SB  5,459.70  31,134.14\n   I MF/SBIN/shop4@okaxis/Pay\n09-01-26  UPI-AMAZON-shop3@ybl-YESB00000  6,222.65  24,911.49\n   01-634559989753-PAY\n09-01-26  IMPS/634588160115/M/S A&B TRAD  5,517.82  19393.67\n   ERS/x\n11-01-26  TO TRANSFER-INB SBI CARDS CRED  3866.85  15,526.82\n   IT CARD PAYMENT--\n11-01-26  DEP TFR UPI/CR/634577294266/Ca  5,448.85  10,077.97\n   fé Coffee/HDFC/shop7@ybl/x\n11-01-26\n11-01-26\nDEBIT-ACH DR INDIAN CLEARING CORP LTD--\n656.77 9,421.20 Cr\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-06",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "5093.87",
+"credit": false,
+"merchant": "INDIAN CLEARING C ORP LTD",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "5459.70",
+"credit": false,
+"merchant": "SB I MF",
+"day": "2026-01-08",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop4@okaxis",
+"reference": "634507339129",
+"last4": "4321"
+},
+{
+"amount": "6222.65",
+"credit": false,
+"merchant": "AMAZON",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634559989753",
+"last4": "4321"
+},
+{
+"amount": "5517.82",
+"credit": false,
+"merchant": "S A&B TRAD ERS",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634588160115",
+"last4": "4321"
+},
+{
+"amount": "3866.85",
+"credit": false,
+"merchant": "SBI CARDS CRED IT CARD PAYMENT",
+"day": "2026-01-11",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "5448.85",
+"credit": false,
+"merchant": "Ca fé Coffee",
+"day": "2026-01-11",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop7@ybl",
+"reference": "634577294266",
+"last4": "4321"
+},
+{
+"amount": "656.77",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD",
+"day": "2026-01-11",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nOpening Balance 39,597.97\nTxn Date  Value Date  Description  Debit  Credit  Balance\n11 Jan  11 Jan  WDL TFR UPI/DR/634580490327/SHITALA/SBIN/shop4@okaxis/Pay  773.98  54,058.70\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  TO TRANSFER-UPI/DR/634589630698/A/c XX5678/SBIN/shop1@okaxis/Payment--  6,994.36  54,832.68\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  ATM WDL KOLKATA 634570384883  3098.15  47,838.32\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  UPI-M/S A&B TRADERS-shop3@ybl-YESB0000001-634516194394-PAY  4,353.39  50,936.47 Cr\n2026  2026  TRANSFER TO 4897690162094\n6 Jan  6 Jan  SBI MF  6,816.95  46,583.08\n2026  2026  TRANSFER TO 4897690162094\n6 Jan  6 Jan  Café Coffee  168.16  39,766.13\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement",
+"HDFC BANK\nAccount No : XXXXXX4321\nOpening Balance 14,993.22\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05 Jan 2026\n05 Jan 2026\nMMT/IMPS/634551634950/रमेश/self transfer\n6,521.23 8471.99\n07 Jan 2026  DEBIT-ACH DR INDIAN CLEARING C  3,770.92  12,242.91 Cr\n   ORP LTD--\n09 Jan 2026  MMT/IMPS/634515047267/rahul@ok  1,823.71  10,419.20\n   axis/self transfer\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-06",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "168.16",
+"credit": true,
+"merchant": "Café Coffee TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "6816.95",
+"credit": true,
+"merchant": "SBI MF TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "4353.39",
+"credit": true,
+"merchant": "S A&B TRADERS",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634516194394",
+"last4": "4321"
+},
+{
+"amount": "3098.15",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-09",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "6994.36",
+"credit": true,
+"merchant": "c XX5678",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop1@okaxis",
+"reference": "634589630698",
+"last4": "4321"
+},
+{
+"amount": "773.98",
+"credit": false,
+"merchant": "SHITALA",
+"day": "2026-01-11",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop4@okaxis",
+"reference": "634580490327",
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nXXXX XXXX XXXX 9876\nTotal Amount Due 0.00\nPurchases 5412.46 Payments 7072.14\nReward Points\nCredit limit 50,000.00    08-01-26  10:15 VPA shop@ybl CITY STORE  Rs. 2,740.32\n11/01/2026  FEE ON CREDIT CARD PAYMENT  Rs. 5,281.83 Cr\n14 Jan 2026  10:15 REFUND BIGBASKET.COM  Rs. 443.75 CR\n17/01/26  10:15 rahul@okaxis USD 12.50\n₹2,672.14 DR\nEMI offers\n",
+"HDFC Bank\nXXXX XXXX XXXX 9876\nTotal Amount Due 5,633.46\nReward Points\n07-01-26  10:15 AMAZON PAY IN E COMMERCE 11:42\n₹1246.18 DR\n08 Jan 2026  XXXX1234 250\n₹416.02\n11-01-26  VPA shop@ybl CITY STORE\n3,971.26 DR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "9876",
+"from": "2026-01-07",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "1246.18",
+"credit": false,
+"merchant": "AZON PAY IN E COMMERCE 11:42",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "416.02",
+"credit": false,
+"merchant": "XXXX1234",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "3971.26",
+"credit": false,
+"merchant": "VPA shop@ybl CITY STORE",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBROUGHT FORWARD Rs.32,075.07\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7 Jan\n2026  UBER INDIA  194.68  31,880.39 Cr\n   \n8 Jan\n2026\n8 Jan\n2026\nMMT/IMPS/634518399922/NIPPON INDIA MF/self transfer\n600.28 32,480.67\n9 Jan\n2026\n9 Jan\n2026\nTO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--\n4,717.91 37,198.58\n9 Jan\n2026\n9 Jan\n2026\nCREDIT INTEREST\n1,968.47 39,167.05\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-07",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "194.68",
+"credit": false,
+"merchant": "UBER INDIA",
+"day": "2026-01-07",
+"method": "OTHER",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "600.28",
+"credit": true,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634518399922",
+"last4": "4321"
+},
+{
+"amount": "4717.91",
+"credit": true,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "1968.47",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-09",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\nBalance as on 1 Jan 2026 : 31,026.72\nTxn Date  Value Date  Description  Debit  Credit  Balance\n07-Jan-2026  WDL TFR UPI/DR/634599730634/Ap  6,610.16  24,416.56\n   ollo Pharmacy Ltd./SBIN/shop4@okaxis/Pay\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-07",
+"to": "2026-01-07",
+"rows": [
+{
+"amount": "6610.16",
+"credit": false,
+"merchant": "Ap ollo Pharmacy Ltd",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop4@okaxis",
+"reference": "634599730634",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nXXXX XXXX XXXX 9876\nTotal Amount Due 0.00\nReward Points\n7 Jan 2026  10:15 AUTOPAY PAYMENT THANK YOU\n₹942.59 Cr\n08-Jan-2026  AUTOPAY PAYMENT THANK YOU  Rs. 1,662.99 Cr\n9 Jan 2026  NETBANKING PAYMENT RECEIVED\n5015.41 Cr\n09/01/26  FEE ON CREDIT CARD PAYMENT  3,954.98 Cr\n11/01/26  A/c XX5678 250  2,746.21 DR\nCredit limit 50,000.00    14 Jan 2026  10:15 AUTOPAY PAYMENT THANK YOU\n6,425.82CR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": "HDFC Bank",
+"last4": "9876",
+"from": "2026-01-07",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "942.59",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "1662.99",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "5015.41",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "3954.98",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "2746.21",
+"credit": false,
+"merchant": "A/c XX5678",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "6425.82",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-14",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n13 Jan 2026\n13 Jan 2026\nMMT/IMPS/634535973287/RAHUL KUMAR/self transfer\n4,947.55 6,500.92DR\n11 Jan 2026  TO TRANSFER-UPI/DR/63452749362  7,504.94  10,267.06DR\n   1/SBI MF/SBIN/shop2@okaxis/Payment--\n10 Jan 2026\n10 Jan 2026\nTO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--\n1,704.67 2,762.12DR\n10 Jan 2026  DEP TFR UPI/CR/634513720815/Sw  5,387.00  1,057.45DR\n   iggy/HDFC/shop4@ybl/x\n10 Jan 2026\n10 Jan 2026\nATM WDL KOLKATA 634589660686\n3,874.73 4,329.55 Cr\n9 Jan 2026  POS 123456XXXXXX1234 rahul@oka  2,180.69  8,204.28 Cr\n   xis\n7 Jan 2026  CREDIT INTEREST  8,024.62  10,384.97\n   \n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-07",
+"to": "2026-01-13",
+"rows": [
+{
+"amount": "8024.62",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-07",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "2180.69",
+"credit": false,
+"merchant": "rahul@oka xis",
+"day": "2026-01-09",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@oka",
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "3874.73",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-10",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "5387.00",
+"credit": false,
+"merchant": "Sw iggy",
+"day": "2026-01-10",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop4@ybl",
+"reference": "634513720815",
+"last4": "4321"
+},
+{
+"amount": "1704.67",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "7504.94",
+"credit": false,
+"merchant": "SBI MF",
+"day": "2026-01-11",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop2@okaxis",
+"reference": "634527493621",
+"last4": "4321"
+}
+],
+"unread": [
+{
+"day": "2026-01-13",
+"text": "MMT/IMPS/634535973287/RAHUL KUMAR/self transfer"
+}
+]
+}
+},
+{
+"texts": [
+"Opening Balance 45,120.39\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05-01-26\n05-01-26\nDEBIT-ACH DR INDIAN CLEARING CORP LTD--\n3,915.71 49,036.10 Cr\n07-01-26  UPI-Café Coffee-shop2@ybl-YESB  4,082.61  44,953.49\n   0000001-634537942064-PAY\n08-01-26\n08-01-26\nATM WDL KOLKATA 634536264930\n4,536.38 49,489.87\n09-01-26  BY TRANSFER-NEFT*HDFC0000001*N  2,108.69  51,598.56\n   123456789*Café Coffee--\n10-01-26  MMT/IMPS/634554836358/VPA shop  5,069.21  56,667.77\n   @ybl CITY STORE/self transfer\n10-01-26  POS 123456XXXXXX1234 BIGBASKET  2253.89  54,413.88\n   .COM\n11-01-26\n11-01-26\nCITY STORE\n5,990.04 48423.84 Cr\n12-01-26\n12-01-26\nBY TRANSFER-NEFT*HDFC0000001*N123456789*Swiggy--\n251.57 48,172.27\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-12",
+"rows": [
+{
+"amount": "3915.71",
+"credit": true,
+"merchant": "INDIAN CLEARING CORP LTD",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "4082.61",
+"credit": false,
+"merchant": "Café Coffee",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634537942064",
+"last4": null
+},
+{
+"amount": "4536.38",
+"credit": true,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-08",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2108.69",
+"credit": true,
+"merchant": "N Café Coffee",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5069.21",
+"credit": true,
+"merchant": "self transfer",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634554836358",
+"last4": null
+},
+{
+"amount": "2253.89",
+"credit": false,
+"merchant": "BIGBASKET .COM",
+"day": "2026-01-10",
+"method": "DEBIT_CARD",
+"category": "GROCERIES",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5990.04",
+"credit": false,
+"merchant": "CITY STORE",
+"day": "2026-01-11",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "251.57",
+"credit": false,
+"merchant": "Swiggy",
+"day": "2026-01-12",
+"method": "BANK_TRANSFER",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nXXXX XXXX XXXX 9876\nTotal Amount Due 8,250.27\nPurchases 21,806.71 Payments 13,556.44\nReward Points\n05/01/2026  AUTOPAY PAYMENT THANK YOU  ₹5,055.02 Cr\n07/01/26  10:15 REFUND A/c XX5678  Rs. 8,501.42 CR\n09-Jan-2026  JIO*RECHARGE USD 12.50\nRs. 3,510.66\nCredit limit 50,000.00    09/01/2026  NIPPON INDIA MF 250\nRs. 1,631.72\n11 Jan 2026  SHITALA USD 12.50\n₹5,632.32\n14-01-26  10:15 UBER INDIA 250  4,280.47 DR\nCredit limit 50,000.00    17-Jan-2026  10:15 VPA shop@ybl CITY STORE  6,751.54 DR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": null,
+"last4": "9876",
+"from": "2026-01-05",
+"to": "2026-01-17",
+"rows": [
+{
+"amount": "5055.02",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "8501.42",
+"credit": true,
+"merchant": "REFUND A/c XX5678",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "12.50",
+"credit": false,
+"merchant": "JIO*RECHARGE USD",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "1631.72",
+"credit": false,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "12.50",
+"credit": false,
+"merchant": "SHITALA USD",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "4280.47",
+"credit": false,
+"merchant": "UBER INDIA",
+"day": "2026-01-14",
+"method": "CREDIT_CARD",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "6751.54",
+"credit": false,
+"merchant": "VPA shop@ybl CITY STORE",
+"day": "2026-01-17",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\nClosing Balance 5.00\n7\nJan\n2026  TO TRANSFER-UPI/DR/63456290566  572.54  2079.24 Cr\n   3/Café Coffee/SBIN/shop5@okaxis/Payment--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-07",
+"to": "2026-01-07",
+"rows": [
+{
+"amount": "572.54",
+"credit": false,
+"merchant": "Café Coffee",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop5@okaxis",
+"reference": "634562905663",
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBROUGHT FORWARD Rs.11891.33\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05-01-26  BY TRANSFER-NEFT*HDFC0000001*N  401.34  11,489.99\n   123456789*D'MART--\n06-01-26  DEP TFR UPI/CR/634559120225/Ca  6,749.76  18,239.75\n   fé Coffee/HDFC/shop7@ybl/x\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-05",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "401.34",
+"credit": false,
+"merchant": "N D'MART",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "6749.76",
+"credit": true,
+"merchant": "Ca fé Coffee",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop7@ybl",
+"reference": "634559120225",
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nTotal Amount Due 8,628.92\nPurchases 8,628.92 Payments 0.00\nReward Points\n5 Jan 2026  NIPPON INDIA MF\n3,499.62 DR\n08-Jan-2026  12345678901 Swiggy IN\n₹5,129.30\nEMI offers\n",
+"HDFC Bank\nCard 4315XXXXXXXX1002\nTotal Amount Due 7,055.98\n08 Jan 2026  10:15 UBER INDIA 250\n433.61\n09/01/2026  10:15 REFUND M/S A&B TRADERS\n₹7,720.20 Cr\n11 Jan 2026  10:15 D'MART 250  ₹4,789.82\n11 Jan 2026  10:15 12345678901 your own account IN  Rs. 3,004.07\n14 Jan 2026  10:15 12345678901 NIPPON INDIA MF IN\n₹6,707.31\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-08",
+"rows": [
+{
+"amount": "3499.62",
+"credit": false,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5129.30",
+"credit": false,
+"merchant": "Swiggy",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"BROUGHT FORWARD Rs.1,898.82\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06/01/26  WDL TFR UPI/DR/634502817136/AM  7,034.57  5,135.75 Dr\n   AZON PAY IN E COMMERCE/SBIN/shop6@okaxis/Pay\n06/01/26\n06/01/26\nPOS 123456XXXXXX1234 XXXX1234\n697.85 5,833.60 Dr\n08/01/26  MMT/IMPS/634500484101/Swiggy/s  4138.14  1695.46DR\n   elf transfer\n09/01/26  TO TRANSFER-INB SBI CARDS CRED  8,137.03  9,832.49DR\n   IT CARD PAYMENT--\n09/01/26\n09/01/26\nIMPS/634571627764/Café Coffee/x\n1,141.83 8,690.66 Dr\n09/01/26\n09/01/26\nTO TRANSFER-UPI/DR/634511859561/your own account/SBIN/shop8@okaxis/Payment--\n710.30 9,400.96DR\n**This is a computer generated statement",
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nBalance as on 1 Jan 2026 : 14,226.96\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7\nJan\n2026  CREDIT INTEREST  1,623.67  15,850.63 Cr\n   \n7\nJan\n2026  CHQ 123456  2,400.02  18,250.65 Cr\n   \n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "7034.57",
+"credit": false,
+"merchant": "AM AZON PAY IN E COMMERCE",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop6@okaxis",
+"reference": "634502817136",
+"last4": null
+},
+{
+"amount": "697.85",
+"credit": false,
+"merchant": "XXXX1234",
+"day": "2026-01-06",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "4138.14",
+"credit": true,
+"merchant": "Swiggy",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": "634500484101",
+"last4": null
+},
+{
+"amount": "8137.03",
+"credit": false,
+"merchant": "SBI CARDS CRED IT CARD PAYMENT",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1141.83",
+"credit": true,
+"merchant": "Café Coffee",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634571627764",
+"last4": null
+},
+{
+"amount": "710.30",
+"credit": false,
+"merchant": "your own account",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop8@okaxis",
+"reference": "634511859561",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\nOpening Balance 25,072.49\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6 Jan  6 Jan  IMPS/634576223895/RAHUL KUMAR/x  5,127.47  30199.96\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  BY TRANSFER-NEFT*HDFC0000001*N123456789*AMAZON PAY IN E COMMERCE--  2,804.08  27,395.88\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  DEP TFR UPI/CR/634541762669/CITY STORE/HDFC/shop8@ybl/x  4,514.07  31,909.95 Cr\n2026  2026  TRANSFER TO 4897690162094\n10 Jan  10 Jan  POS 123456XXXXXX1234 AMAZON  4,191.59  27,718.36\n2026  2026  TRANSFER TO 4897690162094\n10 Jan  10 Jan  DEBIT-ACH DR INDIAN CLEARING CORP LTD--  5,451.27  22,267.09\n2026  2026  TRANSFER TO 4897690162094\n12 Jan  12 Jan  ATM WDL KOLKATA 634593119706  3,745.73  18,521.36\n2026  2026  TRANSFER TO 4897690162094\n14 Jan  14 Jan  DEBIT-ACH DR INDIAN CLEARING CORP LTD--  587.71  19,109.07\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "5127.47",
+"credit": true,
+"merchant": "RAHUL KUMAR",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634576223895",
+"last4": null
+},
+{
+"amount": "2804.08",
+"credit": false,
+"merchant": "AMAZON PAY IN E COMMERCE-- TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "SHOPPING",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "4514.07",
+"credit": true,
+"merchant": "CITY STORE",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop8@ybl",
+"reference": "634541762669",
+"last4": null
+},
+{
+"amount": "4191.59",
+"credit": false,
+"merchant": "AMAZON TRANSFER TO",
+"day": "2026-01-10",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5451.27",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD-- TRANSFER TO",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "3745.73",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-12",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "587.71",
+"credit": true,
+"merchant": "INDIAN CLEARING CORP LTD-- TRANSFER TO",
+"day": "2026-01-14",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nXXXX XXXX XXXX 9876\nTotal Amount Due 0.00\n05/01/26  AUTOPAY PAYMENT THANK YOU  ₹896.15 CR\n08/01/26  AUTOPAY PAYMENT THANK YOU  Rs. 502.80CR\n11/01/2026  10:15 REFUND your own account  ₹4,386.67CR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": "HDFC Bank",
+"last4": "9876",
+"from": "2026-01-05",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "896.15",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "502.80",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "4386.67",
+"credit": true,
+"merchant": "REFUND your own account",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06-01-26\n06-01-26\nDEBIT-ACH DR INDIAN CLEARING CORP LTD--\n2,100.21 42,812.10\n05-01-26\n05-01-26\nIMPS/634516557142/RAHUL KUMAR/x\n1,017.15 44,912.31\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "2100.21",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": [
+{
+"day": "2026-01-05",
+"text": "IMPS/634516557142/RAHUL KUMAR/x"
+}
+]
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6 Jan\n2026\n6 Jan\n2026\nDEBIT-ACH DR INDIAN CLEARING CORP LTD--\n8,083.25 21,205.83\n8 Jan\n2026\n8 Jan\n2026\nBY TRANSFER-NEFT*HDFC0000001*N123456789*Swiggy--\n4,307.75 16,898.08\n10 Jan\n2026  IMPS/634551905356/12:30 CAFE/x  1,884.44  15,013.64\n   \n11 Jan\n2026\n11 Jan\n2026\nWDL TFR UPI/DR/634547237104/INDIAN OIL-PUMP/SBIN/shop2@okaxis/Pay\n5,249.39 9,764.25\n12 Jan\n2026  UPI-RAHUL KUMAR-shop3@ybl-YESB  8,448.92  18,213.17 Cr\n   0000001-634529325066-PAY\n12 Jan\n2026  ATM WDL KOLKATA 634543547770  6,107.37  24,320.54 Cr\n   \n14 Jan\n2026\n14 Jan\n2026\nATM WDL KOLKATA 634523151743\n2,775.80 27,096.34 Cr\n14 Jan\n2026  BY TRANSFER-NEFT*HDFC0000001*N  2,753.76  24342.58\n   123456789*SHITALA--\n**This is a computer generated statement",
+"\nTxn Date  Value Date  Description  Debit  Credit  Balance\n07 Jan 2026  DEBIT-ACH DR INDIAN CLEARING C  8,255.27  36,536.33\n   ORP LTD--\n09 Jan 2026  UPI-Swiggy-shop1@ybl-YESB00000  7,619.29  44,155.62 Cr\n   01-634573807511-PAY\n09 Jan 2026\n09 Jan 2026\nDEP TFR UPI/CR/634549314430/VPA shop@ybl CITY STORE/HDFC/shop4@ybl/x\n1,069.61 43,086.01\n09 Jan 2026  CREDIT INTEREST  1,475.65  44,561.66\n   \n11 Jan 2026\n11 Jan 2026\nDEBIT-ACH DR INDIAN CLEARING CORP LTD--\n7,283.53 51,845.19\n11 Jan 2026  IMPS/634518105197/Swiggy/x  5846.58  45,998.61\n   \n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-06",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "8083.25",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "4307.75",
+"credit": false,
+"merchant": "Swiggy",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "1884.44",
+"credit": false,
+"merchant": "12:30 CAFE",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634551905356",
+"last4": "4321"
+},
+{
+"amount": "5249.39",
+"credit": false,
+"merchant": "INDIAN OIL",
+"day": "2026-01-11",
+"method": "UPI",
+"category": "FUEL",
+"upiId": "shop2@okaxis",
+"reference": "634547237104",
+"last4": "4321"
+},
+{
+"amount": "8448.92",
+"credit": true,
+"merchant": "RAHUL KUMAR",
+"day": "2026-01-12",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634529325066",
+"last4": "4321"
+},
+{
+"amount": "6107.37",
+"credit": true,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-12",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "2775.80",
+"credit": true,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-14",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "2753.76",
+"credit": false,
+"merchant": "N SHITALA",
+"day": "2026-01-14",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"ICICI Bank Credit Card\nTotal Amount Due 0.00\nPurchases 0.00 Payments 8,340.93\n08/01/2026  REFUND rahul@okaxis  ₹8,340.93 CR\nEMI offers\n",
+"SBI Card\nTotal Amount Due 712.08\nPurchases 712.08 Payments 0.00\nReward Points\n07/01/26  XXXX1234 USD 12.50\n₹712.08\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "ICICI Bank",
+"last4": null,
+"from": "2026-01-08",
+"to": "2026-01-08",
+"rows": [
+{
+"amount": "8340.93",
+"credit": true,
+"merchant": "REFUND rahul@okaxis",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nBalance as on 1 Jan 2026 : 34,695.39\nTxn Date  Value Date  Description  Debit  Credit  Balance\n9 Jan  9 Jan  CHQ 123456  7,111.57  45,185.05 Cr\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  TO TRANSFER-UPI/DR/634595902101/RAHUL KUMAR/SBIN/shop5@okaxis/Payment--  3,585.23  38073.48\n2026  2026  TRANSFER TO 4897690162094\n31/02/2026 NEVER 1.00 2.00\n6 Jan  6 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  3988.78  34,488.25\n2026  2026  TRANSFER TO 4897690162094\n6 Jan  6 Jan  BY TRANSFER-NEFT*HDFC0000001*N123456789*Café Coffee--  8,288.28  38,477.03\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  DEP TFR UPI/CR/634551964977/Swiggy/HDFC/shop2@ybl/x  3,887.44  30,188.75 Cr\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  POS 123456XXXXXX1234 Apollo Pharmacy Ltd.  5,663.20  34,076.19\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  DEP TFR UPI/CR/634568412501/M/S A&B TRADERS/HDFC/shop5@ybl/x  1,934.86  28,412.99\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  TO TRANSFER-UPI/DR/634591013105/AMAZON PAY IN E COMMERCE/SBIN/shop4@okaxis/Payment--  8,217.26  26,478.13 Cr\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement",
+"Opening Balance 10,278.96\nTxn Date  Value Date  Description  Debit  Credit  Balance\n07 Jan 2026  DEP TFR UPI/CR/634529922686/A/  2745.39  7,533.57\n   c XX5678/HDFC/shop0@ybl/x\n09 Jan 2026\n09 Jan 2026\nATM WDL KOLKATA 634576294271\n5,282.68 12,816.25 Cr\n10 Jan 2026\n10 Jan 2026\nTO TRANSFER-UPI/DR/634591063924/KFC (kfc@ybl)/SBIN/shop0@okaxis/Payment--\n4,876.36 17,692.61 Cr\n10 Jan 2026  VPA shop@ybl CITY STORE  477.12  18,169.73\n   \n10 Jan 2026  TO TRANSFER-UPI/DR/63450557599  1,914.33  20,084.06 Cr\n   6/M/S A&B TRADERS/SBIN/shop5@okaxis/Payment--\n11 Jan 2026\n11 Jan 2026\nTO TRANSFER-UPI/DR/634519282694/NIPPON INDIA MF/SBIN/shop6@okaxis/Payment--\n6,542.17 13,541.89 Cr\n13 Jan 2026  TO TRANSFER-INB SBI CARDS CRED  2,465.39  8,629.73\n   IT CARD PAYMENT--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-05",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "8217.26",
+"credit": false,
+"merchant": "AMAZON PAY IN E COMMERCE",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "SHOPPING",
+"upiId": "shop4@okaxis",
+"reference": "634591013105",
+"last4": "1234"
+},
+{
+"amount": "1934.86",
+"credit": true,
+"merchant": "S A&B TRADERS",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop5@ybl",
+"reference": "634568412501",
+"last4": "1234"
+},
+{
+"amount": "5663.20",
+"credit": true,
+"merchant": "Apollo Pharmacy Ltd. TRANSFER TO",
+"day": "2026-01-05",
+"method": "DEBIT_CARD",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "3887.44",
+"credit": false,
+"merchant": "Swiggy",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "FOOD_AND_DINING",
+"upiId": "shop2@ybl",
+"reference": "634551964977",
+"last4": "1234"
+},
+{
+"amount": "8288.28",
+"credit": true,
+"merchant": "Café Coffee-- TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "3988.78",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT-- TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "3585.23",
+"credit": true,
+"merchant": "RAHUL KUMAR",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop5@okaxis",
+"reference": "634595902101",
+"last4": "1234"
+},
+{
+"amount": "7111.57",
+"credit": true,
+"merchant": "CHQ TRANSFER TO",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBROUGHT FORWARD Rs.41,703.30\nTxn Date  Value Date  Description  Debit  Credit  Balance\n11-01-\n26\n11-01-\n26\nWDL TFR UPI/DR/634535493275/रमेश/SBIN/shop7@okaxis/Pay\n8,235.10 52,294.82\n10-01-\n26\n10-01-\n26\nCREDIT INTEREST\n3,257.20 60,529.92 Cr\n09-01-\n26\n09-01-\n26\nPOS 123456XXXXXX1234 XXXX1234\n8302.18 57272.72\n08-01-\n26  BY TRANSFER-NEFT*HDFC0000001*N  1,233.57  65574.90\n   123456789*INDIAN OIL-PUMP--\n08-01-\n26\n08-01-\n26\nPOS 123456XXXXXX1234 RAHUL KUMAR\n8,425.18 66,808.47 Cr\n07-01-\n26  CHQ 123456  1,588.37  58,383.29\n   \n06-01-\n26\n06-01-\n26\nUPI-A/c XX5678-shop1@ybl-YESB0000001-634567639161-PAY\n8,367.13 56,794.92 Cr\n05-01-\n26  WDL TFR UPI/DR/634572276546/UB  6,724.49  48,427.79\n   ER INDIA/SBIN/shop7@okaxis/Pay\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "6724.49",
+"credit": true,
+"merchant": "UB ER INDIA",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop7@okaxis",
+"reference": "634572276546",
+"last4": null
+},
+{
+"amount": "8367.13",
+"credit": true,
+"merchant": "c XX5678",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634567639161",
+"last4": null
+},
+{
+"amount": "1588.37",
+"credit": true,
+"merchant": "CHQ",
+"day": "2026-01-07",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "8425.18",
+"credit": true,
+"merchant": "RAHUL KUMAR",
+"day": "2026-01-08",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1233.57",
+"credit": false,
+"merchant": "N INDIAN OIL-PUMP",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "FUEL",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "8302.18",
+"credit": false,
+"merchant": "XXXX1234",
+"day": "2026-01-09",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "3257.20",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-10",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "8235.10",
+"credit": false,
+"merchant": "UPI DR रमेश SBIN shop7@okaxis Pay",
+"day": "2026-01-11",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop7@okaxis",
+"reference": "634535493275",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nCard 4315XXXXXXXX1002\nTotal Amount Due 7,694.21\nCredit limit 50,000.00    05/01/26  D'MART 250  Rs. 7,281.83\n7 Jan 2026  SHITALA\n3,444.05 DR\n10 Jan 2026  AMAZON\n690.68\n11/01/26  10:15 REFUND XXXX1234\n4,551.39 CR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": null,
+"last4": "1002",
+"from": "2026-01-05",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "7281.83",
+"credit": false,
+"merchant": "D'MART 250",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "3444.05",
+"credit": false,
+"merchant": "SHITALA",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "690.68",
+"credit": false,
+"merchant": "AMAZON",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "4551.39",
+"credit": true,
+"merchant": "REFUND XXXX1234",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05/01/2026  WDL TFR UPI/DR/634509535202/Ca  2,649.01  781.76 Cr\n   fé Coffee/SBIN/shop0@okaxis/Pay\n06/01/2026\n06/01/2026\nAMAZON PAY IN E COMMERCE\n5,224.24 4,442.48DR\n06/01/2026  DEBIT-ACH DR INDIAN CLEARING C  2,571.34  1,871.14DR\n   ORP LTD--\n06/01/2026\n06/01/2026\nDEBIT-ACH DR INDIAN CLEARING CORP LTD--\n2,571.05 4,442.19 Dr\n08/01/2026\n08/01/2026\nTO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--\n6,050.18 10,492.37DR\n09/01/2026  ATM WDL KOLKATA 634583730226  2,146.51  12,638.88DR\n   \n11/01/2026  IMPS/634588487645/12:30 CAFE/x  4,965.54  17,604.42DR\n   \n11/01/2026\n11/01/2026\nCREDIT INTEREST\n3,106.49 14,497.93DR\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "2649.01",
+"credit": false,
+"merchant": "Ca fé Coffee",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop0@okaxis",
+"reference": "634509535202",
+"last4": null
+},
+{
+"amount": "5224.24",
+"credit": false,
+"merchant": "AMAZON PAY IN E COMMERCE",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "SHOPPING",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2571.34",
+"credit": true,
+"merchant": "INDIAN CLEARING C ORP LTD",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2571.05",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6050.18",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2146.51",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-09",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "4965.54",
+"credit": false,
+"merchant": "12:30 CAFE",
+"day": "2026-01-11",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634588487645",
+"last4": null
+},
+{
+"amount": "3106.49",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-11",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBROUGHT FORWARD Rs.34,857.81\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05-Jan-2026  UPI-JIO*RECHARGE-shop0@ybl-YES  4,177.03  39,034.84\n   B0000001-634558201124-PAY\n06-Jan-2026\n06-Jan-2026\nINDIAN OIL-PUMP\n698.21 38,336.63\n07-Jan-2026  WDL TFR UPI/DR/634578464663/RA  5,707.47  44,044.10 Cr\n   HUL KUMAR/SBIN/shop5@okaxis/Pay\n09-Jan-2026  DEBIT-ACH DR INDIAN CLEARING C  3598.81  40,445.29\n   ORP LTD--\n11-Jan-2026  WDL TFR UPI/DR/634562120627/12  1522.64  41,967.93\n   :30 CAFE/SBIN/shop8@okaxis/Pay\n12-Jan-2026\n12-Jan-2026\nDEP TFR UPI/CR/634540317602/SHITALA/HDFC/shop8@ybl/x\n4,536.10 37,431.83 Cr\n14-Jan-2026  CREDIT INTEREST  2,869.22  40,301.05\n   \n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-05",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "4177.03",
+"credit": true,
+"merchant": "JIO*RECHARGE",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634558201124",
+"last4": "4321"
+},
+{
+"amount": "698.21",
+"credit": false,
+"merchant": "INDIAN OIL-PUMP",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "FUEL",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "5707.47",
+"credit": true,
+"merchant": "RA HUL KUMAR",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop5@okaxis",
+"reference": "634578464663",
+"last4": "4321"
+},
+{
+"amount": "3598.81",
+"credit": false,
+"merchant": "INDIAN CLEARING C ORP LTD",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "1522.64",
+"credit": true,
+"merchant": "12 :30 CAFE",
+"day": "2026-01-11",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop8@okaxis",
+"reference": "634562120627",
+"last4": "4321"
+},
+{
+"amount": "4536.10",
+"credit": false,
+"merchant": "SHITALA",
+"day": "2026-01-12",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop8@ybl",
+"reference": "634540317602",
+"last4": "4321"
+},
+{
+"amount": "2869.22",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-14",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nXXXX XXXX XXXX 9876\nTotal Amount Due 898.70\nReward Points\n5 Jan 2026  JIO*RECHARGE  Rs. 898.70\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": null,
+"last4": "9876",
+"from": "2026-01-05",
+"to": "2026-01-05",
+"rows": [
+{
+"amount": "898.70",
+"credit": false,
+"merchant": "JIO*RECHARGE",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nBROUGHT FORWARD Rs.2,269.01\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05-01-\n26\n05-01-\n26\nCREDIT INTEREST\n5,754.41 8,023.42\n07-01-\n26  DEBIT-ACH DR INDIAN CLEARING C  7,098.98  924.44\n   ORP LTD--\n08-01-\n26  your own account  619.88  1,544.32 Cr\n   \n08-01-\n26  ATM WDL KOLKATA 634566019272  3,397.99  4,942.31\n   \n10-01-\n26\n10-01-\n26\nBY TRANSFER-NEFT*HDFC0000001*N123456789*CITY STORE--\n6,444.36 11,386.67\n10-01-\n26\n10-01-\n26\nUPI-NIPPON INDIA MF-shop3@ybl-YESB0000001-634500468070-PAY\n5,886.02 17272.69\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-05",
+"to": "2026-01-10",
+"rows": [
+{
+"amount": "5754.41",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-05",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "7098.98",
+"credit": false,
+"merchant": "INDIAN CLEARING C ORP LTD",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "619.88",
+"credit": true,
+"merchant": "your own account",
+"day": "2026-01-08",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "3397.99",
+"credit": true,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-08",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "6444.36",
+"credit": true,
+"merchant": "CITY STORE",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "5886.02",
+"credit": true,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-10",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634500468070",
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBalance as on 1 Jan 2026 : 8,022.81\nTxn Date  Value Date  Description  Debit  Credit  Balance\n13-01-\n26  IMPS/634513597818/D'MART/x  3,500.89  13,239.71 Dr\n   \n12-01-\n26  ATM WDL KOLKATA 634584768383  6,839.95  16,740.60 Dr\n   \n11-01-\n26  CREDIT INTEREST  6,202.67  9,900.65 Dr\n   \n31/12/2099 LATER 1.00 2.00\n10-01-\n26\n10-01-\n26\nDEP TFR UPI/CR/634519899538/SHITALA/HDFC/shop6@ybl/x\n792.22 3,697.98 Dr\n09-01-\n26\n09-01-\n26\nIMPS/634572948556/SBI MF/x\n779.98 2,905.76DR\n09-01-\n26  ATM WDL KOLKATA 634561018992  7168.69  3,685.74 Dr\n   \n07-01-\n26  BY TRANSFER-NEFT*HDFC0000001*N  2,988.67  3,482.95\n   123456789*XXXX1234--\n07-01-\n26  TO TRANSFER-INB SBI CARDS CRED  7,528.53  494.28\n   IT CARD PAYMENT--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-07",
+"to": "2026-01-13",
+"rows": [
+{
+"amount": "7528.53",
+"credit": false,
+"merchant": "SBI CARDS CRED IT CARD PAYMENT",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "2988.67",
+"credit": true,
+"merchant": "N XXXX1234",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "7168.69",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-09",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "779.98",
+"credit": true,
+"merchant": "SBI MF",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634572948556",
+"last4": "4321"
+},
+{
+"amount": "792.22",
+"credit": false,
+"merchant": "SHITALA",
+"day": "2026-01-10",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop6@ybl",
+"reference": "634519899538",
+"last4": "4321"
+},
+{
+"amount": "6202.67",
+"credit": false,
+"merchant": "CREDIT INTEREST 31",
+"day": "2026-01-11",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "6839.95",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-12",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "3500.89",
+"credit": true,
+"merchant": "D'MART",
+"day": "2026-01-13",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634513597818",
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nCard 4315XXXXXXXX1002\nTotal Amount Due 0.00\n07 Jan 2026  NETBANKING PAYMENT RECEIVED  Rs. 8,441.24CR\n09 Jan 2026  10:15 UNKNOWN 250\n4,065.03\nCredit limit 50,000.00    11-Jan-2026  10:15 XXXX1234 USD 12.50\n1,955.31\n14/01/26  10:15 UBER INDIA 11:42\n₹1,279.50 DR\nCredit limit 50,000.00    15-01-26  10:15 SHITALA 11:42  2,138.44\nCredit limit 50,000.00    16-Jan-2026  AUTOPAY PAYMENT THANK YOU\nRs. 1,986.98 Cr\nEMI offers\n",
+"HDFC Bank\nCard 4315XXXXXXXX1002\nTotal Amount Due 8251.36\nPurchases 8,251.36 Payments 0.00\nReward Points\n05-01-26  10:15 RAHUL KUMAR  7,478.93\nCredit limit 50,000.00    6 Jan 2026  rahul@okaxis 11:42\nRs. 772.43\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "1002",
+"from": "2026-01-05",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "7478.93",
+"credit": false,
+"merchant": "RAHUL KUMAR",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "772.43",
+"credit": false,
+"merchant": "rahul@okaxis 11:42",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBROUGHT FORWARD Rs.49244.06\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan\n2026  POS 123456XXXXXX1234 NIPPON IN  7764.57  30124.54\n   DIA MF\n5 Jan\n2026  POS 123456XXXXXX1234 rahul@oka  7,334.43  37,889.11\n   xis\n5 Jan\n2026\n5 Jan\n2026\nATM WDL KOLKATA 634514453255\n4,020.52 45,223.54\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-05",
+"to": "2026-01-05",
+"rows": [
+{
+"amount": "4020.52",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-05",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "7334.43",
+"credit": false,
+"merchant": "rahul@oka xis",
+"day": "2026-01-05",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@oka",
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "7764.57",
+"credit": false,
+"merchant": "NIPPON IN DIA MF",
+"day": "2026-01-05",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBROUGHT FORWARD Rs.5,163.31\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan\n2026  CHQ 123456  2,809.51  2,353.80 Cr\n   \n6 Jan\n2026\n6 Jan\n2026\nCREDIT INTEREST\n2,083.45 4,437.25 Cr\n31/12/2099 LATER 1.00 2.00\n7 Jan\n2026  POS 123456XXXXXX1234 SHITALA  4,918.97  481.72 Dr\n   \n8 Jan\n2026\n8 Jan\n2026\nPOS 123456XXXXXX1234 UNKNOWN\n8,982.97 9,464.69 Dr\n9 Jan\n2026  TO TRANSFER-UPI/DR/63452724678  5,645.97  15,110.66 Dr\n   2/A/c XX5678/SBIN/shop2@okaxis/Payment--\n9 Jan\n2026\n9 Jan\n2026\nCREDIT INTEREST\n5719.32 20829.98 Dr\n9 Jan\n2026  BY TRANSFER-NEFT*HDFC0000001*N  4,817.22  25,647.20DR\n   123456789*your own account--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-05",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "2809.51",
+"credit": false,
+"merchant": "CHQ",
+"day": "2026-01-05",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "2083.45",
+"credit": true,
+"merchant": "CREDIT INTEREST 31",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "4918.97",
+"credit": false,
+"merchant": "SHITALA",
+"day": "2026-01-07",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "8982.97",
+"credit": false,
+"merchant": "UNKNOWN",
+"day": "2026-01-08",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "5645.97",
+"credit": false,
+"merchant": "c XX5678",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop2@okaxis",
+"reference": "634527246782",
+"last4": "4321"
+},
+{
+"amount": "5719.32",
+"credit": false,
+"merchant": "INTEREST",
+"day": "2026-01-09",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "4817.22",
+"credit": false,
+"merchant": "N your own account",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"ICICI Bank Credit Card\nTotal Amount Due 0.00\nReward Points\nCredit limit 50,000.00    05 Jan 2026  REFUND AMAZON  Rs. 6,327.37 Cr\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": "ICICI Bank",
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-05",
+"rows": [
+{
+"amount": "6327.37",
+"credit": true,
+"merchant": "REFUND AMAZON",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6 Jan\n2026\n6 Jan\n2026\nATM WDL KOLKATA 634515799100\n7,153.34 35,220.63 Cr\n6 Jan\n2026  TO TRANSFER-INB SBI CARDS CRED  4,656.35  39,876.98\n   IT CARD PAYMENT--\n7 Jan\n2026\n7 Jan\n2026\nWDL TFR UPI/DR/634564818932/rahul@okaxis/SBIN/shop2@okaxis/Pay\n2,235.94 37,641.04\n9 Jan\n2026\n9 Jan\n2026\nTO TRANSFER-UPI/DR/634544677646/VPA shop@ybl CITY STORE/SBIN/shop7@okaxis/Payment--\n675.38 36,965.66\n11 Jan\n2026\n11 Jan\n2026\nDEP TFR UPI/CR/634574194983/AMAZON/HDFC/shop0@ybl/x\n1509.07 35456.59\n11 Jan\n2026\n11 Jan\n2026\nCREDIT INTEREST\n8,687.54 44,144.13\n11 Jan\n2026  DEBIT-ACH DR INDIAN CLEARING C  4,395.78  39,748.35\n   ORP LTD--\n11 Jan\n2026\n11 Jan\n2026\nTO TRANSFER-UPI/DR/634569115312/Café Coffee/SBIN/shop8@okaxis/Payment--\n8,561.86 31,186.49\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-06",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "7153.34",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-06",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "4656.35",
+"credit": true,
+"merchant": "SBI CARDS CRED IT CARD PAYMENT",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "2235.94",
+"credit": false,
+"merchant": "UPI DR rahul@okaxis SBIN shop2@okaxis Pay",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634564818932",
+"last4": "4321"
+},
+{
+"amount": "675.38",
+"credit": false,
+"merchant": "UPI DR VPA shop@ybl CITY STORE SBIN shop7@okaxis Payment",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634544677646",
+"last4": "4321"
+},
+{
+"amount": "1509.07",
+"credit": false,
+"merchant": "AMAZON",
+"day": "2026-01-11",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop0@ybl",
+"reference": "634574194983",
+"last4": "4321"
+},
+{
+"amount": "8687.54",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-11",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "4395.78",
+"credit": false,
+"merchant": "INDIAN CLEARING C ORP LTD",
+"day": "2026-01-11",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "8561.86",
+"credit": false,
+"merchant": "Café Coffee",
+"day": "2026-01-11",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop8@okaxis",
+"reference": "634569115312",
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nOpening Balance 35,199.80\nTxn Date  Value Date  Description  Debit  Credit  Balance\n9 Jan 2026  TO TRANSFER-UPI/DR/63455181667  8385.85  31,124.79\n   3/M/S A&B TRADERS/SBIN/shop0@okaxis/Payment--\n8 Jan 2026\n8 Jan 2026\nATM WDL KOLKATA 634549142420\n4,264.83 39,510.64\n7 Jan 2026  D'MART  2,598.71  35,245.81 Cr\n   \n5 Jan 2026\n5 Jan 2026\nDEBIT-ACH DR INDIAN CLEARING CORP LTD--\n2552.70 32,647.10\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-05",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "2552.70",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "2598.71",
+"credit": true,
+"merchant": "D'MART",
+"day": "2026-01-07",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "4264.83",
+"credit": true,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-08",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "8385.85",
+"credit": false,
+"merchant": "S A&B TRADERS",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop0@okaxis",
+"reference": "634551816673",
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nTotal Amount Due 306.06\nPurchases 14,973.54 Payments 14,667.48\nReward Points\n05/01/2026  10:15 NETBANKING PAYMENT RECEIVED\n5,601.16 Cr\nCredit limit 50,000.00    07-01-26  FEE ON CREDIT CARD PAYMENT  ₹3,203.24CR\n07/01/26  FEE ON CREDIT CARD PAYMENT\n₹2,539.36 CR\n09 Jan 2026  12345678901 RAHUL KUMAR IN  6,523.58\n11 Jan 2026  NETBANKING PAYMENT RECEIVED\nRs. 3,323.72CR\n14-01-26  JIO*RECHARGE 11:42  ₹8,449.96\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "5601.16",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "3203.24",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2539.36",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6523.58",
+"credit": false,
+"merchant": "RAHUL KUMAR",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "3323.72",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "8449.96",
+"credit": false,
+"merchant": "JIO*RECHARGE 11:42",
+"day": "2026-01-14",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBalance as on 1 Jan 2026 : 31,676.90\nTxn Date  Value Date  Description  Debit  Credit  Balance\n07-01-26\n07-01-26\nMMT/IMPS/634524409725/your own account/self transfer\n8,060.99 23,615.91 Cr\n08-01-26  DEP TFR UPI/CR/634518461133/Ca  623.49  22,992.42 Cr\n   fé Coffee/HDFC/shop3@ybl/x\n08-01-26  POS 123456XXXXXX1234 rahul@oka  8,759.67  14,232.75\n   xis\n08-01-26\n08-01-26\nUPI-Swiggy-shop7@ybl-YESB0000001-634500698901-PAY\n3,832.80 18,065.55\n10-01-26  TO TRANSFER-INB SBI CARDS CRED  5637.43  12,428.12\n   IT CARD PAYMENT--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-07",
+"to": "2026-01-10",
+"rows": [
+{
+"amount": "8060.99",
+"credit": false,
+"merchant": "your own account",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634524409725",
+"last4": "4321"
+},
+{
+"amount": "623.49",
+"credit": false,
+"merchant": "Ca fé Coffee",
+"day": "2026-01-08",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop3@ybl",
+"reference": "634518461133",
+"last4": "4321"
+},
+{
+"amount": "8759.67",
+"credit": false,
+"merchant": "rahul@oka xis",
+"day": "2026-01-08",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@oka",
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "3832.80",
+"credit": true,
+"merchant": "Swiggy",
+"day": "2026-01-08",
+"method": "UPI",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": "634500698901",
+"last4": "4321"
+},
+{
+"amount": "5637.43",
+"credit": false,
+"merchant": "SBI CARDS CRED IT CARD PAYMENT",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Opening Balance 32,411.54\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06-Jan-2026  UPI-NIPPON INDIA MF-shop4@ybl-  316.66  32,728.20\n   YESB0000001-634515315603-PAY\n07-Jan-2026\n07-Jan-2026\nDEP TFR UPI/CR/634502034643/SBI MF/HDFC/shop7@ybl/x\n3,527.87 36,256.07\n07-Jan-2026\n07-Jan-2026\nATM WDL KOLKATA 634512159294\n2,095.87 38,351.94\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-07",
+"rows": [
+{
+"amount": "316.66",
+"credit": true,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634515315603",
+"last4": null
+},
+{
+"amount": "3527.87",
+"credit": true,
+"merchant": "SBI MF",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop7@ybl",
+"reference": "634502034643",
+"last4": null
+},
+{
+"amount": "2095.87",
+"credit": true,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-07",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nXXXX XXXX XXXX 9876\nTotal Amount Due 12,191.57\nPurchases 12,939.17 Payments 747.60\n07/01/26  10:15 12345678901 UNKNOWN IN\n₹2,137.41\nCredit limit 50,000.00    10-01-26  10:15 AUTOPAY PAYMENT THANK YOU  747.60 Cr\nCredit limit 50,000.00    12-Jan-2026  M/S A&B TRADERS 11:42\nRs. 4,193.16\n12/01/2026  SHITALA  ₹2,830.84 DR\n12/01/2026  10:15 12:30 CAFE  ₹3,777.76 DR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "9876",
+"from": "2026-01-07",
+"to": "2026-01-12",
+"rows": [
+{
+"amount": "2137.41",
+"credit": false,
+"merchant": "UNKNOWN",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "747.60",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "4193.16",
+"credit": false,
+"merchant": "M/S A&B TRADERS 11:42",
+"day": "2026-01-12",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "2830.84",
+"credit": false,
+"merchant": "SHITALA",
+"day": "2026-01-12",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "3777.76",
+"credit": false,
+"merchant": "12:30 CAFE",
+"day": "2026-01-12",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Opening Balance 38,670.09\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7\nJan\n2026\n7\nJan\n2026\nWDL TFR UPI/DR/634522094960/रमेश/SBIN/shop4@okaxis/Pay\n4,981.43 43,651.52\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-07",
+"to": "2026-01-07",
+"rows": [
+{
+"amount": "4981.43",
+"credit": true,
+"merchant": "UPI DR रमेश SBIN shop4@okaxis Pay",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop4@okaxis",
+"reference": "634522094960",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\nPage 1 of 2\nTxn Date  Value Date\n07-01-26  WDL TFR UPI/DR/634564360652/12  7,346.78  15,681.84\n   :30 CAFE/SBIN/shop3@okaxis/Pay\n**This is a computer generated statement",
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan\n2026\n5 Jan\n2026\nCHQ 123456\n7,714.57 24,483.50 Cr\n7 Jan\n2026  WDL TFR UPI/DR/634512185385/RA  3,088.08  27571.58\n   HUL KUMAR/SBIN/shop3@okaxis/Pay\n7 Jan\n2026  CHQ 123456  8,247.46  35,819.04\n   \n8 Jan\n2026\n8 Jan\n2026\nMMT/IMPS/634536412685/D'MART/self transfer\n1,342.12 34,476.92 Cr\n8 Jan\n2026  UPI-rahul@okaxis-shop1@ybl-YES  2,698.73  31778.19 Cr\n   B0000001-634530374577-PAY\n31/12/2099 LATER 1.00 2.00\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-05",
+"to": "2026-01-08",
+"rows": [
+{
+"amount": "3088.08",
+"credit": true,
+"merchant": "RA HUL KUMAR",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop3@okaxis",
+"reference": "634512185385",
+"last4": "1234"
+},
+{
+"amount": "8247.46",
+"credit": true,
+"merchant": "CHQ",
+"day": "2026-01-07",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "1342.12",
+"credit": false,
+"merchant": "D'MART",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634536412685",
+"last4": "1234"
+},
+{
+"amount": "2698.73",
+"credit": false,
+"merchant": "PAY 31",
+"day": "2026-01-08",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634530374577",
+"last4": "1234"
+}
+],
+"unread": [
+{
+"day": "2026-01-05",
+"text": "CHQ 123456"
+}
+]
+}
+},
+{
+"texts": [
+"HDFC Bank\nTotal Amount Due 4,198.13\nCredit limit 50,000.00    08/01/26  FEE ON CREDIT CARD PAYMENT  ₹497.91 Cr\n11-01-26  12:30 CAFE 250\n2,150.83\n12 Jan 2026  your own account 250\n4,359.06\nCredit limit 50,000.00    14 Jan 2026  10:15 your own account  ₹6,962.92\n15 Jan 2026  10:15 REFUND NIPPON INDIA MF\nRs. 8,776.77 CR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": "HDFC Bank",
+"last4": null,
+"from": "2026-01-08",
+"to": "2026-01-15",
+"rows": [
+{
+"amount": "497.91",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2150.83",
+"credit": false,
+"merchant": "CAFE 250",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "4359.06",
+"credit": false,
+"merchant": "your own account 250",
+"day": "2026-01-12",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6962.92",
+"credit": false,
+"merchant": "your own account",
+"day": "2026-01-14",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "8776.77",
+"credit": true,
+"merchant": "REFUND NIPPON INDIA MF",
+"day": "2026-01-15",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nOpening Balance 47,753.70\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7 Jan\n2026\n7 Jan\n2026\nAMAZON\n3203.44 44,550.26\n7 Jan\n2026\n7 Jan\n2026\nUPI-SBI MF-shop8@ybl-YESB0000001-634501912893-PAY\n6,045.13 38,505.13 Cr\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-07",
+"to": "2026-01-07",
+"rows": [
+{
+"amount": "3203.44",
+"credit": false,
+"merchant": "AMAZON",
+"day": "2026-01-07",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "6045.13",
+"credit": false,
+"merchant": "SBI MF",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634501912893",
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05/01/26  CHQ 123456  7,842.19  31,664.20\n   \n05/01/26  IMPS/634507970703/UBER INDIA/x  4,018.47  27,645.73\n   \n05/01/26  DEBIT-ACH DR INDIAN CLEARING C  2,287.36  29,933.09 Cr\n   ORP LTD--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-05",
+"to": "2026-01-05",
+"rows": [
+{
+"amount": "4018.47",
+"credit": false,
+"merchant": "UBER INDIA",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": "634507970703",
+"last4": "1234"
+},
+{
+"amount": "2287.36",
+"credit": true,
+"merchant": "INDIAN CLEARING C ORP LTD",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+}
+],
+"unread": [
+{
+"day": "2026-01-05",
+"text": "CHQ 123456"
+}
+]
+}
+},
+{
+"texts": [
+"ICICI Bank Credit Card\nCard 4315XXXXXXXX1002\nTotal Amount Due 0.00\nReward Points\n05-Jan-2026  12345678901 D'MART IN  5,057.12 DR\n08/01/2026  FEE ON CREDIT CARD PAYMENT\nRs. 8988.88 Cr\nCredit limit 50,000.00    09 Jan 2026  10:15 AUTOPAY PAYMENT THANK YOU\nRs. 7,356.98 Cr\n09/01/2026  AUTOPAY PAYMENT THANK YOU\n8,086.75 CR\n11-01-26  AUTOPAY PAYMENT THANK YOU  6,522.20CR\n14 Jan 2026  10:15 REFUND Café Coffee  ₹4,339.66CR\n14/01/26  AMAZON PAY IN E COMMERCE 250\n2556.48 DR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": "ICICI Bank",
+"last4": "1002",
+"from": "2026-01-05",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "5057.12",
+"credit": false,
+"merchant": "D'MART",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "8988.88",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "7356.98",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "8086.75",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "6522.20",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "4339.66",
+"credit": true,
+"merchant": "REFUND Café Coffee",
+"day": "2026-01-14",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "2556.48",
+"credit": false,
+"merchant": "AMAZON PAY IN E COMMERCE",
+"day": "2026-01-14",
+"method": "CREDIT_CARD",
+"category": "SHOPPING",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan  5 Jan  WDL TFR UPI/DR/634559263629/RAHUL KUMAR/SBIN/shop1@okaxis/Pay  3,767.32  26,058.19\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  CHQ 123456  2,559.30  23,498.89 Cr\n2026  2026  TRANSFER TO 4897690162094\n6 Jan  6 Jan  UPI-VPA shop@ybl CITY STORE-shop7@ybl-YESB0000001-634516760483-PAY  1,489.21  22,009.68\n2026  2026  TRANSFER TO 4897690162094\n6 Jan  6 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  5,340.55  16,669.13 Cr\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement",
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nBalance as on 1 Jan 2026 : 5212.88\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05-01-\n26\n05-01-\n26\nMMT/IMPS/634563941809/BIGBASKET.COM/self transfer\n4,937.04 10,149.92 Cr\n05-01-\n26\n05-01-\n26\nMMT/IMPS/634518413613/BIGBASKET.COM/self transfer\n6,226.81 16,376.73\n05-01-\n26\n05-01-\n26\nPOS 123456XXXXXX1234 KFC (kfc@ybl)\n7,147.90 9,228.83\n06-01-\n26  DEBIT-ACH DR INDIAN CLEARING C  8,014.79  1,214.04\n   ORP LTD--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "Yes Bank",
+"last4": "4321",
+"from": "2026-01-05",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "3767.32",
+"credit": false,
+"merchant": "RAHUL KUMAR",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop1@okaxis",
+"reference": "634559263629",
+"last4": "4321"
+},
+{
+"amount": "2559.30",
+"credit": false,
+"merchant": "CHQ TRANSFER TO",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "1489.21",
+"credit": false,
+"merchant": "UPI-VPA shop@ybl CITY STORE-shop7@ybl- - -PAY TRANSFER TO",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop@ybl",
+"reference": "634516760483",
+"last4": "4321"
+},
+{
+"amount": "5340.55",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT-- TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Opening Balance 47,772.50\nTxn Date  Value Date  Description  Debit  Credit  Balance\n8\nJan\n2026\n8\nJan\n2026\nPOS 123456XXXXXX1234 12:30 CAFE\n4,277.53 38,462.46 Cr\n6\nJan\n2026  Swiggy  5,032.51  42,739.99\n   \n**This is a computer generated statement",
+"HDFC BANK\nAccount No : XXXXXX4321\nOpening Balance 46,379.28\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06/01/26  TO TRANSFER-UPI/DR/63450892102  1,005.46  45,373.82\n   2/रमेश/SBIN/shop4@okaxis/Payment--\n08/01/26\n08/01/26\nUPI-SHITALA-shop0@ybl-YESB0000001-634555306061-PAY\n2,166.06 43,207.76\n10/01/26\n10/01/26\nCREDIT INTEREST\n3,603.95 46,811.71 Cr\n11/01/26  POS 123456XXXXXX1234 VPA shop@  7,792.73  39,018.98 Cr\n   ybl CITY STORE\n13/01/26\n13/01/26\nDEP TFR UPI/CR/634505325382/Apollo Pharmacy Ltd./HDFC/shop3@ybl/x\n391.43 39,410.41\n14/01/26  WDL TFR UPI/DR/634597391129/A/  2,862.54  42,272.95\n   c XX5678/SBIN/shop2@okaxis/Pay\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-06",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "1005.46",
+"credit": false,
+"merchant": "UPI DR 2 रमेश SBIN shop4@okaxis Payment",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop4@okaxis",
+"reference": "634508921022",
+"last4": "4321"
+},
+{
+"amount": "2166.06",
+"credit": false,
+"merchant": "SHITALA",
+"day": "2026-01-08",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634555306061",
+"last4": "4321"
+},
+{
+"amount": "3603.95",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-10",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "7792.73",
+"credit": false,
+"merchant": "VPA shop@ ybl CITY STORE",
+"day": "2026-01-11",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "391.43",
+"credit": true,
+"merchant": "Apollo Pharmacy Ltd",
+"day": "2026-01-13",
+"method": "UPI",
+"category": "HEALTHCARE",
+"upiId": "shop3@ybl",
+"reference": "634505325382",
+"last4": "4321"
+},
+{
+"amount": "2862.54",
+"credit": true,
+"merchant": "c XX5678",
+"day": "2026-01-14",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop2@okaxis",
+"reference": "634597391129",
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nCard 4315XXXXXXXX1002\nTotal Amount Due 10,666.17\nPurchases 16692.49 Payments 6,026.32\nReward Points\n06/01/2026  10:15 your own account USD 12.50  Rs. 7,553.60 DR\n06/01/2026  10:15 Café Coffee 250\n7110.97\n06 Jan 2026  AUTOPAY PAYMENT THANK YOU  Rs. 6,026.32 CR\nCredit limit 50,000.00    6 Jan 2026  12345678901 rahul@okaxis IN\nRs. 2,027.92 DR\nEMI offers\n",
+"ICICI Bank Credit Card\nCard 4315XXXXXXXX1002\nTotal Amount Due 0.00\nPurchases 6,994.98 Payments 7,939.32\nReward Points\n07/01/26  AUTOPAY PAYMENT THANK YOU\nRs. 3906.44CR\n08 Jan 2026  FEE ON CREDIT CARD PAYMENT\nRs. 4,032.88CR\n10 Jan 2026  10:15 UBER INDIA 11:42\nRs. 6,994.98 DR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": null,
+"last4": "1002",
+"from": "2026-01-06",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "7553.60",
+"credit": false,
+"merchant": "your own account",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "7110.97",
+"credit": false,
+"merchant": "Café Coffee",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "6026.32",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "2027.92",
+"credit": false,
+"merchant": "rahul@okaxis",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6 Jan  6 Jan  DEBIT-ACH DR INDIAN CLEARING CORP LTD--  812.98  17,753.31\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  MMT/IMPS/634580443485/रमेश/self transfer  8,572.99  9,180.32 Cr\n2026  2026  TRANSFER TO 4897690162094\n8 Jan  8 Jan  CREDIT INTEREST  5,740.43  3,439.89\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  UPI-UNKNOWN-shop4@ybl-YESB0000001-634546985453-PAY  2,430.41  5,870.30 Cr\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "Yes Bank",
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "812.98",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD-- TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "8572.99",
+"credit": false,
+"merchant": "MMT IMPS रमेश self transfer TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634580443485",
+"last4": null
+},
+{
+"amount": "5740.43",
+"credit": false,
+"merchant": "INTEREST TRANSFER TO",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2430.41",
+"credit": true,
+"merchant": "UNKNOWN",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634546985453",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"BROUGHT FORWARD Rs.36,392.33\nTxn Date  Value Date  Description  Debit  Credit  Balance\n13 Jan\n2026\n13 Jan\n2026\nTO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--\n1,152.30 33,973.46\n9 Jan\n2026\n9 Jan\n2026\nWDL TFR UPI/DR/634543873150/rahul@okaxis/SBIN/shop0@okaxis/Pay\n1,104.23 41,922.26\n8 Jan\n2026  DEP TFR UPI/CR/634570655620/SH  2,036.49  43,026.49\n   ITALA/HDFC/shop0@ybl/x\n6 Jan\n2026  TO TRANSFER-INB SBI CARDS CRED  4597.67  40990.00\n   IT CARD PAYMENT--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-13",
+"rows": [
+{
+"amount": "4597.67",
+"credit": true,
+"merchant": "SBI CARDS CRED IT CARD PAYMENT",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2036.49",
+"credit": true,
+"merchant": "SH ITALA",
+"day": "2026-01-08",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop0@ybl",
+"reference": "634570655620",
+"last4": null
+},
+{
+"amount": "1104.23",
+"credit": false,
+"merchant": "UPI DR rahul@okaxis SBIN shop0@okaxis Pay",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634543873150",
+"last4": null
+}
+],
+"unread": [
+{
+"day": "2026-01-13",
+"text": "TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--"
+}
+]
+}
+},
+{
+"texts": [
+"HDFC Bank\nTotal Amount Due 569.29\nPurchases 7,791.50 Payments 7,222.21\n5 Jan 2026  10:15 NETBANKING PAYMENT RECEIVED  Rs. 7,222.21 Cr\n05 Jan 2026  12345678901 CITY STORE IN  ₹7,791.50 DR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-05",
+"rows": [
+{
+"amount": "7222.21",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "7791.50",
+"credit": false,
+"merchant": "CITY STORE",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nOpening Balance 36,020.93\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7\nJan\n2026  IMPS/634538112820/UBER INDIA/x  2,337.08  38358.01\n   \n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-07",
+"to": "2026-01-07",
+"rows": [
+{
+"amount": "2337.08",
+"credit": true,
+"merchant": "UBER INDIA",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": "634538112820",
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Balance as on 1 Jan 2026 : 511.71\nTxn Date  Value Date  Description  Debit  Credit  Balance\n09-01-\n26\n09-01-\n26\nMMT/IMPS/634581017678/रमेश/self transfer\n4,887.96 1,096.38\n09-01-\n26  WDL TFR UPI/DR/634562876221/Ca  5,198.39  5,984.34\n   fé Coffee/SBIN/shop1@okaxis/Pay\n07-01-\n26\n07-01-\n26\nTO TRANSFER-UPI/DR/634503329159/JIO*RECHARGE/SBIN/shop2@okaxis/Payment--\n4,146.21 11182.73\n07-01-\n26\n07-01-\n26\nBY TRANSFER-NEFT*HDFC0000001*N123456789*UNKNOWN--\n6,340.38 7,036.52\n06-01-\n26  CREDIT INTEREST  184.43  696.14\n   \n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "184.43",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6340.38",
+"credit": true,
+"merchant": "UNKNOWN",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "4146.21",
+"credit": true,
+"merchant": "JIO*RECHARGE",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop2@okaxis",
+"reference": "634503329159",
+"last4": null
+},
+{
+"amount": "5198.39",
+"credit": false,
+"merchant": "Ca fé Coffee",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop1@okaxis",
+"reference": "634562876221",
+"last4": null
+},
+{
+"amount": "4887.96",
+"credit": false,
+"merchant": "self transfer",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634581017678",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nXXXX XXXX XXXX 9876\nTotal Amount Due 0.00\nPurchases 2438.58 Payments 11,576.01\nReward Points\n08-Jan-2026  FEE ON CREDIT CARD PAYMENT  4,309.79 CR\n09-01-26  10:15 AUTOPAY PAYMENT THANK YOU  5,760.29 Cr\nCredit limit 50,000.00    12 Jan 2026  10:15 AUTOPAY PAYMENT THANK YOU\n₹698.66 Cr\n15/01/2026  10:15 D'MART 11:42\nRs. 2438.58\n15/01/26  10:15 NETBANKING PAYMENT RECEIVED  Rs. 807.27 Cr\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": null,
+"last4": "9876",
+"from": "2026-01-08",
+"to": "2026-01-15",
+"rows": [
+{
+"amount": "4309.79",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "5760.29",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "698.66",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-12",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "2438.58",
+"credit": false,
+"merchant": "D'MART 11:42",
+"day": "2026-01-15",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+},
+{
+"amount": "807.27",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-15",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7 Jan\n2026\n7 Jan\n2026\nDEP TFR UPI/CR/634549407828/BIGBASKET.COM/HDFC/shop7@ybl/x\n3,063.66 46,062.41\n11 Jan\n2026\n11 Jan\n2026\nBY TRANSFER-NEFT*HDFC0000001*N123456789*VPA shop@ybl CITY STORE--\n4,388.91 57,038.52 Cr\n**This is a computer generated statement",
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan  5 Jan  CHQ 123456  1,094.78  34,058.84 Cr\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  DEP TFR UPI/CR/634547487141/M/S A&B TRADERS/HDFC/shop4@ybl/x  1653.61  35,153.62\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  BY TRANSFER-NEFT*HDFC0000001*N123456789*XXXX1234--  7,671.34  36,807.23\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-05",
+"rows": [
+{
+"amount": "7671.34",
+"credit": true,
+"merchant": "XXXX1234-- TRANSFER TO",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1653.61",
+"credit": false,
+"merchant": "S A&B TRADERS",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop4@ybl",
+"reference": "634547487141",
+"last4": null
+},
+{
+"amount": "1094.78",
+"credit": false,
+"merchant": "CHQ TRANSFER TO",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nOpening Balance 40,916.60\nTxn Date  Value Date  Description  Debit  Credit  Balance\n07-01-26\n07-01-26\nPOS 123456XXXXXX1234 SBI MF\n847.17 41,763.77 Cr\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-07",
+"to": "2026-01-07",
+"rows": [
+{
+"amount": "847.17",
+"credit": true,
+"merchant": "SBI MF",
+"day": "2026-01-07",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nCard 4315XXXXXXXX1002\nTotal Amount Due 0.00\n05 Jan 2026  REFUND A/c XX5678  ₹8,639.37 CR\n08-Jan-2026  12345678901 NIPPON INDIA MF IN\n3,008.24 DR\n11/01/26  10:15 NETBANKING PAYMENT RECEIVED  Rs. 1,673.96 Cr\n12-Jan-2026  12345678901 A/c XX5678 IN\n₹8671.68 DR\n13-01-26  10:15 NETBANKING PAYMENT RECEIVED\nRs. 7,684.13 CR\n15/01/26  12345678901 Apollo Pharmacy Ltd. IN\nRs. 5,978.43\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": "HDFC Bank",
+"last4": "1002",
+"from": "2026-01-05",
+"to": "2026-01-15",
+"rows": [
+{
+"amount": "8639.37",
+"credit": true,
+"merchant": "REFUND A/c XX5678",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "3008.24",
+"credit": false,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "1673.96",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "8671.68",
+"credit": false,
+"merchant": "A/c XX5678",
+"day": "2026-01-12",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "7684.13",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-13",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "5978.43",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd.",
+"day": "2026-01-15",
+"method": "CREDIT_CARD",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nOpening Balance 4,062.31\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5\nJan\n2026\n5\nJan\n2026\nDEBIT-ACH DR INDIAN CLEARING CORP LTD--\n6,844.40 2,782.09DR\n5\nJan\n2026\n5\nJan\n2026\nBIGBASKET.COM\n7,383.76 4601.67 Cr\n7\nJan\n2026\n7\nJan\n2026\nTO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--\n7,832.64 12,434.31\n9\nJan\n2026\n9\nJan\n2026\nIMPS/634592837716/BIGBASKET.COM/x\n1,572.47 10,861.84 Cr\n10\nJan\n2026  TO TRANSFER-INB SBI CARDS CRED  3,016.70  7845.14\n   IT CARD PAYMENT--\n12\nJan\n2026\n12\nJan\n2026\nPOS 123456XXXXXX1234 rahul@okaxis\n7,446.46 398.68 Cr\n13\nJan\n2026  CHQ 123456  2,798.30  2399.62 Dr\n   \n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-05",
+"to": "2026-01-13",
+"rows": [
+{
+"amount": "6844.40",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "7383.76",
+"credit": true,
+"merchant": "BIGBASKET.COM",
+"day": "2026-01-05",
+"method": "OTHER",
+"category": "GROCERIES",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "7832.64",
+"credit": true,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "1572.47",
+"credit": false,
+"merchant": "BIGBASKET.COM",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "GROCERIES",
+"upiId": null,
+"reference": "634592837716",
+"last4": "1234"
+},
+{
+"amount": "3016.70",
+"credit": false,
+"merchant": "SBI CARDS CRED IT CARD PAYMENT",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "7446.46",
+"credit": false,
+"merchant": "rahul@okaxis",
+"day": "2026-01-12",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@okaxis",
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "2798.30",
+"credit": false,
+"merchant": "CHQ",
+"day": "2026-01-13",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nBROUGHT FORWARD Rs.39,026.76\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05 Jan 2026  TO TRANSFER-UPI/DR/63459163291  1,924.55  37,102.21\n   7/CITY STORE/SBIN/shop2@okaxis/Payment--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-05",
+"to": "2026-01-05",
+"rows": [
+{
+"amount": "1924.55",
+"credit": false,
+"merchant": "CITY STORE",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop2@okaxis",
+"reference": "634591632917",
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nTotal Amount Due 0.00\nPurchases 6,639.60 Payments 12,872.53\nCredit limit 50,000.00    6 Jan 2026  12345678901 Apollo Pharmacy Ltd. IN  ₹2704.47\n07/01/2026  10:15 Apollo Pharmacy Ltd. USD 12.50  ₹3935.13 DR\nCredit limit 50,000.00    7 Jan 2026  10:15 FEE ON CREDIT CARD PAYMENT  Rs. 6029.99 Cr\n10/01/26  10:15 NETBANKING PAYMENT RECEIVED  1461.29CR\n13/01/26  NETBANKING PAYMENT RECEIVED  2,266.91 Cr\n13 Jan 2026  10:15 FEE ON CREDIT CARD PAYMENT  3,114.34CR\nEMI offers\n",
+"ICICI Bank Credit Card\nTotal Amount Due 5,238.98\nPurchases 15,055.82 Payments 9,816.84\nReward Points\n08 Jan 2026  10:15 REFUND KFC (kfc@ybl)\n₹2,756.41 CR\n11/01/2026  10:15 BIGBASKET.COM 11:42\nRs. 8,382.37\nCredit limit 50,000.00    11/01/26  10:15 AUTOPAY PAYMENT THANK YOU\n7,060.43 Cr\n13 Jan 2026  UNKNOWN\n₹3,125.60\n13-Jan-2026  12345678901 your own account IN\n3547.85 DR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-13",
+"rows": [
+{
+"amount": "2704.47",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd.",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "3935.13",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd.",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6029.99",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1461.29",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2266.91",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-13",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "3114.34",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-13",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06-01-26  DEP TFR UPI/CR/634563575843/AM  7,960.88  57,058.91 Cr\n   AZON/HDFC/shop6@ybl/x\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "7960.88",
+"credit": true,
+"merchant": "AM AZON",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop6@ybl",
+"reference": "634563575843",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nBROUGHT FORWARD Rs.40,161.95\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan  5 Jan  WDL TFR UPI/DR/634569009539/JIO*RECHARGE/SBIN/shop5@okaxis/Pay  4,050.94  36,111.01\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  DEBIT-ACH DR INDIAN CLEARING CORP LTD--  5,641.40  30,469.61\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  4,706.73  35,176.34\n2026  2026  TRANSFER TO 4897690162094\n12 Jan  12 Jan  WDL TFR UPI/DR/634525768618/BIGBASKET.COM/SBIN/shop3@okaxis/Pay  1,499.51  32,915.83 Cr\n2026  2026  TRANSFER TO 4897690162094\n13 Jan  13 Jan  UPI-M/S A&B TRADERS-shop8@ybl-YESB0000001-634591398123-PAY  8,453.50  24,462.33 Cr\n2026  2026  TRANSFER TO 4897690162094\n13 Jan  13 Jan  DEP TFR UPI/CR/634507716025/UBER INDIA/HDFC/shop4@ybl/x  4,192.81  28,655.14\n2026  2026  TRANSFER TO 4897690162094\n13 Jan  13 Jan  IMPS/634578918905/BIGBASKET.COM/x  2,927.88  31,583.02\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-05",
+"to": "2026-01-13",
+"rows": [
+{
+"amount": "4050.94",
+"credit": false,
+"merchant": "JIO*RECHARGE",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop5@okaxis",
+"reference": "634569009539",
+"last4": "1234"
+},
+{
+"amount": "5641.40",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD-- TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "4706.73",
+"credit": true,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT-- TRANSFER TO",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "8453.50",
+"credit": false,
+"merchant": "S A&B TRADERS",
+"day": "2026-01-13",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634591398123",
+"last4": "1234"
+},
+{
+"amount": "4192.81",
+"credit": true,
+"merchant": "UBER INDIA",
+"day": "2026-01-13",
+"method": "UPI",
+"category": "TRANSPORT",
+"upiId": "shop4@ybl",
+"reference": "634507716025",
+"last4": "1234"
+},
+{
+"amount": "2927.88",
+"credit": true,
+"merchant": "BIGBASKET.COM",
+"day": "2026-01-13",
+"method": "BANK_TRANSFER",
+"category": "GROCERIES",
+"upiId": null,
+"reference": "634578918905",
+"last4": "1234"
+}
+],
+"unread": [
+{
+"day": "2026-01-12",
+"text": "WDL TFR UPI/DR/634525768618/BIGBASKET.COM/SBIN/shop3@okaxis/Pay TRANSFER TO 4897690162094"
+}
+]
+}
+},
+{
+"texts": [
+"HDFC Bank\nCard 4315XXXXXXXX1002\nTotal Amount Due 0.00\nPurchases 0.00 Payments 20,545.16\nReward Points\n07/01/26  FEE ON CREDIT CARD PAYMENT\n2,429.30 Cr\n08/01/26  10:15 AUTOPAY PAYMENT THANK YOU\n8,531.74 CR\nCredit limit 50,000.00    10 Jan 2026  10:15 FEE ON CREDIT CARD PAYMENT\n7,262.29CR\n12-01-26  REFUND A/c XX5678\n₹2,321.83 Cr\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "1002",
+"from": "2026-01-07",
+"to": "2026-01-12",
+"rows": [
+{
+"amount": "2429.30",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "8531.74",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "7262.29",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "2321.83",
+"credit": true,
+"merchant": "REFUND A/c XX5678",
+"day": "2026-01-12",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n12 Jan 2026  DEP TFR UPI/CR/634542202561/CI  7,597.86  42,761.56\n   TY STORE/HDFC/shop2@ybl/x\n11 Jan 2026  WDL TFR UPI/DR/634575686136/AM  1,976.45  50,359.42\n   AZON PAY IN E COMMERCE/SBIN/shop4@okaxis/Pay\n07 Jan 2026\n07 Jan 2026\nWDL TFR UPI/DR/634548436939/UBER INDIA/SBIN/shop1@okaxis/Pay\n1,294.25 60,055.99\n07 Jan 2026\n07 Jan 2026\nPOS 123456XXXXXX1234 रमेश\n1,815.61 61,350.24\n07 Jan 2026  IMPS/634584071162/AMAZON/x  8,297.92  59,534.63 Cr\n   \n07 Jan 2026  WDL TFR UPI/DR/634517435939/M/  6,558.81  51,236.71\n   S A&B TRADERS/SBIN/shop0@okaxis/Pay\n05 Jan 2026  TO TRANSFER-INB SBI CARDS CRED  2,224.73  44,677.90\n   IT CARD PAYMENT--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-12",
+"rows": [
+{
+"amount": "2224.73",
+"credit": false,
+"merchant": "SBI CARDS CRED IT CARD PAYMENT",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6558.81",
+"credit": true,
+"merchant": "S A&B TRADERS",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop0@okaxis",
+"reference": "634517435939",
+"last4": null
+},
+{
+"amount": "8297.92",
+"credit": true,
+"merchant": "AMAZON",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634584071162",
+"last4": null
+},
+{
+"amount": "1815.61",
+"credit": true,
+"merchant": "रमेश",
+"day": "2026-01-07",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1294.25",
+"credit": false,
+"merchant": "UBER INDIA",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "TRANSPORT",
+"upiId": "shop1@okaxis",
+"reference": "634548436939",
+"last4": null
+},
+{
+"amount": "7597.86",
+"credit": false,
+"merchant": "CI TY STORE",
+"day": "2026-01-12",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop2@ybl",
+"reference": "634542202561",
+"last4": null
+}
+],
+"unread": [
+{
+"day": "2026-01-11",
+"text": "WDL TFR UPI/DR/634575686136/AM AZON PAY IN E COMMERCE/SBIN/shop4@okaxis/Pay"
+}
+]
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\nBalance as on 1 Jan 2026 : 12,983.63\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan  5 Jan  POS 123456XXXXXX1234 SHITALA  7,324.90  5,658.73\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  AMAZON  1,148.49  4,510.24 Cr\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  IMPS/634559990431/Café Coffee/x  2,955.33  1,554.91\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  WDL TFR UPI/DR/634503861054/VPA shop@ybl CITY STORE/SBIN/shop3@okaxis/Pay  7,734.81  6,179.90DR\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-05",
+"rows": [
+{
+"amount": "7324.90",
+"credit": false,
+"merchant": "SHITALA TRANSFER TO",
+"day": "2026-01-05",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1148.49",
+"credit": false,
+"merchant": "AMAZON TRANSFER TO",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2955.33",
+"credit": false,
+"merchant": "Café Coffee",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634559990431",
+"last4": null
+},
+{
+"amount": "7734.81",
+"credit": false,
+"merchant": "UPI DR VPA shop@ybl CITY STORE SBIN shop3@okaxis Pay TRANSFER TO",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634503861054",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"ICICI Bank Credit Card\nTotal Amount Due 10,295.18\nPurchases 11,178.87 Payments 883.69\n07/01/2026  10:15 FEE ON CREDIT CARD PAYMENT  883.69 Cr\n07-Jan-2026  UBER INDIA USD 12.50  2,286.69\n10/01/26  Swiggy 250\n₹8,744.93\n11 Jan 2026  10:15 UNKNOWN USD 12.50  ₹147.25\nEMI offers\n",
+"SBI Card\nXXXX XXXX XXXX 9876\nTotal Amount Due 0.00\nPurchases 8,373.30 Payments 16,228.56\nReward Points\n05-Jan-2026  AMAZON 11:42  4,237.60\n06/01/26  10:15 NETBANKING PAYMENT RECEIVED\n6,895.00CR\n6 Jan 2026  rahul@okaxis USD 12.50\n₹4,135.70\nCredit limit 50,000.00    08 Jan 2026  10:15 AUTOPAY PAYMENT THANK YOU\n₹991.03 Cr\n08-01-26  10:15 NETBANKING PAYMENT RECEIVED\n₹8,342.53CR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": "ICICI Bank",
+"last4": null,
+"from": "2026-01-07",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "883.69",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2286.69",
+"credit": false,
+"merchant": "UBER INDIA",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "8744.93",
+"credit": false,
+"merchant": "Swiggy 250",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "147.25",
+"credit": false,
+"merchant": "UNKNOWN",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Opening Balance 11,433.19\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6 Jan  6 Jan  CREDIT INTEREST  7,476.46  3,956.73 Cr\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  DEBIT-ACH DR INDIAN CLEARING CORP LTD--  6,622.57  10,579.30 Cr\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  CHQ 123456  6,018.07  4,561.23\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  TO TRANSFER-UPI/DR/634512787052/NIPPON INDIA MF/SBIN/shop3@okaxis/Payment--  5,129.31  568.08 Dr\n2026  2026  TRANSFER TO 4897690162094\n10 Jan  10 Jan  POS 123456XXXXXX1234 RAHUL KUMAR  3,732.21  4,300.29 Dr\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement",
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06/01/2026  BY TRANSFER-NEFT*HDFC0000001*N  887.29  21,092.65 Cr\n   123456789*D'MART--\n06/01/2026  IMPS/634530976047/AMAZON/x  3,722.18  17,370.47\n   \n08/01/2026  MMT/IMPS/634579146266/M/S A&B   7241.86  6,052.82\n   TRADERS/self transfer\n10/01/2026  ATM WDL KOLKATA 634544206817  3,644.34  2,408.48 Cr\n   \n11/01/2026  UPI-D'MART-shop2@ybl-YESB00000  6,881.06  9,289.54\n   01-634513398261-PAY\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-06",
+"to": "2026-01-10",
+"rows": [
+{
+"amount": "7476.46",
+"credit": false,
+"merchant": "INTEREST TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6622.57",
+"credit": true,
+"merchant": "INDIAN CLEARING CORP LTD-- TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6018.07",
+"credit": false,
+"merchant": "CHQ TRANSFER TO",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5129.31",
+"credit": false,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop3@okaxis",
+"reference": "634512787052",
+"last4": null
+},
+{
+"amount": "3732.21",
+"credit": false,
+"merchant": "RAHUL KUMAR TRANSFER TO",
+"day": "2026-01-10",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nOpening Balance 1500.90\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06/01/2026\n06/01/2026\nCREDIT INTEREST\n5,847.20 4,346.30DR\n31/12/2099 LATER 1.00 2.00\n07/01/2026  ATM WDL KOLKATA 634566118855  2,383.63  6,729.93DR\n   \n09/01/2026  UPI-Apollo Pharmacy Ltd.-shop0  2,056.70  8,786.63 Dr\n   @ybl-YESB0000001-634568508550-PAY\n09/01/2026  DEP TFR UPI/CR/634572015209/VP  3622.78  12,409.41 Dr\n   A shop@ybl CITY STORE/HDFC/shop1@ybl/x\n09/01/2026  UPI-SHITALA-shop2@ybl-YESB0000  5790.16  6,619.25DR\n   001-634599794008-PAY\n10/01/2026  ATM WDL KOLKATA 634596987555  849.78  7,469.03DR\n   \n11/01/2026  M/S A&B TRADERS  6829.88  14298.91 Dr\n   \n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-06",
+"to": "2026-01-11",
+"rows": [
+{
+"amount": "5847.20",
+"credit": false,
+"merchant": "CREDIT INTEREST 31",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "2383.63",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-07",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "2056.70",
+"credit": false,
+"merchant": "UPI-Apollo Pharmacy Ltd.-shop0 @ybl- - -PAY",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": "634568508550",
+"last4": "1234"
+},
+{
+"amount": "3622.78",
+"credit": false,
+"merchant": "UPI CR VP A shop@ybl CITY STORE HDFC shop1@ybl x",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634572015209",
+"last4": "1234"
+},
+{
+"amount": "5790.16",
+"credit": true,
+"merchant": "SHITALA",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634599794008",
+"last4": "1234"
+},
+{
+"amount": "849.78",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-10",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "6829.88",
+"credit": false,
+"merchant": "S A&B TRADERS",
+"day": "2026-01-11",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nCard 4315XXXXXXXX1002\nTotal Amount Due 0.00\nReward Points\n07-Jan-2026  A/c XX5678 USD 12.50\n₹2,164.39 DR\n10/01/26  D'MART 11:42  Rs. 801.58\n11 Jan 2026  REFUND rahul@okaxis\n1,947.97CR\nCredit limit 50,000.00    11/01/2026  10:15 AUTOPAY PAYMENT THANK YOU\n1266.60 CR\n13/01/26  10:15 CITY STORE\n6,473.12\n16-01-26  REFUND CITY STORE  8,502.45 Cr\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": null,
+"last4": "1002",
+"from": "2026-01-07",
+"to": "2026-01-16",
+"rows": [
+{
+"amount": "12.50",
+"credit": false,
+"merchant": "A/c XX5678 USD",
+"day": "2026-01-07",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "801.58",
+"credit": false,
+"merchant": "D'MART 11:42",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "1947.97",
+"credit": true,
+"merchant": "REFUND rahul@okaxis",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "1266.60",
+"credit": true,
+"merchant": "AUTOPAY PAYMENT THANK YOU",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "6473.12",
+"credit": false,
+"merchant": "CITY STORE",
+"day": "2026-01-13",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "8502.45",
+"credit": true,
+"merchant": "REFUND CITY STORE",
+"day": "2026-01-16",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7 Jan  7 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  4,866.48  31,156.88\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  CHQ 123456  2,847.52  34004.40 Cr\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  रमेश  7,812.05  41,816.45\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  UPI-NIPPON INDIA MF-shop4@ybl-YESB0000001-634503726799-PAY  6,114.43  35,702.02\n2026  2026  TRANSFER TO 4897690162094\n10 Jan  10 Jan  TO TRANSFER-UPI/DR/634538957155/D'MART/SBIN/shop2@okaxis/Payment--  8,206.17  43,908.19\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "Yes Bank",
+"last4": null,
+"from": "2026-01-07",
+"to": "2026-01-10",
+"rows": [
+{
+"amount": "4866.48",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT-- TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2847.52",
+"credit": true,
+"merchant": "CHQ TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "7812.05",
+"credit": true,
+"merchant": "रमेश TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6114.43",
+"credit": false,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634503726799",
+"last4": null
+},
+{
+"amount": "8206.17",
+"credit": true,
+"merchant": "D'MART",
+"day": "2026-01-10",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop2@okaxis",
+"reference": "634538957155",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7 Jan  7 Jan  WDL TFR UPI/DR/634527388139/CITY STORE/SBIN/shop7@okaxis/Pay  7,107.36  20,969.36 Cr\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  POS 123456XXXXXX1234 JIO*RECHARGE  7,978.40  12,990.96\n2026  2026  TRANSFER TO 4897690162094\n10 Jan  10 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  2,064.34  10,926.62 Cr\n2026  2026  TRANSFER TO 4897690162094\n12 Jan  12 Jan  DEBIT-ACH DR INDIAN CLEARING CORP LTD--  233.68  11,160.30 Cr\n2026  2026  TRANSFER TO 4897690162094\n13 Jan  13 Jan  A/c XX5678  202.62  11,362.92\n2026  2026  TRANSFER TO 4897690162094\n14 Jan  14 Jan  WDL TFR UPI/DR/634552861379/BIGBASKET.COM/SBIN/shop8@okaxis/Pay  5,641.36  5,721.56\n2026  2026  TRANSFER TO 4897690162094\n15 Jan  15 Jan  UPI-Café Coffee-shop6@ybl-YESB0000001-634542164209-PAY  8,736.00  14,457.56\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-07",
+"to": "2026-01-15",
+"rows": [
+{
+"amount": "7107.36",
+"credit": false,
+"merchant": "CITY STORE",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop7@okaxis",
+"reference": "634527388139",
+"last4": null
+},
+{
+"amount": "7978.40",
+"credit": false,
+"merchant": "JIO RECHARGE TRANSFER TO",
+"day": "2026-01-09",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "2064.34",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT-- TRANSFER TO",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "233.68",
+"credit": true,
+"merchant": "INDIAN CLEARING CORP LTD-- TRANSFER TO",
+"day": "2026-01-12",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "202.62",
+"credit": true,
+"merchant": "A c XX5678 TRANSFER TO",
+"day": "2026-01-13",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5641.36",
+"credit": false,
+"merchant": "BIGBASKET.COM",
+"day": "2026-01-14",
+"method": "UPI",
+"category": "GROCERIES",
+"upiId": "shop8@okaxis",
+"reference": "634552861379",
+"last4": null
+},
+{
+"amount": "8736.00",
+"credit": true,
+"merchant": "Café Coffee",
+"day": "2026-01-15",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634542164209",
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nTotal Amount Due 22,025.66\nReward Points\n08-Jan-2026  NETBANKING PAYMENT RECEIVED  Rs. 3,195.05 Cr\n11-01-26  10:15 12345678901 rahul@okaxis IN\nRs. 6,794.63\nCredit limit 50,000.00    11 Jan 2026  Apollo Pharmacy Ltd. 11:42  6,779.11\nCredit limit 50,000.00    11/01/26  10:15 AMAZON PAY IN E COMMERCE 11:42  6,787.48 DR\nCredit limit 50,000.00    13-Jan-2026  10:15 rahul@okaxis 11:42\nRs. 5,627.14\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": null,
+"last4": null,
+"from": "2026-01-08",
+"to": "2026-01-13",
+"rows": [
+{
+"amount": "3195.05",
+"credit": true,
+"merchant": "NETBANKING PAYMENT RECEIVED",
+"day": "2026-01-08",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6794.63",
+"credit": false,
+"merchant": "rahul@okaxis",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6779.11",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd. 11:42",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6787.48",
+"credit": false,
+"merchant": "AZON PAY IN E COMMERCE 11:42",
+"day": "2026-01-11",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "5627.14",
+"credit": false,
+"merchant": "rahul@okaxis 11:42",
+"day": "2026-01-13",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBROUGHT FORWARD Rs.3,757.98\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan 2026\n5 Jan 2026\nATM WDL KOLKATA 634570792380\n3,704.30 13,035.03\n5 Jan 2026  UPI-12:30 CAFE-shop0@ybl-YESB0  5,572.75  9,330.73\n   000001-634585314299-PAY\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-05",
+"to": "2026-01-05",
+"rows": [
+{
+"amount": "5572.75",
+"credit": true,
+"merchant": "12:30 CAFE",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634585314299",
+"last4": "4321"
+},
+{
+"amount": "3704.30",
+"credit": true,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-05",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nOpening Balance 37,959.39\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6 Jan  6 Jan  CHQ 123456  1,821.55  39,780.94\n2026  2026  TRANSFER TO 4897690162094\n6 Jan  6 Jan  CREDIT INTEREST  1,391.76  38389.18\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  DEBIT-ACH DR INDIAN CLEARING CORP LTD--  6,147.14  32,242.04 Cr\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  BY TRANSFER-NEFT*HDFC0000001*N123456789*Apollo Pharmacy Ltd.--  5,192.87  27,049.17 Cr\n2026  2026  TRANSFER TO 4897690162094\n7 Jan  7 Jan  CHQ 123456  3,776.54  23,272.63\n2026  2026  TRANSFER TO 4897690162094\n8 Jan  8 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  5,299.13  17,973.50\n2026  2026  TRANSFER TO 4897690162094\n9 Jan  9 Jan  UPI-JIO*RECHARGE-shop6@ybl-YESB0000001-634543820984-PAY  3,466.81  21,440.31\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-06",
+"to": "2026-01-09",
+"rows": [
+{
+"amount": "1821.55",
+"credit": true,
+"merchant": "CHQ TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "1391.76",
+"credit": false,
+"merchant": "INTEREST TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "6147.14",
+"credit": false,
+"merchant": "INDIAN CLEARING CORP LTD-- TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "INVESTMENT_PURCHASE",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "5192.87",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd.-- TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "3776.54",
+"credit": false,
+"merchant": "CHQ TRANSFER TO",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "5299.13",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT-- TRANSFER TO",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "3466.81",
+"credit": true,
+"merchant": "JIO*RECHARGE",
+"day": "2026-01-09",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634543820984",
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC Bank\nCard 4315XXXXXXXX1002\nTotal Amount Due 0.00\nReward Points\nCredit limit 50,000.00    05-01-26  10:15 FEE ON CREDIT CARD PAYMENT\n4,983.43 CR\n06/01/2026  12345678901 NIPPON INDIA MF IN\nRs. 3,878.10 DR\n09-Jan-2026  10:15 KFC (kfc@ybl) USD 12.50\n₹7,229.30 DR\n10 Jan 2026  10:15 Swiggy\n₹1,409.82\nEMI offers\n",
+"HDFC Bank\nTotal Amount Due 14,764.18\n7 Jan 2026  10:15 CITY STORE 11:42  ₹4,556.62\n07 Jan 2026  10:15 REFUND your own account\n₹2,758.98 Cr\n09-01-26  M/S A&B TRADERS  Rs. 7,588.73 DR\n11-Jan-2026  AMAZON 11:42  ₹5,377.81\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": false,
+"bank": "HDFC Bank",
+"last4": "1002",
+"from": "2026-01-05",
+"to": "2026-01-10",
+"rows": [
+{
+"amount": "4983.43",
+"credit": true,
+"merchant": "FEE ON CREDIT CARD PAYMENT",
+"day": "2026-01-05",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "3878.10",
+"credit": false,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "12.50",
+"credit": false,
+"merchant": "KFC (kfc@ybl) USD",
+"day": "2026-01-09",
+"method": "CREDIT_CARD",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "1409.82",
+"credit": false,
+"merchant": "Swiggy",
+"day": "2026-01-10",
+"method": "CREDIT_CARD",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\n\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6\nJan\n2026  WDL TFR UPI/DR/634524298820/JI  215.66  45,165.53\n   O*RECHARGE/SBIN/shop1@okaxis/Pay\n6\nJan\n2026\n6\nJan\n2026\nApollo Pharmacy Ltd.\n5,912.03 51,077.56 Cr\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-06",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "215.66",
+"credit": false,
+"merchant": "JI O*RECHARGE",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop1@okaxis",
+"reference": "634524298820",
+"last4": "1234"
+},
+{
+"amount": "5912.03",
+"credit": true,
+"merchant": "Apollo Pharmacy Ltd",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"Statement\nA/c 1234567 and account 7654321\nOpening Balance 47,710.88\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05/01/2026  TO TRANSFER-UPI/DR/63451555430  6,822.93  54,533.81\n   8/Café Coffee/SBIN/shop3@okaxis/Payment--\n06/01/2026\n06/01/2026\nCREDIT INTEREST\n4,288.43 50,245.38\n07/01/2026\n07/01/2026\nWDL TFR UPI/DR/634583744337/12:30 CAFE/SBIN/shop1@okaxis/Pay\n1,867.86 48,377.52\n07/01/2026  MMT/IMPS/634517529353/your own  2,646.72  45,730.80\n    account/self transfer\n07/01/2026  CREDIT INTEREST  1,591.12  47,321.92\n   \n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": null,
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-07",
+"rows": [
+{
+"amount": "6822.93",
+"credit": true,
+"merchant": "Café Coffee",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop3@okaxis",
+"reference": "634515554308",
+"last4": null
+},
+{
+"amount": "4288.43",
+"credit": false,
+"merchant": "INTEREST",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "1867.86",
+"credit": false,
+"merchant": "12:30 CAFE",
+"day": "2026-01-07",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop1@okaxis",
+"reference": "634583744337",
+"last4": null
+},
+{
+"amount": "2646.72",
+"credit": false,
+"merchant": "your own account",
+"day": "2026-01-07",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634517529353",
+"last4": null
+},
+{
+"amount": "1591.12",
+"credit": true,
+"merchant": "INTEREST",
+"day": "2026-01-07",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nCard 4315XXXXXXXX1002\nTotal Amount Due 4,315.17\nPurchases 4,315.17 Payments 0.00\nReward Points\n6 Jan 2026  UNKNOWN  ₹4,315.17\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": null,
+"last4": "1002",
+"from": "2026-01-06",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "4315.17",
+"credit": false,
+"merchant": "UNKNOWN",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nBROUGHT FORWARD Rs.31946.22\nTxn Date  Value Date  Description  Debit  Credit  Balance\n05-Jan-2026  12:30 CAFE  4,449.33  36,395.55\n   \nPage 1 of 2\nTxn Date  Value Date\n06-Jan-2026  DEP TFR UPI/CR/634596762951/BI  1,742.60  34,652.95 Cr\n   GBASKET.COM/HDFC/shop4@ybl/x\n06-Jan-2026\n06-Jan-2026\nD'MART\n4,500.73 30,152.22\n08-Jan-2026\n08-Jan-2026\nTO TRANSFER-UPI/DR/634513669895/12:30 CAFE/SBIN/shop0@okaxis/Payment--\n4,299.25 25,852.97 Cr\n10-Jan-2026  BY TRANSFER-NEFT*HDFC0000001*N  6,074.31  19,778.66\n   123456789*INDIAN OIL-PUMP--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": "1234",
+"from": "2026-01-05",
+"to": "2026-01-10",
+"rows": [
+{
+"amount": "4449.33",
+"credit": true,
+"merchant": "12 30 CAFE",
+"day": "2026-01-05",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "1742.60",
+"credit": false,
+"merchant": "BI GBASKET.COM",
+"day": "2026-01-06",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop4@ybl",
+"reference": "634596762951",
+"last4": "1234"
+},
+{
+"amount": "4500.73",
+"credit": false,
+"merchant": "D'MART",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+},
+{
+"amount": "4299.25",
+"credit": false,
+"merchant": "12:30 CAFE",
+"day": "2026-01-08",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop0@okaxis",
+"reference": "634513669895",
+"last4": "1234"
+},
+{
+"amount": "6074.31",
+"credit": false,
+"merchant": "N INDIAN OIL-PUMP",
+"day": "2026-01-10",
+"method": "BANK_TRANSFER",
+"category": "FUEL",
+"upiId": null,
+"reference": null,
+"last4": "1234"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"State Bank of India\nAccount Number : 00000031234561234\nIFS Code : SBIN0001234\nOpening Balance 33,743.24\nTxn Date  Value Date  Description  Debit  Credit  Balance\n5 Jan 2026\n5 Jan 2026\nWDL TFR UPI/DR/634560239274/NIPPON INDIA MF/SBIN/shop4@okaxis/Pay\n6094.66 39,837.90\n5 Jan 2026\n5 Jan 2026\nCHQ 123456\n4,247.83 35,590.07\n6 Jan 2026\n6 Jan 2026\nPOS 123456XXXXXX1234 A/c XX5678\n6,512.98 42,103.05\n6 Jan 2026\n6 Jan 2026\nM/S A&B TRADERS\n497.70 41605.35\n8 Jan 2026  MMT/IMPS/634500740996/D'MART/s  3,358.95  38,246.40\n   elf transfer\n9 Jan 2026  rahul@okaxis  1,225.62  37,020.78\n   \n11 Jan 2026\n11 Jan 2026\nSBI MF\n5330.88 31,689.90\n12 Jan 2026  ATM WDL KOLKATA 634575216003  8,804.27  22,885.63\n   \n**This is a computer generated statement",
+"HDFC BANK\nAccount No : XXXXXX4321\nBROUGHT FORWARD Rs.6,892.15\nTxn Date  Value Date  Description  Debit  Credit  Balance\n06-Jan-2026  TO TRANSFER-INB SBI CARDS CRED  2,807.59  9,699.74 Cr\n   IT CARD PAYMENT--\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "SBI",
+"last4": null,
+"from": "2026-01-05",
+"to": "2026-01-12",
+"rows": [
+{
+"amount": "6094.66",
+"credit": true,
+"merchant": "NIPPON INDIA MF",
+"day": "2026-01-05",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop4@okaxis",
+"reference": "634560239274",
+"last4": null
+},
+{
+"amount": "4247.83",
+"credit": false,
+"merchant": "CHQ",
+"day": "2026-01-05",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "6512.98",
+"credit": true,
+"merchant": "c XX5678",
+"day": "2026-01-06",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "497.70",
+"credit": false,
+"merchant": "S A&B TRADERS",
+"day": "2026-01-06",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "3358.95",
+"credit": false,
+"merchant": "D'MART",
+"day": "2026-01-08",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634500740996",
+"last4": null
+},
+{
+"amount": "1225.62",
+"credit": false,
+"merchant": "rahul@okaxis",
+"day": "2026-01-09",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@okaxis",
+"reference": null,
+"last4": null
+},
+{
+"amount": "5330.88",
+"credit": false,
+"merchant": "SBI MF",
+"day": "2026-01-11",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+},
+{
+"amount": "8804.27",
+"credit": false,
+"merchant": "ATM WITHDRAWAL",
+"day": "2026-01-12",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nCard 4315XXXXXXXX1002\nTotal Amount Due 13,663.24\nPurchases 13,663.24 Payments 0.00\nReward Points\n06 Jan 2026  Apollo Pharmacy Ltd. 11:42\nRs. 6,587.87\nCredit limit 50,000.00    06 Jan 2026  10:15 CITY STORE 250  ₹7,075.37\nEMI offers\n",
+"ICICI Bank Credit Card\nTotal Amount Due 1,493.95\n\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": null,
+"last4": "1002",
+"from": "2026-01-06",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "6587.87",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd. 11:42",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+},
+{
+"amount": "7075.37",
+"credit": false,
+"merchant": "CITY STORE",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1002"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBalance as on 1 Jan 2026 : 21,473.69\nTxn Date  Value Date  Description  Debit  Credit  Balance\n7\nJan\n2026\n7\nJan\n2026\nPOS 123456XXXXXX1234 VPA shop@ybl CITY STORE\n6,829.50 14,644.19\n31/12/2099 LATER 1.00 2.00\n9\nJan\n2026  BY TRANSFER-NEFT*HDFC0000001*N  3,268.47  17,912.66\n   123456789*A/c XX5678--\n11\nJan\n2026  DEP TFR UPI/CR/634578175030/XX  1,602.46  22204.70\n   XX1234/HDFC/shop2@ybl/x\n13\nJan\n2026\n13\nJan\n2026\nBY TRANSFER-NEFT*HDFC0000001*N123456789*UNKNOWN--\n6,409.92 28,614.62\n14\nJan\n2026  MMT/IMPS/634579466423/M/S A&B   7,765.11  20,849.51\n   TRADERS/self transfer\n14\nJan\n2026\n14\nJan\n2026\nTO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--\n1,608.37 19,241.14\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-07",
+"to": "2026-01-14",
+"rows": [
+{
+"amount": "6829.50",
+"credit": false,
+"merchant": "2099 LATER",
+"day": "2026-01-07",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": "shop@ybl",
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "3268.47",
+"credit": true,
+"merchant": "c XX5678",
+"day": "2026-01-09",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "6409.92",
+"credit": true,
+"merchant": "UNKNOWN",
+"day": "2026-01-13",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "7765.11",
+"credit": false,
+"merchant": "S A&B TRADERS",
+"day": "2026-01-14",
+"method": "BANK_TRANSFER",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634579466423",
+"last4": "4321"
+},
+{
+"amount": "1608.37",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT",
+"day": "2026-01-14",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": [
+{
+"day": "2026-01-11",
+"text": "DEP TFR UPI/CR/634578175030/XX XX1234/HDFC/shop2@ybl/x"
+}
+]
+}
+},
+{
+"texts": [
+"HDFC BANK\nAccount No : XXXXXX4321\nBalance as on 1 Jan 2026 : 44,059.18\nTxn Date  Value Date  Description  Debit  Credit  Balance\n6 Jan  6 Jan  CHQ 123456  7,109.16  29,799.20\n2026  2026  TRANSFER TO 4897690162094\n5 Jan  5 Jan  TO TRANSFER-INB SBI CARDS CREDIT CARD PAYMENT--  7,150.82  36,908.36 Cr\n2026  2026  TRANSFER TO 4897690162094\n**This is a computer generated statement"
+],
+"status": "READ",
+"expected": {
+"card": false,
+"verified": true,
+"bank": "HDFC Bank",
+"last4": "4321",
+"from": "2026-01-05",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "7150.82",
+"credit": false,
+"merchant": "SBI CARDS CREDIT CARD PAYMENT-- TRANSFER TO",
+"day": "2026-01-05",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+},
+{
+"amount": "7109.16",
+"credit": false,
+"merchant": "CHQ TRANSFER TO",
+"day": "2026-01-06",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "4321"
+}
+],
+"unread": []
+}
+},
+{
+"texts": [
+"SBI Card\nXXXX XXXX XXXX 9876\nTotal Amount Due 3,352.89\n6 Jan 2026  NIPPON INDIA MF 11:42\nRs. 3,352.89 DR\nEMI offers\n"
+],
+"status": "READ",
+"expected": {
+"card": true,
+"verified": true,
+"bank": null,
+"last4": "9876",
+"from": "2026-01-06",
+"to": "2026-01-06",
+"rows": [
+{
+"amount": "3352.89",
+"credit": false,
+"merchant": "NIPPON INDIA MF 11:42",
+"day": "2026-01-06",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "9876"
+}
+],
+"unread": []
+}
+}
+]

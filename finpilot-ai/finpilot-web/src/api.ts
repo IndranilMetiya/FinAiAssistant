@@ -1,7 +1,7 @@
 import type { TransactionTimeSource } from "./TransactionTime";
 
 export type Money = number | string;
-export interface User { id: number; name: string; email: string; picture?: string; role: string; }
+export interface User { id: number; name: string; email: string; picture?: string; role: string; gmailAccess?: boolean; }
 export interface Summary {
   month: string; currency: string; timezone: string;
   recordedCredits: Money; recordedDebits: Money; totalExpenses: Money;
@@ -63,8 +63,9 @@ export class ApiError extends Error {
   constructor(message: string, public status = 0) { super(message); }
 }
 export const backendOrigin = (import.meta.env.VITE_BACKEND_ORIGIN || (window.location.hostname === "localhost" ? "http://localhost:8080" : window.location.origin)).replace(/\/$/, "");
-export function googleLogin(reconnect = false) {
-  window.location.assign(backendOrigin + "/oauth2/authorization/google" + (reconnect ? "?reconnect=true" : ""));
+/** With connectGmail, Google also asks for permission to read bank emails. */
+export function googleLogin(connectGmail = false) {
+  window.location.assign(backendOrigin + "/oauth2/authorization/google" + (connectGmail ? "?reconnect=true" : ""));
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -277,7 +278,6 @@ export const api = {
   recoverPending: (afterId = 0) => reviewWrite<PendingRecoveryResponse>(
     "/api/v1/pending-transactions/recover?afterId=" + afterId + "&limit=20", "POST"),
   syncNow: () => post<SyncRun>("/api/v1/gmail/sync-now"),
-  enableSync: () => post<SyncStatus>("/api/v1/gmail/sync-connection/enable"),
   disableSync: () => post<SyncStatus>("/api/v1/gmail/sync-connection/disable"),
   logout: async () => {
     const { headerName, token } = await csrf();

@@ -2,7 +2,7 @@ import { ApiError, AuthRequired, googleLogin } from "./api";
 
 export type GrantType = "PRO" | "TESTER";
 export type AccessMode = "OPEN_ACCESS" | "MEMBERSHIP_REQUIRED";
-export interface AdminUser { id: number; name: string; email: string; role: string; createdAt: string | null; lastSeenAt: string | null; }
+export interface AdminUser { id: number; name: string; email: string; role: string; createdAt: string | null; lastSeenAt: string | null; gmailAccess: boolean; gmailConnected: boolean; }
 export interface UserPage { content: AdminUser[]; number: number; size: number; totalPages: number; totalElements: number; first: boolean; last: boolean; }
 export interface Membership { userId: number; grantType: GrantType | null; expiresAt: string | null; }
 export interface MembershipSummary { activePro: number; activeTester: number; }
@@ -39,6 +39,7 @@ export const adminApi = {
   policy: (signal?: AbortSignal) => wrapped<Policy>("/api/v1/admin/platform-access",{signal}),
   setPolicy: (accessMode: AccessMode) => post<Policy>("/api/v1/admin/platform-access",{accessMode}),
   grant: (userId: number, grantType: GrantType, durationDays: number) => post<FeatureAccess>("/api/v1/admin/feature-grants",{userId:String(userId),grantType,durationDays:String(durationDays)}),
+  gmail: (userId: number, allowed: boolean) => post<boolean>("/api/v1/admin/gmail-access",{userId:String(userId),allowed:String(allowed)}),
   revoke: (userId: number) => post<FeatureAccess>("/api/v1/admin/feature-grants/revoke",{userId:String(userId)}),
   audit: (signal?: AbortSignal) => wrapped<GrantAudit[]>("/api/v1/admin/grant-audit?limit=50",{signal}),
 };

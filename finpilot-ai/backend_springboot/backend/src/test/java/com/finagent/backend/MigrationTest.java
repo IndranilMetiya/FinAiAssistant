@@ -21,7 +21,12 @@ class MigrationTest {
             }
             db.update("""
                     INSERT INTO app_users (owner_key, email, role, created_at, last_seen_at)
-                    VALUES ('google|a', 'a@example.com', 'USER', NOW(), NOW())
+                    VALUES ('google|a', 'a@example.com', 'USER', NOW(), NOW()),
+                           ('google|b', 'b@example.com', 'USER', NOW(), NOW())
+                    """);
+            db.update("""
+                    INSERT INTO gmail_connections (user_id, refresh_token_ciphertext, enabled_at, updated_at, last_sync_status)
+                    SELECT id, 'x', NOW(), NOW(), 'NEVER_RUN' FROM app_users WHERE owner_key = 'google|a'
                     """);
             db.update("""
                     INSERT INTO transactions (owner_key, amount, transaction_type, category, merchant, transaction_date,
@@ -40,12 +45,15 @@ class MigrationTest {
             var result = Flyway.configure().dataSource(postgres.getPostgresDatabase())
                     .baselineOnMigrate(true).baselineVersion("1").load().migrate();
 
-            assertThat(result.migrationsExecuted).isEqualTo(5);
+            assertThat(result.migrationsExecuted).isEqualTo(7);
             assertThat(db.queryForMap("SELECT category, merchant, version FROM transactions"))
                     .containsEntry("category", "GROCERIES").containsEntry("merchant", "Shop")
                     .containsEntry("version", 0L);
             assertThat(db.queryForObject("SELECT COUNT(*) FROM pending_transactions", Long.class)).isEqualTo(1);
             assertThat(db.queryForObject("SELECT source_event_id FROM transaction_sources", String.class)).isEqualTo("m1");
+            // Whoever already connected Gmail keeps it.
+            assertThat(db.queryForList("SELECT owner_key FROM app_users WHERE gmail_allowed", String.class))
+                    .containsExactly("google|a");
         }
     }
 }

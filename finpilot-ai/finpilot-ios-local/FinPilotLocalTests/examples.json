@@ -1,0 +1,4172 @@
+[
+{
+"body": "Sent Rs.60.00\nFrom HDFC Bank A/C *1234\nTo SHITALA\nOn 10/12/26\nRef 634512345678\nNot You?\nCall 18000000000/SMS BLOCK UPI to 7300000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "SHITALA",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Sent Rs.60.00 from Kotak Bank AC X1234 to shitala@okaxis on 10-12-26.UPI Ref 634512345678. Not you, visit example",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shitala@okaxis",
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.499.00 spent on HDFC Bank Card x1234 at AMAZON on 2026-12-10:14:22:10.Not you?",
+"sender": "JD-SBIUPI",
+"received": 1796886060,
+"expected": {
+"amount": "499.00",
+"credit": false,
+"merchant": "AMAZON",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR 1,499.00 spent using ICICI Bank Card XX1234 on 10-Dec-26 on AMAZON. Avl Limit: INR 1,20,000.00. Not you?",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "AMAZON",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Spent INR 499\nAxis Bank Card no. XX1234\n10-12-26 14:22:10 IST\nAMAZON\nAvl Limit: INR 90000\nNot you?",
+"sender": "+91 98765 43210",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "ICICI Bank Acct XX123 debited for Rs 240.00 on 10-Dec-26; SHITALA credited. UPI:634512345678. Call 18000000 for dispute.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "240.00",
+"credit": false,
+"merchant": "SHITALA",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "123",
+"certain": true
+}
+},
+{
+"body": "Dear UPI user A/C X1234 debited by 60.0 on date 10Dec26 trf to SHITALA Refno 634512345678. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "60.0",
+"credit": false,
+"merchant": "SHITALA",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Dear SBI User, your A/c X1234-credited by Rs.500 on 10Dec26 transfer from RAHUL Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "500",
+"credit": true,
+"merchant": "RAHUL",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR 60.00 debited\nA/c no. XX1234\n10-12-26, 12:30:45\nUPI/P2M/634512345678/SHITALA\nNot you? SMS BLOCKUPI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "SHITALA",
+"date": 1796886045,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Credit Alert!\nRs.5000.00 credited to HDFC Bank A/c XX1234 on 10-12-26 from VPA rahul@okaxis (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "5000.00",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@okaxis",
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.750.00 debited from your account XX1234 on 10-12-2026 to CITY STORE. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "750.00",
+"credit": false,
+"merchant": "CITY STORE",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs 75.5 received towards your credit card XX1234 on 10 Dec 2026 14:22 IST. Payment successful",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.1,20,000.50 debited from A/c no. XX1234 on 10/12/26 14:22:10. P2P transfer via IMPS. Info: M/S A&B TRADERS; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": false,
+"merchant": "M/S A&B TRADERS",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "TRANSFER",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.1,20,000.50 debited from A/C *1234 on 10-DEC-2026. Self transfer UPI to JIO*RECHARGE. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "120000.50",
+"credit": false,
+"merchant": "JIO*RECHARGE",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "UPI",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Dear UPI user Acct XX123 debited by 5.123 on date 10/12/26 14:22 IST trf to AMAZON",
+"sender": "+91 98765 43210",
+"received": null,
+"expected": null
+},
+{
+"body": "₹5.123 received towards your credit card XX1234 on 10/12/2026 UTC. Payment successful. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 5.123 will be debited from A/c no. XX1234 on 10 Dec 2026 for XXXX1234. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 1,000,000 received towards your credit card XX1234 on 2026-12-10. Payment successful. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR1,000,000 spent using Card 1234 on 31-11-26 10:00 UTC on Café Coffee. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 5.123 debited from A/c no. XX1234 towards your HDFC Bank Credit Card on 10Dec26. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "ICICI Bank account ending 1234 debited for Rs 10,00,000 on Dec 10, 2026 11:61; UBER INDIA credited. If not u? call 1800000000. -SBI",
+"sender": "JD-SBIUPI",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs 1,499.00 credited to A/c no. XX1234 on 10-Dec-26. Remitter name: RAHUL KUMAR. NEFT redemption. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": true,
+"merchant": "RAHUL KUMAR",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹1234567 credited\na/c XX1234\n10/12/2026 10:00 UTC\nUPI/P2A/634512345678/12:30 CAFE. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1234567",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Your payment Rs99999999999999 from account ending 1234 to DR. A SHAH failed on 2026-12-10 13:10 PM. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "DEAR SBI USER, YOUR A/C *1234-CREDITED BY INR 5.123 ON 09-12-26 TRANSFER FROM SHITALA (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "YOU HAVE RECEIVED INR 5.123 FROM AMAZON IN A/C XX1234 ON 2026-12-10:14:22:10. IMPS REF NO. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "You have received ₹1,000,000 from SHITALA in AC X1234 on 09-12-26 12:05 am Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Payment of INR499 received on your HDFC Bank Credit Card XX1234 on 10-13-26 10:00 +05:30. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "RS. 1,20,000.50 IS CREDITED TO YOUR ACCT XX123 BY NEFT FROM BIGBASKET.COM ON 10-DEC-2026 25:10. IMPS REF NO. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "You have received Rs 1,000,000 from your own account in a/c XX1234 on 10-13-26 12:05 am. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹5.123 debited from A/C *1234 for payment to D'MART; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "YOUR OWN ACCOUNT HAS REQUESTED RS 75.5 FROM A/C XX1234 ON 1/2/26:14:22:10. BAL RS 5,000.00",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Sent  Rs  5.123 from Kotak Bank A/c to KFC (kfc@ybl) on 10 December 2026 13:10 PM (UPI 634512345678)",
+"sender": "JD-SBIUPI",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Dear UPI user AC X1234 debited by 1,000,000 on date 10-Dec-26 trf to JIO*RECHARGE. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "JIO*RECHARGE",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR 1234567 received towards your credit card XX1234 on 10-13-26:14:22:10. Payment successful; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Total amount due Rs 1234567 on Card 1234 by 2026-12-10 Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "₹5.123 credited\nA/c no. XX1234\n09-12-26 25:10\nUPI/P2A/634512345678/CITY STORE. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs 1,20,000.50 spent using HDFC Bank Card x1234 on 2026-12-10 25:10 on A/c XX5678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Total amount due rs. 1234567 on Axis Bank Credit Card no. XX1234 by 2026-12-10. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have received rs. 1,20,000.50 from M/S A&B TRADERS in A/c on 2026-12-10 12:05 am. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "payment of rs499 received on your hdfc bank credit card xx1234 on 10/12/2026:14:22:10. avl limit: inr 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs 1,000,000 is credited to your account ending 1234 by neft dr. a shah on 10-dec-26 12:05 am (upi 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796841300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "sent ₹0.00 from kotak bank account 1234 to swiggy on 10-dec-26. upi ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "RS75.5 DEBITED\nACCOUNT 1234\n09-12-26 14:22 IST\nUPI/P2M/634512345678/RAHUL KUMAR. IMPS REF NO. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": false,
+"merchant": "RAHUL KUMAR",
+"date": 1796806320,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.12,34 paid to your own account from A/C *1234 on 10-Dec-26. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 5.123 debited from AC X1234 10-Dec-26. P2P transfer via IMPS. Info: XXXX1234. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "GET RS1,20,000.50 CREDITED TO YOUR ACCOUNT INSTANTLY",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 10,00,000 has been debited from your Acct XX123 on 10-DEC-2026 13:10 PM to AMAZON. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Payment of INR1,20,000.50 received on your HDFC Bank Credit Card XX1234 on 0-12-26. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Sent Rs.99999999999999\nFrom HDFC Bank account 1234\nTo rahul@okaxis\nOn 10-DEC-2026 11:61\nRef 634512345678. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs.10,00,000 transferred from your account AC X1234 to UBER INDIA date: 10Dec26 12:05 am (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UBER INDIA",
+"date": 1796841300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Payment of Rs 0.00 received on your HDFC Bank Credit Card XX1234 on 2026-12-10 at 02:15 PM. If not u? call 1800000000. -SBI",
+"sender": null,
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "icici bank ac x1234 debited for inr 499 on 10-12-26 at 02:15 pm; 12:30 cafe credited. not you? call 18000000000",
+"sender": "JD-SBIUPI",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR1,000,000 credited\naccount ending 1234\n10Dec26 at 02:15 PM\nUPI/P2A/634512345678/BIGBASKET.COM. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "BIGBASKET.COM",
+"date": 1796892300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "GROCERIES",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Total amount due INR75.5 on Card 1234 by 10-12-26; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.60.00 is credited to your A/C *1234 by NEFT from D'MART on 10/12/26, 9:05. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "60.00",
+"credit": true,
+"merchant": "D'MART",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "you have paid ₹12,34 to your own account via upi from a/c *1234 on 09-12-26 25:10. upi ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Spent  Rs12,34\nICICI  Bank Card XX1234\nDecember 10 2026:14:22:10\nAMAZON PAY IN E Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "RS.5.123 HAS BEEN DEBITED FROM YOUR AC X1234 ON 10DEC26 14:22 IST TO UBER INDIA 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR10,00,000 debited from account 1234 for UPI payment to Ola Cabs. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "ICICI Bank account 1234 debited for ₹60.00 on December 10 2026 at 02:15 PM; Swiggy credited. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892300,
+"timeSource": "BANK_REPORTED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "ICICI Bank account 1234 debited for Rs 1,000,000 on 09-12-26 at 02:15 PM; RAHUL KUMAR credited. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "RAHUL KUMAR",
+"date": 1796805900,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "123456 is your OTP for ₹60.00 at NIPPON INDIA MF on Bank Card x1234. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.0.00 withdrawn from ATM using debit card XX1234 on 10-DEC-2026 10:00 UTC",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "₹5.123 debited from A/c no. XX1234 on 10/12/26 at 02:15 PM. Self transfer via UPI to M/S A&B TRADERS. UPI Ref",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have paid INR 75.5 to A/c XX5678 via UPI from a/c XX1234 on 10-DEC-2026; ref AXIS12345678 and ref 634512345678",
+"sender": "+91 98765 43210",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR499 debited from A/C *1234 for UPI payment to SBI MF. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Credit Alert! ₹75.5 credited to HDFC Bank a/c XX1234 on 10Dec26, 9:05 from Ola Cabs; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "Ola Cabs",
+"date": 1796873700,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Dear SBI User, your AC X1234-credited by Rs 99999999999999 on 2026-12-10 25:10 transfer from VPA shop@ybl CITY STORE. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 1234567 paid to Swiggy from Acct XX123 on 09-12-26 (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent INR75.5 from Kotak Bank account ending 1234 to BIGBASKET.COM on 10-DEC-2026 at 02:15 PM (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "75.5",
+"credit": false,
+"merchant": "BIGBASKET.COM",
+"date": 1796892300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "GROCERIES",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs 99999999999999 debited from Acct XX123 on 1/2/26, 9:05 for SIP. Payee: UBER INDIA. UPI; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent Rs 60.00 from Kotak Bank account ending 1234 to 12:30 CAFE on 10/12/26, 9:05. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796873700,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "DEAR UPI USER AC X1234 DEBITED BY 1,499.00 ON DATE 2026-12-10 TRF TO CAFÉ COFFEE. IF NOT U? CALL 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "CAFÉ COFFEE",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR1,000,000 spent on ICICI Bank Card XX1234 at D'MART 10-DEC-2026 10:00 UTC. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 1,20,000.50 credited to A/C *1234 on 2026-12-10 at 02:15 PM. Remitter name: UNKNOWN. NEFT redemption (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "120000.50",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "You have paid rs. 1,20,000.50 to रमेश via UPI from A/C *1234 on 10-12-26. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "You  have  received Rs 99999999999999 from AMAZON PAY IN E COMMERCE in account ending 1234 on 10 Dec 2026 10:00 UTC. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR1234567 transferred from your account A/c no. XX1234 to NIPPON INDIA MF date: 31-11-26 10:00 +05:30. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.5.123 transferred from your A/c to rahul@okaxis date: 10 December 2026, 9:05; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent rs. 1,499.00 from Kotak Bank account ending 1234 to रमेश on 10-DEC-2026:14:22:10. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Credit Alert! INR 1,20,000.50 credited to HDFC Bank AC X1234 on 10Dec26 13:10 PM from BIGBASKET.COM. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Credit Alert! Rs.60.00 credited to HDFC Bank A/c no. XX1234 on 10/12/26 25:10 from Swiggy. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.60.00  paid  to CRED Club from A/c on 2026-12-10 14:22:10 (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 99999999999999 debited from account ending 1234 on 10/12/26 10:00 +05:30. P2P transfer via IMPS. Info: DR. A SHAH",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 12,34 withdrawn from ATM using debit card XX1234 on 10 Dec 2026 at 02:15 PM. Not you? Call",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Spent Rs.1,20,000.50\nSBI Debit Card ending 1234\n1/2/26 10:00 +05:30\nरमेश. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1769920200,
+"timeSource": "BANK_REPORTED",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "123456 is your OTP for Rs 60.00 at KFC (kfc@ybl) on ICICI Bank Card XX1234 (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs1,499.00 debited from Acct XX123 on 2026-12-10 25:10. Self transfer via UPI to Swiggy. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "Swiggy",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": null,
+"last4": "123",
+"certain": true
+}
+},
+{
+"body": "Spent INR 5.123\nICICI Bank Card XX1234\n2026-12-10\nAMAZON. Avl INR 90,000",
+"sender": null,
+"received": null,
+"expected": null
+},
+{
+"body": "Dear SBI User, your account 1234-credited by Rs12,34 on 10Dec26 10:00 UTC transfer from 12:30 CAFE. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "INR 5.123 credited\nAcct XX123\n10-Dec-26 25:10\nUPI/P2A/634512345678/Swiggy. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs.60.00 spent on icici bank card xx1234 at indian oil-pump on 10 dec 2026. not you? call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "indian oil-pump",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "CARD",
+"category": "FUEL",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.0.00 has been debited from your AC X1234 on 10-12-26 to KFC (kfc@ybl); ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 1,499.00 debited from A/C *1234 on 10-Dec-26 11:61 for SIP. Payee: UBER INDIA. UPI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "UBER INDIA",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Payment of Rs.1,20,000.50 received on your HDFC Bank Credit Card XX1234 on 10-DEC-2026. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Credit Alert! ₹1,000,000 credited to HDFC Bank account 1234 on 10-DEC-2026 from Ola Cabs. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "Ola Cabs",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Sent Rs0.00 from Kotak Bank Acct XX123 to BIGBASKET.COM on 10-12-26, 9:05 Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "₹1,499.00 debited from AC X1234 on 10-DEC-2026 for SIP. Payee: CITY STORE. UPI Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "CITY STORE",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR 12,34 credited\nAC X1234\n10-Dec-26, 9:05\nUPI/P2A/634512345678/rahul@okaxis. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Payment of Rs 60.00 received on your HDFC Bank Credit Card XX1234 on 10-DEC-2026. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs. 75.5 is credited to your Acct XX123 by NEFT from rahul@okaxis on 10-12-26, 9:05. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@okaxis",
+"reference": null,
+"last4": "123",
+"certain": true
+}
+},
+{
+"body": "Rs.1234567 has been debited from your A/C *1234 on 2026-12-10 25:10 to AMAZON; ref AXIS12345678 and ref 634512345678",
+"sender": "+91 98765 43210",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have paid ₹75.5 to XXXX1234 via UPI from a/c XX1234 on 10-12-26 Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "75.5",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Your payment of Rs1,499.00 from A/c to AMAZON failed on 10 Dec 2026, 9:05 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "INR1,499.00 spent on Axis Bank Credit Card no. XX1234 at A/c XX5678 on 10/12/2026. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null,
+"certain": true
+}
+},
+{
+"body": "Sent Rs499 from Kotak Bank A/c no. XX1234 to RAHUL KUMAR on 10 December 2026 at 02:15 PM Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 12,34 debited from AC X1234 towards your HDFC Bank Credit Card on 2026-12-10. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have received rs. 1234567 from CRED Club in Acct XX123 on 10/12/2026, 9:05 Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 12,34 credited to A/c no. XX1234 on 10 Dec 2026 11:61. Remitter name: CITY STORE. NEFT redemption. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Dear UPI user account ending 1234 debited by 1234567 on date 10 Dec 2026 14:22 IST trf to UBER INDIA Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1234567",
+"credit": false,
+"merchant": "UBER INDIA",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Your A/C *1234 is credited with rs. 1,000,000 on 10Dec26 13:10 PM from INDIAN OIL-PUMP Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs  1,499.00  spent Card 1234 at D'MART on 09-12-26 12:05 am",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.5.123 spent using Axis Bank Credit Card no. XX1234 on 09-12-26 14:22:10 on AMAZON. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "रमेश has requested Rs 1,499.00 from A/C *1234 on 10/12/26; AXIS12345678 and ref 634512345678",
+"sender": "+91 98765 43210",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You  have  received Rs.60.00 from D'MART in a/c XX1234 on 09-12-26 10:00 UTC. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": true,
+"merchant": "D'MART in a/c XX1234",
+"date": 1796810400,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Sent ₹1,499.00 from Kotak Bank Acct XX123 to CITY STORE on 10-Dec-26 Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "CITY STORE",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "123",
+"certain": true
+}
+},
+{
+"body": "rs.  5.123  has been debited from your account ending 1234 on 10/12/26 at 02:15 PM rahul@okaxis; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR10,00,000 paid to rahul@okaxis from A/c no. XX1234 on 10/12/26 at 02:15 PM. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have received INR60.00 from Café Coffee in account 1234 on 09-12-26 at 02:15 PM. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Total amount due Rs.1,499.00 on ICICI Bank Card XX1234 by 10 Dec 2026 (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs99999999999999 credited to A/c on 10-12-26 11:61. Remitter name: INDIAN OIL-PUMP. NEFT redemption",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Payment Rs1,20,000.50 received on your HDFC Bank Credit Card XX1234 on 10/12/2026",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "120000.50",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "inr60.00 credited\na/c *1234\n10-12-26 10:00 utc\nupi/p2a/634512345678/rahul kumar. upi ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Spent Rs1,000,000\nHDFC Bank Card x1234\n10/12/26\nAMAZON PAY IN E COMMERCE",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "AMAZON PAY IN E COMMERCE",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "CARD",
+"category": "SHOPPING",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "ICICI Bank account 1234 debited for Rs99999999999999 on 10-Dec-26 at 02:15 PM; AMAZON credited (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "RS.1,000,000 TRANSFERRED FROM YOUR ACCOUNT A/C XX1234 TO A/C XX5678 DATE: 10-12-126:14:22:10. NOT YOU? CALL 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "DEAR UPI USER A/C *1234 DEBITED BY 10,00,000 ON DATE 10/12/26 14:22 IST TRF TO 12:30 CAFE. NOT YOU? CALL 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.0.00 spent using HDFC Bank Card x1234 on 10/12/2026:14:22:10 on NIPPON INDIA MF Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Credit Alert! INR 1,20,000.50 credited to HDFC Bank Acct XX123 on 10/12/26:14:22:10 from rahul@okaxis. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "120000.50",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@okaxis",
+"reference": null,
+"last4": "123",
+"certain": true
+}
+},
+{
+"body": "Dear UPI user A/c no. XX1234 debited by 75.5 on date 10 Dec 2026 14:22:10 trf to Apollo Pharmacy Ltd.. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR1,20,000.50 credited to A/c on 10-12-26 12:05 am. Remitter name: UNKNOWN. NEFT redemption Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 10,00,000 received towards your credit card XX1234 on 10 Dec 2026:14:22:10. Payment successful; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Payment of Rs1,000,000 received on your HDFC Bank Credit Card XX1234 on 10-xyz-26 25:10 (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Dear UPI user A/c no. XX1234 debited by 99999999999999 on date 10/12/2026 10:00 +05:30 trf to DR. A SHAH. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Dear UPI user account ending 1234 debited by 1,20,000.50 on date 10-DEC-2026 10:00 UTC trf to CITY STORE. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 5.123 credited\naccount ending 1234\n10-DEC-2026 10:00 UTC\nUPI/P2A/634512345678/BIGBASKET.COM Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR1,499.00 is credited to your A/c no. XX1234 by NEFT from M/S A&B TRADERS on 10/12/26, 9:05. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have received Rs75.5 from SHITALA in A/c on 10-DEC-2026 25:10; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs60.00 received towards your credit card XX1234 on 09-12-26 14:22:10. Payment successful Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "60.00",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796806330,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.5.123 debited from A/c towards your HDFC Bank Credit Card on 10-12-126; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "YOUR PAYMENT OF RS 99999999999999 FROM AC X1234 TO XXXX1234 FAILED ON 10-DEC-26 10:00 UTC REFNO 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent Rs.75.5\nFrom HDFC Bank account ending 1234\nTo 12:30 CAFE\nOn 10-Dec-26 at 02:15 PM\nRef 634512345678. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹1,20,000.50 debited from AC X1234 on 10-Dec-26:14:22:10. Self transfer via UPI to A/c XX5678; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "INR99999999999999 debited from account ending 1234 towards your HDFC Bank Credit Card on 0-12-26. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR12,34 credited to account ending 1234 on 10Dec26 12:05 am. Remitter name: NIPPON INDIA MF. NEFT redemption. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "ICICI Bank AC X1234 debited for INR0.00 on 10/12/26 11:61; JIO*RECHARGE credited Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR5.123 debited from A/C *1234 towards your HDFC Bank Credit Card on 0-12-26 at 02:15 PM. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Your a/c XX1234 is credited with Rs10,00,000 on 29-02-26 from VPA shop@ybl CITY STORE Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Payment of Rs 10,00,000 received on your HDFC Bank Credit Card XX1234 on December 10 2026 13:10 PM. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹10,00,000 debited\nA/C *1234\n10 December 2026 14:22:10\nUPI/P2M/634512345678/SBI MF. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Credit Alert! Rs0.00 credited to HDFC Bank A/c on 2026-12-10 12:05 am from NIPPON INDIA MF. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR99999999999999 debited from A/C *1234 on 10 Dec 2026 10:00 +05:30 for SIP. Payee: KFC (kfc@ybl). UPI. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 1,000,000 spent on ICICI Bank Card XX1234 at CRED on 10 Dec 2026 12:05 am. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "CRED",
+"date": 1796841300,
+"timeSource": "BANK_REPORTED",
+"method": "CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹0.00 transferred from your account account ending 1234 to UNKNOWN date: 10Dec26 at 02:15 PM (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs1234567 received in your account a/c XX1234 from D'MART on 10/12/26 12:05 am. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1234567",
+"credit": true,
+"merchant": "D'MART",
+"date": 1796841300,
+"timeSource": "BANK_REPORTED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "ICICI account ending 1234 debited for Rs60.00 on 10-12-26, 9:05; Apollo Pharmacy Ltd. credited. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd",
+"date": 1796873700,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs1234567 spent using Card 1234 on 10/12/26 14:22:10 on RAHUL KUMAR",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1234567",
+"credit": false,
+"merchant": "RAHUL KUMAR",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Dear UPI user A/C *1234 debited by 1,499.00 on date 10-12-26 12:05 am trf to A/c XX5678 Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796841300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": null,
+"certain": true
+}
+},
+{
+"body": "Payment of Rs 75.5 received on your HDFC Bank Credit Card XX1234 on 10-12-26:14:22:10 Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs. 1,000,000 debited from account ending 1234 on 10-DEC-2026 14:22 IST. P2P transfer via IMPS. Info: Swiggy Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "Swiggy Refno 634512345678",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "FOOD_AND_DINING",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs. 499 debited A/c no. XX1234 on 0-12-26. P2P transfer via IMPS. Info: VPA shop@ybl CITY STORE. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs499 debited from AC X1234 for UPI payment to SHITALA. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "credited\naccount 1234\n10dec26\nupi/p2a/634512345678/रमेश. never share your otp",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "ICICI Bank account 1234 debited for ₹12,34 on 10 December 2026 14:22 IST; rahul@okaxis credited",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "CRED Club has requested INR1,499.00 from AC X1234 on 10 Dec 2026 13:10 PM. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "RS5.123 RECEIVED IN YOUR ACCOUNT A/C XX1234 FROM UBER INDIA ON 10 DEC 2026 11:61 REFNO 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "RS 75.5 PAID TO KFC (KFC@YBL) FROM ACCOUNT ENDING 1234 ON 2026-12-10 10:00 +05:30. IMPS REF NO. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "inr 1,499.00 spent on axis bank credit card no. xx1234 at jio*recharge on 29-02-26 13:10 pm. imps ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs1,000,000 has been debited from your Acct XX123 on 10-DEC-2026:14:22:10 to KFC (kfc@ybl). Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "₹1234567 credited to A/c no. XX1234 on 10/12/26 14:22:10. Remitter name: your own account. NEFT redemption. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1234567",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Get INR 10,00,000 credited to your account instantly. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "GET  RS1,499.00  CREDITED TO YOUR ACCOUNT INSTANTLY; REF AXIS12345678 AND REF 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "rs. 5.123 received in your account A/C *1234 from CITY STORE on 2026-12-10 14:22 IST Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "DEAR USER AC X1234 DEBITED BY 5.123 ON DATE 10-DEC-26 TRF TO INDIAN OIL-PUMP. BAL RS 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "123456 is your otp for rs499 at रमेश on hdfc bank card x1234 refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "a/c  XX1234  is credited with ₹1,499.00 on 10-12-26 at 02:15 PM from BIGBASKET.COM (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1499.00",
+"credit": true,
+"merchant": "BIGBASKET.COM",
+"date": 1796892300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "GROCERIES",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Total amount due INR1,000,000 on HDFC Bank Card x1234 by 10-12-26; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Dear UPI user a/c XX1234 debited by 0.00 on date 2026-12-10, 9:05 trf to DR. A SHAH Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent ₹1,000,000\nFrom HDFC Bank Acct XX123\nTo rahul@okaxis\nOn 2026-12-10\nRef 634512345678 Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@okaxis",
+"reference": "634512345678",
+"last4": "123",
+"certain": true
+}
+},
+{
+"body": "Rs.75.5 will be debited from A/C *1234 on 10-12/26 11:61 for SBI MF. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR60.00 is credited to your AC X1234 by NEFT from UNKNOWN on December 10 2026 11:61 Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 12,34 received in your account a/c xx1234 from uber india on 10 dec 2026:14:22:10. imps no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 10,00,000 debited from account 1234 for UPI payment to UBER INDIA. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UBER INDIA",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹1,499.00  transferred  from your account A/C *1234 to RAHUL KUMAR date: 10-12-26:14:22:10. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "RAHUL KUMAR",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Get INR 1,499.00 credited to your account instantly Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR1,499.00 is credited to your Acct XX123 by NEFT from Swiggy on 10-xyz-26 10:00 UTC. IMPS Ref no. 634512345678.",
+"sender": "+91 98765 43210",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 12,34 has been debited from your Acct XX123 on 09-12-26, 9:05 to Swiggy. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs99999999999999 transferred from your account A/c to SHITALA date: 2026-12-10; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "RS.1,499.00 DEBITED FROM A/C XX1234 ON 10-13-26 25:10 FOR SIP. PAYEE: KFC (KFC@YBL). UPI. IMPS REF NO. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "KFC",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "FOOD_AND_DINING",
+"upiId": "kfc@ybl",
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs1,000,000 received towards your credit card XX1234 on 31-11-26 11:61. Payment successful. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Get Rs1234567 credited to your account instantly Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent Rs.499 from Kotak Bank Acct XX123 to SHITALA on 0-12-26 14:22 IST. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Dear UPI user *1234 debited by 1,499.00 on date 09-12-26 10:00 +05:30 trf to AMAZON. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs1,20,000.50 is credited to your AC X1234 by NEFT from SBI MF on 10 Dec 2026 11:61",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Get Rs.75.5 credited to your account instantly. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "RS75.5 RECEIVED TOWARDS YOUR CREDIT CARD XX1234 ON 10 DEC 2026 14:22:10. PAYMENT SUCCESSFUL. BAL RS 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹1,20,000.50 received towards your credit card XX1234 on 10-DEC-2026 10:00 +05:30. Payment successful. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "120000.50",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796877000,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.99999999999999 spent on Card 1234 at UBER INDIA on 10-12-26 14:22 IST. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "inr 499 spent on axis bank credit card no. xx1234 at d'mart on 10-12-26 14:22 ist. if not u? call 1800000000. -sbi",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": false,
+"merchant": "d'mart",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.1234567 will be debited from AC X1234 on 10Dec26 14:22:10 for M/S A&B TRADERS. Never share your",
+"sender": "+91 98765 43210",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR75.5  is  credited to your Acct XX123 by NEFT from रमेश on 09-12-26 at 02:15 PM Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 1,20,000.50 withdrawn from ATM using debit card XX1234 on 10 Dec 2026. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR 60.00 debited from A/C *1234 for UPI payment to UNKNOWN; ref and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Dear UPI user AC X1234 debited by 1,20,000.50 on date 10/12/2026 13:10 PM trf to CRED. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Get Rs.1,000,000 credited to your account instantly. UPI 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "₹12,34 credited\nA/c no. XX1234\n2026-12-10 at 02:15 PM\nUPI/P2A/634512345678/JIO*RECHARGE. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR0.00 credited to A/C *1234 on 10/12/2026 25:10. Remitter name: DR. A SHAH. NEFT redemption. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.0.00  is  credited to your a/c XX1234 by NEFT from INDIAN OIL-PUMP on 10 Dec 2026 14:22:10. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have received rs. 10,00,000 from A/c XX5678 in account 1234 on 10-DEC-2026 25:10. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 99999999999999 spent on SBI Debit Card ending 1234 at SHITALA on 09-12-26 14:22:10. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs 75.5 credited\nA/c\n10-12-36 12:05 am\nUPI/P2A/634512345678/SBI MF. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "INR 499 received towards your credit card XX1234 on 10Dec26 10:00 UTC. Payment successful (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796896800,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR1,499.00 debited from account 1234 on 10-Dec-26, 9:05. P2P transfer via IMPS. Info: VPA shop@ybl CITY STORE Ref 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR75.5  SPENT  ON HDFC BANK CARD X1234 AT OLA CABS ON 29-02-26. NOT YOU? CALL 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Your account 1234 is credited with ₹1234567 on 10-12-36 14:22:10 from XXXX1234. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Total amount due Rs.60.00 on HDFC Bank Card x1234 by 10 December 2026. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "sent inr5.123\nfrom hdfc bank a/c xx1234\nto रमेश\non 10dec26\nref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 10,00,000 debited from account ending 1234 towards your HDFC Bank Credit Card on 10-DEC-2026 14:22 IST",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs 5.123 spent on Axis Bank Credit Card no. XX1234 at SHITALA on December 10 2026 at 02:15 PM. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Spent Rs 99999999999999\nCard 1234\n10-DEC-2026 10:00 UTC\nAMAZON PAY IN E COMMERCE. IMPS Ref no.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "₹1,499.00 debited from A/C *1234 towards your HDFC Bank Credit Card on 10/12/26 12:05 am. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796841300,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "dear sbi user, your acct xx123-credited by ₹0.00 on 10 dec 2026 14:22:10 transfer from vpa shop@ybl city store. bal rs",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.1,20,000.50 debited\naccount 1234\n29-02-26:14:22:10\nUPI/P2M/634512345678/INDIAN OIL-PUMP. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 1,000,000 debited from account ending 1234 towards your HDFC Bank Credit Card on 10-DEC-2026 at 02:15 PM. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892300,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR12,34 debited\nA/c\n10-DEC-2026 14:22 IST\nUPI/P2M/634512345678/CRED Club. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "TOTAL AMOUNT DUE RS.1234567 ON SBI DEBIT CARD ENDING 1234 BY 10/12/2026",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs 99999999999999 received towards your credit card XX1234 on 10-12-126 10:00 +05:30. Payment successful. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 1,000,000 transferred from your account account ending 1234 to CRED Club date: 2026-12-10 10:00 +05:30; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "CRED Club",
+"date": 1796877000,
+"timeSource": "BANK_REPORTED",
+"method": "OTHER",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs 60.00 received in your account a/c XX1234 from Apollo Pharmacy Ltd. on 2026-12-10 14:22:10. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": true,
+"merchant": "Apollo Pharmacy Ltd",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "OTHER",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Dear SBI User, your Acct XX123-credited by INR 5.123 on 10/12/2026, 9:05 transfer from DR. A SHAH. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Payment of INR99999999999999 received on your HDFC Bank Credit Card XX1234 on 2026-12-10 10:00 UTC. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs.499  debited  from account 1234 towards your HDFC Bank Credit Card on 10-xyz-26 10:00 UTC",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "rs 0.00 received towards your credit card xx1234 on 10-xyz-26 11:61. payment successful. avl limit: inr 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR1234567 withdrawn from ATM using debit card XX1234 on 10-Dec-26, 9:05; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "RS.1,000,000 HAS BEEN DEBITED FROM YOUR ACCOUNT 1234 ON 10-DEC-26 25:10 TO UNKNOWN. NOT YOU? CALL 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "inr12,34 has been debited from your ac x1234 on 10dec2026:14:22:10 to café coffee. avl limit: inr 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR12,34 debited from AC X1234 towards your HDFC Bank Credit Card on 10 Dec 2026 13:10 PM. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "RS. 10,00,000 CREDITED\nACCOUNT ENDING 1234\n10-12-26 12:05 AM\nUPI/P2A/634512345678/AMAZON. IMPS REF NO. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "AMAZON",
+"date": 1796841300,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "PAYMENT OF ₹499 RECEIVED ON YOUR HDFC BANK CREDIT CARD XX1234 ON 10 DEC 2026 AT 02:15 PM REF NO 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892300,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "123456  is  your OTP for Rs.1,000,000 at UBER INDIA on Card 1234. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "ICICI Bank account 1234 debited for INR12,34 on 10-12-26; Swiggy credited. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Get Rs99999999999999 credited to your account instantly Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 0.00 received towards your credit card XX1234 on 14:22:10. Payment successful",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.1,20,000.50 debited from A/c on 31-11-26 14:22 IST. Self transfer via UPI to NIPPON INDIA MF Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "₹99999999999999 debited\naccount ending 1234\n10 december 2026 14:22:10\nupi/p2m/634512345678/city store. avl limit: inr 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Total amount due ₹1,499.00 on HDFC Bank Card x1234 by 10-DEC-2026. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Credit Alert! ₹12,34 credited to HDFC Bank A/C *1234 on 10 Dec 2026 14:22 IST from your own account. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 99999999999999 paid to KFC (kfc@ybl) from AC X1234 on 10-12-26 10:00 UTC; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 10,00,000 debited from AC X1234 on 10-12-26 11:61. P2P transfer via IMPS. Info: JIO*RECHARGE. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "JIO*RECHARGE",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "BANK_TRANSFER",
+"category": "TRANSFER",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR5.123 credited\na/c XX1234\n10-13-26 25:10\nUPI/P2A/634512345678/12:30 CAFE. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Your A/c no. XX1234 is credited with Rs 1234567 on 0-12-26 from JIO*RECHARGE. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Your payment of Rs 1234567 from A/c no. XX1234 to 12:30 CAFE failed on 10-DEC-2026 13:10 PM. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Total amount due INR499 on SBI Debit Card ending 1234 by 09-12-26. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "₹1,20,000.50 spent using Axis Credit Card no. XX1234 on 10-Dec-26:14:22:10 on CITY STORE. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": false,
+"merchant": "CITY STORE",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs. 499 has been debited from your a/c XX1234 on 10-12/26 10:00 +05:30 to CRED Club. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "rs. 1,000,000 debited from a/c XX1234 on 10-13-26 for SIP. Payee: CITY STORE. UPI (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "You have paid INR 0.00 to SHITALA via UPI from Acct XX123 on 10-12-36:14:22:10. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have received Rs 1,499.00 from INDIAN OIL-PUMP in account 1234 on 10Dec26 25:10. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": true,
+"merchant": "INDIAN OIL-PUMP in account 1234",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "OTHER",
+"category": "FUEL",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Sent INR 1,499.00 from Kotak Bank A/c to NIPPON INDIA MF on 10/12/26 Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "AMAZON PAY IN E COMMERCE has requested Rs 1,000,000 from A/c on 10-xyz-26 25:10. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 5.123 debited\nA/C *1234\nDecember 10 2026 12:05 am\nUPI/P2M/634512345678/rahul@okaxis Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 10,00,000 withdrawn from ATM using debit card XX1234 on 10-12-26 13:10 PM Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Spent rs. 12,34\nCard 1234\n10/12/2026 10:00 UTC\n12:30 CAFE",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs75.5 has been debited from your A/c no. XX1234 on 10-Dec-26 11:61 to your own account Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "rs. 99999999999999 debited from Acct XX123 on 10-DEC-2026 12:05 am for SIP. Payee: JIO*RECHARGE. UPI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "CRED Club has requested rs. 0.00 from Acct XX123 on 10-Dec-26; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Payment of Rs 5.123 received on your HDFC Bank Credit Card XX1234 on 09-12-26 10:00 UTC Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "rs. 499 has been debited from your AC X1234 on 2026-12-10 12:05 am to 12:30 CAFE. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "123456 IS YOUR OTP FOR INR 1,499.00 AT UNKNOWN ON AXIS BANK CREDIT CARD NO. XX1234. NOT YOU? CALL 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs1234567  transferred  from your account A/c no. XX1234 to AMAZON IN E COMMERCE date: 10Dec26 14:22 IST",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1234567",
+"credit": false,
+"merchant": "AMAZON IN E COMMERCE",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs. 99999999999999 received in your account A/C *1234 from SHITALA on 10 Dec 2026 11:61. share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 60.00 withdrawn from ATM using debit card XX1234 on 10 Dec 2026 10:00 +05:30. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796877000,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Sent Rs.0.00\nFrom HDFC Bank a/c XX1234\nTo A&B TRADERS\nOn 10 Dec 2026\nRef 634512345678. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "ICICI Bank account ending 1234 debited for INR 0.00 on 09-12-26; UNKNOWN credited; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have received Rs1,000,000 from A/c XX5678 in A/c on 09-12-26 10:00 UTC. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796810400,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "5678",
+"certain": true
+}
+},
+{
+"body": "Rs 12,34 received in your account A/C *1234 from NIPPON INDIA MF on 10 Dec 2026; ref AXIS12345678 and ref 634512345678",
+"sender": null,
+"received": null,
+"expected": null
+},
+{
+"body": "Sent rs. 1,499.00 from Kotak Bank A/c no. XX1234 to UNKNOWN on 09-12-26 10:00 +05:30 Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796790600,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Your AC X1234 is credited with Rs1,000,000 on 10-Dec-26:14:22:10 from SHITALA. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "SHITALA",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹1,20,000.50 credited to a/c XX1234 on 10-12-26. Remitter name: AMAZON. NEFT redemption; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": true,
+"merchant": "AMAZON",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs. 75.5 is credited to your account ending 1234 by NEFT from Café on 10-Dec-26. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "Café",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs75.5 received towards your credit card XX1234 on 10-DEC-2026 14:22 IST. Payment successful Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs12,34 debited\naccount 1234\n10-Dec-26\nUPI/P2M/634512345678/CRED (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs1,20,000.50 spent using HDFC Bank Card x1234 on December 10 2026 on A/c XX5678. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent Rs499 from Kotak Bank AC X1234 to RAHUL KUMAR on 10Dec26 25:10. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.75.5  debited  from a/c XX1234 on 10-12-26 14:22 IST. Self transfer via UPI to Apollo Pharmacy Ltd.. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": false,
+"merchant": "Apollo Pharmacy Ltd",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs. debited\nAcct XX123\n10-12-26\nUPI/P2M/634512345678/M/S A&B TRADERS (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "rs. 75.5 debited\nA/C *1234\n10/12/2026 13:10 PM\nUPI/P2M/634512345678/AMAZON PAY IN E COMMERCE. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "123456 is your OTP for Rs.0.00 at BIGBASKET.COM on ICICI Bank Card XX1234. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "₹1234567 spent using Axis Bank Credit Card no. XX1234 on 10-12-26 13:10 PM on SHITALA. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "₹75.5 received in your account a/c XX1234 from M/S A&B TRADERS on 10/12/2026, 9:05. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "M/S A&B TRADERS",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "sent  rs  5.123\nfrom hdfc bank account 1234\nto bigbasket.com\non 10-dec-26 11:61\nref 634512345678. avl limit: inr 90,000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "₹1,000,000 spent using SBI Debit Card ending 1234 on 2026-12-10 14:22 IST on UNKNOWN",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs. 1234567 withdrawn from ATM using debit card XX1234 on 10-DEC-2026 12:05 am. Never share your",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1234567",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796841300,
+"timeSource": "BANK_REPORTED",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.99999999999999 received towards your credit card XX1234 on 2026-12-10 11:61. Payment successful. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs.1234567 credited\na/c XX1234\n10 Dec 2026 14:22:10\nUPI/P2A/634512345678/VPA shop@ybl CITY STORE; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1234567",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop@ybl",
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR 75.5 spent on SBI Debit Card ending 1234 at AMAZON on 10Dec26, 9:05. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": false,
+"merchant": "AMAZON",
+"date": 1796873700,
+"timeSource": "BANK_REPORTED",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Payment of ₹99999999999999 received on your HDFC Bank Credit Card XX1234 on 2026-12-10 10:00 UTC. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Get Rs 60.00 credited to your account instantly (UPI 634512345678)",
+"sender": "JD-SBIUPI",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs.5.123 has been debited from your account 1234 on 09-12-26 at 02:15 PM to 12:30 CAFE (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Get INR10,00,000 credited to your account instantly (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR12,34 spent on SBI Debit Card ending 1234 at D'MART on 10Dec26 12:05 am. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs1,000,000 has been debited from your a/c XX1234 on 10/12/26 to Café Coffee. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "Café Coffee",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Sent Rs.5.123 from Kotak Bank A/c to रमेश on Dec 10, 2026:14:22:10 Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Total amount due Rs60.00 on ICICI Bank Card XX1234 by 10Dec26 (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs499 is credited to your A/C by NEFT from NIPPON INDIA MF on 10-Dec-26 14:22 IST. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 1,000,000 spent using Card 1234 on 10/12/26 11:61 on KUMAR; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Your account 1234 is credited with rs. 12,34 on 10Dec26 25:10 from CRED. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Payment of Rs 75.5 received on your HDFC Bank Credit Card XX1234 on 10/12/2026. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "123456  is  your OTP for INR5.123 at your own account on Axis Bank Credit Card no. XX1234. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Spent ₹5.123\nHDFC Bank Card x1234\n2026-12-10 at 02:15 PM\nUBER INDIA. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Your payment of ₹1,000,000 A/c to Apollo Pharmacy Ltd. failed on 10/12/2026, 9:05; ref AXIS12345678 and ref 634512345678",
+"sender": null,
+"received": null,
+"expected": null
+},
+{
+"body": "123456 is your OTP for Rs 60.00 at AMAZON PAY IN E COMMERCE on SBI Debit Card ending 1234. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "rs. 499 debited from A/c for UPI payment to VPA shop@ybl CITY STORE. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 60.00 paid to rahul@okaxis from AC X1234 on 31-11-26 10:00 +05:30. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 12,34 credited\na/c XX1234\n10-Dec-26, 9:05\nUPI/P2A/634512345678/INDIAN OIL-PUMP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "ICICI Bank AC X1234 debited for Rs 10,00,000 on 10-DEC-2026; M/S A&B TRADERS credited",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "M/S A&B TRADERS",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Get rs. 499 credited to your account instantly. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "ICICI Bank A/c for Rs 1,499.00 on 2026-12-10 14:22 IST; A/c XX5678 credited. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "INR12,34 credited\nA/C *1234\n2026-12-10 14:22:10\nUPI/P2A/634512345678/CRED (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "payment of rs499 received on your hdfc bank credit card xx1234 on 10/12/2026 14:22 ist. bal rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹5.123 DEBITED\nA/C XX1234\n10 DEC 2026 12:05 AM\nUPI/P2M/634512345678/CRED CLUB REF NO 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "AMAZON has requested INR 1,499.00 from account 1234 on 10-Dec-26. IMPS Ref no. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have paid Rs 5.123 to UBER INDIA via UPI from A/C *1234 on 10-Dec-26 at 02:15 PM. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Total amount due Rs 499 on HDFC Bank Card x1234 by 10-Dec-26. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have received Rs.75.5 from XXXX1234 in account ending 1234 on 10/12/26; ref AXIS12345678 and ref 634512345678",
+"sender": null,
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Total amount due INR60.00 on HDFC Bank Card x1234 by 10/12/26. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.10,00,000 withdrawn from ATM using debit card on Dec 10, 2026 10:00 +05:30. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Credit Alert! Rs 0.00 credited to HDFC Bank AC X1234 on 10Dec2026 12:05 am from VPA shop@ybl CITY STORE. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "A/c XX5678 has requested Rs.10,00,000 from a/c XX1234 on 10/12/26 14:22:10; AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "rs. 1,499.00 debited from A/c towards your HDFC Bank Credit Card on 10Dec26. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Credit Alert! ₹75.5 credited to HDFC Bank account 1234 on 10/12/26 from UNKNOWN. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Your payment of rs. 1,20,000.50 from A/c to Café Coffee failed on 10/12/26, 9:05; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs75.5 withdrawn from ATM using debit card XX1234 on 10 Dec 2026 13:10 PM Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Payment of ₹5.123 received on your HDFC Bank Credit Card XX1234 on Dec 10, 2026, 9:05 Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "ICICI Bank A/c debited for INR 75.5 on 10/12/26 at 02:15 PM; CITY STORE credited Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have paid Rs.1,20,000.50 to INDIAN OIL-PUMP via UPI from A/C *1234 on 1/2/26 at 02:15 PM (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": false,
+"merchant": "INDIAN OIL-PUMP",
+"date": 1769935500,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "FUEL",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "inr 10,00,000 debited from a/c xx1234 on 10-dec-2026 11:61. self transfer via upi to your own account ref no 634512345678 -sbi",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "You have paid ₹5.123 to Café Coffee via UPI from account 1234 on 09-12-26 10:00 UTC. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "You have received INR75.5 from KFC (kfc@ybl) in A/c no. XX1234 on 10Dec26 at 02:15 PM (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Get Rs99999999999999 credited to your account ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR5.123 credited\nA/c\n10-12-26 at 02:15 PM\nUPI/P2A/634512345678/CRED Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 1,000,000 debited from account 1234 on 10-12-26, 9:05. Self transfer via UPI to Ola Cabs. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "Ola Cabs",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "SELF_TRANSFER",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹1,000,000 credited to a/c XX1234 on 2026-12-10 11:61. Remitter name: CRED. NEFT redemption",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "CRED",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "BANK_TRANSFER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Get Rs60.00 credited to your account instantly Refno 634512345678",
+"sender": null,
+"received": null,
+"expected": null
+},
+{
+"body": "Your A/c is credited with INR 12,34 on 2026-12-10, 9:05 from KFC (kfc@ybl). UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "SBI MF has requested INR 499 from Acct XX123 on 10-DEC-2026 13:10 PM Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "UBER INDIA has requested INR1234567 from account ending 1234 on 10-DEC-2026 25:10. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "sent rs.1234567\nfrom hdfc bank account 1234\nto kfc (kfc@ybl)\non 09-12-26 14:22:10\nref 634512345678. upi ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1234567",
+"credit": false,
+"merchant": "kfc",
+"date": 1796806330,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "FOOD_AND_DINING",
+"upiId": "kfc@ybl",
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Dear SBI User, your AC X1234-credited by INR 1,499.00 on 10 Dec 2026, 9:05 transfer from A/c XX5678. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1499.00",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796873700,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": null,
+"certain": true
+}
+},
+{
+"body": "rs. 1,000,000 credited\naccount ending 1234\n10/12/26, 9:05\nUPI/P2A/634512345678/RAHUL KUMAR. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "RAHUL KUMAR",
+"date": 1796873700,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "₹1,20,000.50 paid to RAHUL KUMAR from account 1234 on 10-Dec-26 25:10. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR 1,499.00 credited to account ending 1234 on 10/12/26 10:00 +05:30. Remitter name: Apollo Pharmacy Ltd.. NEFT redemption Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1499.00",
+"credit": true,
+"merchant": "Apollo Pharmacy Ltd",
+"date": 1796877000,
+"timeSource": "BANK_REPORTED",
+"method": "BANK_TRANSFER",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR 499 is credited to your a/c XX1234 by NEFT from Apollo Pharmacy Ltd. on 10-13-26. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": true,
+"merchant": "Apollo Pharmacy Ltd",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "BANK_TRANSFER",
+"category": "HEALTHCARE",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs.10,00,000 debited from ac x1234 for upi payment to uber india. if not u? call 1800000000. -sbi",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "XXXX1234 has requested Rs 12,34 from a/c XX1234 on 10-Dec-26 25:10. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent Rs 1,499.00 from Kotak Bank A/C *1234 to UBER INDIA on 10/12/26 13:10 PM. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "TOTAL AMOUNT DUE RS. 75.5 ON HDFC BANK CARD X1234 BY 09-12-26; REF AXIS12345678 AND REF 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Your payment of INR1,000,000 from A/c to CRED failed on 10/12/26, 9:05 Ref No 634512345678 -SBI",
+"sender": "JD-SBIUPI",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Get Rs.10,00,000 credited to your account instantly. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent INR1,000,000 from Kotak Bank A/C *1234 to CRED Club on 10-12-26 11:61; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "inr1,499.00 debited from a/c xx1234 towards your hdfc bank credit card on 10/12/2026 10:00 utc (upi 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.1,499.00 withdrawn from ATM using debit card XX1234 on 10-12/26 10:00 +05:30 (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1499.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Dear UPI user account 1234 debited by 5.123 on date 10Dec26 13:10 PM trf to DR. A SHAH",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Get ₹1,000,000 credited your account instantly Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent Rs.499 from Kotak Bank A/c to VPA shop@ybl CITY STORE on 29-02-26 (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs.1,20,000.50 debited from Acct XX123 for UPI payment to DR. A SHAH Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": false,
+"merchant": "DR",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "123",
+"certain": true
+}
+},
+{
+"body": "Rs499 will be debited from A/C *1234 on 10-Dec-26 10:00 UTC for rahul@okaxis; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Dear SBI User, your account ending 1234-credited by ₹5.123 on 10-Dec-26 transfer from रमेश. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "rs 499 spent on hdfc bank card x1234 at city store on 10-dec-2026 14:22:10. avl limit: inr 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": false,
+"merchant": "city store",
+"date": 1796892730,
+"timeSource": "BANK_REPORTED",
+"method": "CREDIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR 60.00 debited from X1234 on 10/12/26 10:00 +05:30. P2P transfer via IMPS. Info: SHITALA. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Total amount due INR 499 on HDFC Bank Card x1234 by 29-02-26. UPI Ref 634512345678",
+"sender": null,
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Spent INR60.00\nSBI Debit Card ending 1234\n09-12-26 10:00 UTC\nDR. A SHAH. Avl Limit: INR",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "UTC DR",
+"date": 1796790600,
+"timeSource": "BANK_REPORTED",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs.1,000,000 debited from acct xx123 for upi payment to amazon. if not u? call 1800000000. -sbi",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "amazon",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "123",
+"certain": true
+}
+},
+{
+"body": "Dear UPI user account 1234 debited by 0.00 on date 10Dec26:14:22:10 trf to Ola Cabs Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "ICICI Bank A/c no. XX1234 debited for Rs.60.00 on 2026-12-10, 9:05; VPA shop@ybl CITY STORE credited Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796873700,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop@ybl",
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "ICICI Bank A/C *1234 debited for Rs.60.00 on 10/12/26; JIO*RECHARGE credited Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "JIO*RECHARGE",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "You have received Rs12,34 from CRED in a/c XX1234 on 10/12/2026:14:22:10 Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "INR 1,20,000.50 received towards your credit card XX1234 on 10-Dec-26 25:10. Payment successful (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "YOU HAVE PAID INR 499 TO CITY STORE VIA UPI FROM AC X1234 ON 10-12/26, 9:05; REF AXIS12345678 AND REF 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": false,
+"merchant": "CITY STORE",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "rs. 60.00 debited from Acct XX123 for UPI payment to XXXX1234. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "123",
+"certain": true
+}
+},
+{
+"body": "You have received ₹1,000,000 from KFC (kfc@ybl) in A/c no. XX1234 on 10/12/2026 10:00 UTC. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796896800,
+"timeSource": "BANK_REPORTED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": "kfc@ybl",
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Sent Rs.1,000,000 Kotak Bank Acct XX123 to KFC (kfc@ybl) on 0-12-26 10:00 UTC Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Payment of Rs.499 received on your HDFC Bank Credit Card XX1234 on 10/12/26. If not call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "CREDIT_CARD",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs10,00,000 received in your account AC X1234 from UBER INDIA on 10-DEC-2026 10:00 UTC. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": true,
+"merchant": "UBER INDIA",
+"date": 1796896800,
+"timeSource": "BANK_REPORTED",
+"method": "OTHER",
+"category": "TRANSPORT",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Your payment of INR 0.00 from Acct XX123 to DR. A SHAH failed on 2026-12-10. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Sent Rs1,20,000.50\nFrom HDFC Bank A/c no. XX1234\nTo rahul@okaxis\nOn 10Dec2026 14:22 IST\nRef 634512345678. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "120000.50",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "rahul@okaxis",
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Dear UPI user account ending 1234 debited by 60.00 on date 10-Dec-26 trf to D'MART. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "D'MART",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "INR 1234567 debited from AC X1234 towards your HDFC Bank Credit Card on 09-12-26 12:05 am (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1234567",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796754900,
+"timeSource": "BANK_REPORTED",
+"method": "UPI",
+"category": "CARD_BILL_PAYMENT",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Credit Alert! INR 75.5 credited to HDFC Bank A/C *1234 on 10-Dec-26 10:00 +05:30 from D'MART. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "D'MART",
+"date": 1796877000,
+"timeSource": "BANK_REPORTED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "You have received Rs60.00 from Café Coffee in A/C *1234 on 10 Dec 2026 Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": true,
+"merchant": "Café Coffee in A/C *1234",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "123456 IS YOUR OTP FOR RS.75.5 NIPPON INDIA MF ON SBI DEBIT CARD ENDING 1234. IMPS REF NO. 634512345678.",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "rs. 60.00 withdrawn from ATM using debit card XX1234 on 10-Dec-26 14:22 IST Refno 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "60.00",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796892720,
+"timeSource": "BANK_REPORTED",
+"method": "DEBIT_CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Dear SBI User, your A/C *1234-credited by Rs.75.5 10 Dec 2026 14:22:10 transfer from XXXX1234. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": true,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs.10,00,000 debited\na/c XX1234\n10 Dec 2026\nUPI/P2M/634512345678/VPA shop@ybl CITY STORE. UPI Ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "UNKNOWN MERCHANT",
+"date": 1796841000,
+"timeSource": "DATE_ONLY",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": "shop@ybl",
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Total amount due Rs.99999999999999 on SBI Debit Card ending 1234 by 29-02-26. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "RS 75.5 DEBITED FROM A/C XX1234 ON 10DEC2026 13:10 PM FOR SIP. PAYEE: JIO*RECHARGE. UPI REF NO 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "75.5",
+"credit": false,
+"merchant": "JIO*RECHARGE",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "UPI",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": "634512345678",
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Rs 60.00 will be debited from account 1234 on 31-11-26 10:00 UTC for RAHUL KUMAR (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Credit Alert! Rs.0.00 credited to HDFC Bank A/c on 09-12-26 11:61 from Swiggy. Never share your OTP",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs 10,00,000 from Acct XX123 for UPI payment to your own account (UPI 634512345678)",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Sent rs. 0.00 from Kotak Bank AC X1234 to INDIAN OIL-PUMP on 10Dec26 14:22 IST. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": null,
+"expected": null
+},
+{
+"body": "Rs 12,34 credited to Acct XX123 on 10-DEC-2026. Remitter name: AMAZON. NEFT redemption Ref No 634512345678 -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Rs 1,20,000.50 spent using ICICI Bank Card XX1234 on 2026-12-10 10:00 +05:30 on Swiggy. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR12,34 credited\naccount 1234\n10/12/26\nUPI/P2A/634512345678/CITY STORE. Not you? Call 18000000000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Get ₹12,34 credited to your account instantly; ref AXIS12345678 and ref 634512345678",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "₹499 has been debited from your account 1234 on 10Dec26 13:10 PM to DR. A SHAH. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "499",
+"credit": false,
+"merchant": "DR",
+"date": 1796886060,
+"timeSource": "MESSAGE_RECEIVED",
+"method": "OTHER",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Spent INR1,000,000\nCard 1234\n10 Dec 2026 10:00 +05:30\nCafé Coffee",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": {
+"amount": "1000000",
+"credit": false,
+"merchant": "+05:30 Café Coffee",
+"date": 1796877000,
+"timeSource": "BANK_REPORTED",
+"method": "CARD",
+"category": "UNCATEGORIZED",
+"upiId": null,
+"reference": null,
+"last4": "1234",
+"certain": true
+}
+},
+{
+"body": "Your Acct XX123 is credited with ₹0.00 on 10-DEC-2026 25:10 from Swiggy. Bal Rs 5,000.00",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "INR1,000,000 debited from a/c XX1234 on 10 Dec 2026 for SIP. Payee: Café Coffee. UPI. Avl Limit: INR 90,000",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Total amount due Rs 75.5 on HDFC Bank Card x1234 by 10 Dec 2026. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+},
+{
+"body": "Your A/C *1234 is credited with Rs10,00,000 on 10Dec26 11:61 from DR. A SHAH. If not u? call 1800000000. -SBI",
+"sender": "VM-HDFCBK",
+"received": 1796886060,
+"expected": null
+}
+]

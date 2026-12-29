@@ -20,4 +20,6 @@ public class UserInfo {
     private String picture;
 
     private String role;
+
+    private boolean gmailAccess;
 }

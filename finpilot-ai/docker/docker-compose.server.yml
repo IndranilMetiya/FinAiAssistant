@@ -1,0 +1,58 @@
+# Added to docker-compose.yml on a server. Steps: docker/ONLINE.md
+services:
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Add DOMAIN to .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - https-data:/data
+    depends_on:
+      - web
+
+  web:
+    # Only the https container is reachable from outside.
+    ports: !reset []
+
+  backend:
+    environment:
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
+
+  # One backup a day in docker/backups, kept for 14 days.
+  backup:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${FINPILOT_DB_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    command:
+      - sh
+      - -c
+      - |
+        umask 077
+        # On a new server the tables appear a little after the database.
+        until psql -h db -U postgres -d finAIAgent -tAc "SELECT 1 FROM app_users LIMIT 1" > /dev/null 2>&1; do sleep 5; done
+        while true; do
+          file=/backups/finpilot-$$(date +%F).dump
+          if pg_dump -h db -U postgres -Fc finAIAgent > $$file.tmp; then
+            mv $$file.tmp $$file
+            find /backups -name 'finpilot-*.dump' -mtime +14 -delete
+            echo "Backup saved"
+            sleep 86400
+          else
+            rm -f $$file.tmp
+            echo "Backup failed, trying again in 10 minutes" >&2
+            sleep 600
+          fi
+        done
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  https-data:

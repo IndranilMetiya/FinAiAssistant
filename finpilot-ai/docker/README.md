@@ -30,9 +30,6 @@ Your own PostgreSQL is only read. From then on the two databases are separate: w
 
 `docker compose down -v` **deletes the Docker database**. Use it only to start again with `copy-data.sh`.
 
-## On a server
+## On your phone, or for friends
 
-- Copy `.env` securely; do not create a new encryption key, or saved Gmail access and profiles cannot be read.
-- Put an HTTPS proxy such as Caddy in front of port 8080, passing on `Host` and `X-Forwarded-Proto`, and set `COOKIE_SECURE=true` in `.env`.
-- Add `https://your-domain/login/oauth2/code/google` to the redirect addresses in Google Cloud.
-- `NIGHTLY_SYNC=true` syncs every account at 2 AM.
+Phones need an https address. [ONLINE.md](ONLINE.md) shows how to get one, free from your Mac or on a server.

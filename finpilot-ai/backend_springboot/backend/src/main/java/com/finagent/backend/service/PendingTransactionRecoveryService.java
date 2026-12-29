@@ -20,7 +20,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -47,9 +46,6 @@ public class PendingTransactionRecoveryService {
 
     private static final ZoneId IST =
             ZoneId.of("Asia/Kolkata");
-
-    private static final String GMAIL_SCOPE =
-            "https://www.googleapis.com/auth/gmail.readonly";
 
     private static final Set<String> UNKNOWN_MERCHANTS =
             Set.of(
@@ -82,7 +78,7 @@ public class PendingTransactionRecoveryService {
 
     public PendingTransactionRecoveryResponse recover(
             OidcUser principal,
-            OAuth2AuthorizedClient authorizedClient,
+            String accessToken,
             long afterId,
             int limit) {
 
@@ -95,9 +91,6 @@ public class PendingTransactionRecoveryService {
         }
 
         String ownerKey = requireOwner(principal);
-
-        String accessToken =
-                requireGmailAccess(principal, authorizedClient);
 
 
         if (!runningOwners.add(ownerKey)) {
@@ -887,43 +880,7 @@ public class PendingTransactionRecoveryService {
     }
 
 
-    // 11. Require valid Gmail authorization
-
-    private String requireGmailAccess(
-            OidcUser principal,
-            OAuth2AuthorizedClient authorizedClient) {
-
-        if (authorizedClient == null
-                || !"google".equals(
-                authorizedClient.getClientRegistration()
-                        .getRegistrationId()
-        )
-                || !Objects.equals(
-                principal.getName(),
-                authorizedClient.getPrincipalName()
-        )
-                || authorizedClient.getAccessToken() == null) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Reconnect Google before recovering transactions"
-            );
-        }
-
-        if (!authorizedClient.getAccessToken()
-                .getScopes().contains(GMAIL_SCOPE)) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Gmail read permission is required"
-            );
-        }
-
-        return authorizedClient.getAccessToken().getTokenValue();
-    }
-
-
-    // 12. Describe individual record changes
+    // 11. Describe individual record changes
 
     private record RecoveryChange(
 

@@ -14,6 +14,10 @@ public record AdminUserResponse(
 
         Instant createdAt,
 
-        Instant lastSeenAt
+        Instant lastSeenAt,
+
+        boolean gmailAccess,
+
+        boolean gmailConnected
 
 ) {}

@@ -37,7 +37,12 @@ MONTHS = {name: i for i, name in enumerate(
 DATE = r"(\d{1,2})(?:[/-](\d{1,2})[/-]|[ -]?([A-Za-z]{3})[a-z]{0,6}[ ,-]*)(\d{4}|\d{2})(?!\d)"
 ROW_START = re.compile(r"^(?:\d{1,4}[ .)]+)?" + DATE)
 LEADING_DATE = re.compile(r"^\s*" + DATE + r"(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?")
-SPLIT_YEAR = re.compile(r"^(\s*\d{1,2} [A-Za-z]{3})\s*\n\s*(\d{4})\b", re.M)
+# A date broken over two or three lines: "12 Dec" and "2026", or "12-12-" and "26".
+SPLIT_NAME = re.compile(r"^(\s*\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\b", re.M)
+SPLIT_NUMBER = re.compile(r"^(\s*\d{1,2}[/-])\s*(\d{1,2}[/-])\s*(\d{4}|\d{2})\b", re.M)
+# Narrow date columns: "12 Dec  12 Dec  TO TRANSFER ..." with "2026  2026 ..." on the next line.
+SPLIT_YEARS = re.compile(
+    r"^([ \t]*\d{1,2} [A-Za-z]{3})([ \t]+\d{1,2} [A-Za-z]{3})(?![A-Za-z]|[ ,-]*\d{4}\b)([^\n]*)\n[ \t]*(\d{4})[ \t]+(\d{4})\b", re.M)
 MONEY = re.compile(
     r"(?<![\w.,/-])(-?)(?:(?:Rs\.?|INR|₹)\s*)?(\d{1,3}(?:,\d{2,3})+\.\d{2}|\d+\.\d{2})(?![\d.,/%])(?:\s*\(?(CR|DR)\b\)?)?", re.I)
 OPENING = re.compile(
@@ -136,7 +141,9 @@ def split_rows(text):
             description = " ".join(MONEY.sub(" ", " ".join(parts)).split())
             rows.append(Row(day, description, [to_money(m) for m in found]))
 
-    for line in SPLIT_YEAR.sub(r"\1 \2", text).splitlines():
+    text = SPLIT_YEARS.sub(r"\1 \4\2 \5\3\n", text)
+    text = SPLIT_NUMBER.sub(r"\1\2\3", SPLIT_NAME.sub(r"\1 \2 \3", text))
+    for line in text.splitlines():
         line = " ".join(line.split())
         start = ROW_START.match(line)
         found = to_date(start) if start else None
@@ -237,8 +244,8 @@ def categorize(text, merchant, method, kind):
 def parse_text(text):
     rows = split_rows(text)[:MAX_ROWS + 1]
     opening = OPENING.search(text)
-    # The opening groups start after the wording, so rebuild a plain money match.
-    opening = to_money(MONEY.search(opening[0], opening.start(2) - opening.start())) if opening else None
+    # Its groups are the groups of MONEY.
+    opening = to_money(opening) if opening else None
     # Some banks print the newest transaction first.
     options = [check_balances(order, opening) for order in (rows, rows[::-1])]
     return max(options, key=lambda checked: sum(1 for item in checked if item[1]))

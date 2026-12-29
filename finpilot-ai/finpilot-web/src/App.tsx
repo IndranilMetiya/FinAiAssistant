@@ -61,9 +61,9 @@ function Login({ auth, error, retry }: { auth: Auth; error: string; retry: () =>
         <div className="login-symbol"><BarChart3 size={55} strokeWidth={1.5}/></div>
         <h1>Your money.<br/>In focus.</h1>
         <p>Bring supported transaction alerts into one clear, organized view.</p>
-        <div className="login-feature"><ShieldCheck size={19}/> Read-only Gmail access</div>
+        <div className="login-feature"><ShieldCheck size={19}/> Bank messages and statements in one place</div>
         <div className="login-feature"><CheckCircle size={19}/> You review transactions before they count</div>
-        <div className="login-feature"><Clock size={19}/> Optional background synchronization</div>
+        <div className="login-feature"><Clock size={19}/> Private to your account</div>
       </div>
       <span className="login-footer">FinPilot · Personal finance</span>
     </section>
@@ -73,7 +73,7 @@ function Login({ auth, error, retry }: { auth: Auth; error: string; retry: () =>
         <><h2>Welcome to FinPilot</h2><p>Sign in to see your personal dashboard.</p>
         {auth === "error" && <div className="inline-error" role="alert">{error}<button className="text-button" onClick={retry}>Try again <ArrowRight size={15}/></button></div>}
         <button className="google-button" onClick={() => googleLogin()}><span className="google-g" aria-hidden="true">G</span> Continue with Google <ArrowRight size={18}/></button>
-        <p className="small-note"><ShieldCheck size={16}/> Your bank credentials are never requested by FinPilot.</p>
+        <p className="small-note"><ShieldCheck size={16}/> Your bank credentials are never requested by FinPilot. <a href="/privacy.html">Privacy</a></p>
         </>}
     </div></section>
   </div>;
@@ -223,7 +223,7 @@ function App() {
     } finally { setReviewBusy(false); }
   }
 
-  async function action(kind: "sync" | "enable" | "disable" | "logout") {
+  async function action(kind: "sync" | "disable" | "logout") {
     if (busyAction || reviewBusy) return;
     if (kind === "disable" && !window.confirm("Disable automatic Gmail synchronization? Confirmed transactions will be kept.")) return;
     setBusyAction(kind); setNotice(null);
@@ -238,9 +238,6 @@ function App() {
         ].filter(Boolean).join(" ");
         const ok = run.status === "SUCCESS";
         setNotice({ kind: ok ? "success" : "warning", message: human(run.status) + " · " + run.importedForReview + " imported for review, " + (run.autoApproved ?? 0) + " auto-approved, " + run.duplicates + " duplicates skipped." + (run.statementsRead ? " " + run.statementsRead + (run.statementsRead === 1 ? " statement" : " statements") + " read, " + (run.statementPayments ?? 0) + " payments added." : "") + (earlier ? " " + earlier + " Use Past months to add older ones." : "") });
-      } else if (kind === "enable") {
-        const status = await api.enableSync();
-        setNotice({ kind: status.syncEnabled ? "success" : "warning", message: status.syncEnabled ? "Automatic synchronization enabled." : "The connection was not enabled." });
       } else {
         await api.disableSync(); setLastRun(null);
         setNotice({ kind: "success", message: "Automatic synchronization disabled." });
@@ -249,9 +246,7 @@ function App() {
     } catch (err) {
       if (err instanceof AuthRequired) endSession();
       else {
-        const msg = err instanceof ApiError && err.status === 409 && kind === "enable"
-          ? "Reconnect Google first to obtain offline authorization, then enable sync again."
-          : err instanceof ApiError ? err.message : "Unable to complete the action. Please try again.";
+        const msg = err instanceof ApiError ? err.message : "Unable to complete the action. Please try again.";
         setNotice({ kind: "error", message: msg });
       }
     } finally { setBusyAction(null); }
@@ -264,28 +259,29 @@ function App() {
     onEdit: (row: Transaction, body: PendingTransactionEdit) => changeTransaction(() => api.editTransaction(row.id, body), "Transaction updated."),
     onDelete: (row: Transaction) => void changeTransaction(() => api.deleteTransaction(row.id, row.version), "Transaction deleted. It will not be imported again."),
   };
+  const gmail = !!user.gmailAccess;
   const syncReady = !!data?.sync.syncEnabled && data.sync.lastSyncStatus !== "RECONNECT_REQUIRED";
   const initial = (user.name || user.email || "F").trim().charAt(0).toUpperCase();
   return <div className="app-shell">
     {mobileOpen && <button className="mobile-backdrop" onClick={() => setMobileOpen(false)} aria-label="Close navigation"/>}
     <aside className={"sidebar " + (mobileOpen ? "sidebar-open" : "")}>
       <div className="sidebar-brand"><Logo/><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={22}/></button></div>
-      <nav aria-label="Main navigation">{links.map(({id,label,Icon}) => <button key={id} className={"nav-link " + (page === id ? "active" : "")} disabled={reviewBusy} onClick={() => navigate(id)} aria-label={label} aria-current={page === id ? "page" : undefined}><Icon size={19}/><span>{label}</span>{id === "review" && !!data?.summary.pendingReviewCount && <span className="nav-count">{data.summary.pendingReviewCount}</span>}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="connection-mini"><div className="mini-top"><Mail size={17}/><strong>Gmail</strong></div><Status status={data?.sync.lastSyncStatus || "NEVER_RUN"} enabled={!!data?.sync.syncEnabled}/><button className="text-button" onClick={() => navigate("connections")}>Manage connection <ChevronRight size={14}/></button></div>
+      <nav aria-label="Main navigation">{links.filter(link => gmail || link.id !== "investments").map(({id,label,Icon}) => <button key={id} className={"nav-link " + (page === id ? "active" : "")} disabled={reviewBusy} onClick={() => navigate(id)} aria-label={label} aria-current={page === id ? "page" : undefined}><Icon size={19}/><span>{label}</span>{id === "review" && !!data?.summary.pendingReviewCount && <span className="nav-count">{data.summary.pendingReviewCount}</span>}</button>)}</nav>
+      <div className="sidebar-bottom">{gmail && <div className="connection-mini"><div className="mini-top"><Mail size={17}/><strong>Gmail</strong></div><Status status={data?.sync.lastSyncStatus || "NEVER_RUN"} enabled={!!data?.sync.syncEnabled}/><button className="text-button" onClick={() => navigate("connections")}>Manage connection <ChevronRight size={14}/></button></div>}
       <div className="profile"><span className="avatar">{initial}</span><div><strong>{user.name || "FinPilot user"}</strong><small title={user.email}>{user.email}</small></div><button className="icon-button logout" disabled={busyAction !== null || reviewBusy} onClick={() => action("logout")} aria-label="Sign out" title="Sign out"><LogOut size={19}/></button></div></div>
     </aside>
     <main className="workspace">
-      <header className="topbar"><div className="flex items-center gap-3"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={24}/></button><span className="breadcrumb">Workspace <ChevronRight size={14}/> <strong>{titles[page]}</strong></span></div><div className="topbar-right"><span className="desktop-status"><Status enabled={!!data?.sync.syncEnabled} status={data?.sync.lastSyncStatus || "NEVER_RUN"}/></span><NotificationBell revision={revision} externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy} onAuthExpired={endSession} onImported={()=>setRevision(v=>v+1)} openProfile={()=>navigate("profile")}/><span className="top-avatar">{initial}</span></div></header>
+      <header className="topbar"><div className="flex items-center gap-3"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={24}/></button><span className="breadcrumb">Workspace <ChevronRight size={14}/> <strong>{titles[page]}</strong></span></div><div className="topbar-right">{gmail && <><span className="desktop-status"><Status enabled={!!data?.sync.syncEnabled} status={data?.sync.lastSyncStatus || "NEVER_RUN"}/></span><NotificationBell revision={revision} externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy} onAuthExpired={endSession} onImported={()=>setRevision(v=>v+1)} openProfile={()=>navigate("profile")}/></>}<span className="top-avatar">{initial}</span></div></header>
       <div className="content">
-        <div className="page-heading"><div><p className="eyebrow">{page === "overview" || page === "alltime" ? "Your finances" : page === "transactions" ? "Activity" : page === "review" ? "Transaction imports" : page === "investments" ? "Investment activity" : "Account settings"}</p><h1>{page === "overview" ? "Hello, " + ((user.name || "").trim().split(/\s+/)[0] || "there") : titles[page]}</h1><p>{page === "overview" ? "Here’s your financial snapshot for " + monthLabel(month) + "." : page === "alltime" ? "Every confirmed transaction so far." : page === "transactions" ? "Browse confirmed transactions from your selected month." : page === "review" ? "Review imported transactions before they enter your financial records." : page === "investments" ? "Review extracted confirmations and reconcile actual bank debits." : page === "profile" ? "Details that open your bank statements automatically." : "Manage the Gmail connection for your account."}</p></div>
-        <div className="heading-actions">{(page==="overview"||page==="transactions")&&<button className="primary-button" disabled={!!busyAction||reviewBusy} onClick={()=>setManualOpen(v=>!v)}><Plus size={17}/> Add expense</button>}{page !== "connections" && page !== "review" && page !== "alltime" && page !== "profile" && <label className="month-field"><Calendar size={17}/><input aria-label="Select report month" type="month" value={month} disabled={reviewBusy || !!busyAction} onChange={e => setMonth(e.target.value || monthNow())}/></label>}<button className="secondary-button" disabled={!syncReady || !!busyAction || reviewBusy} onClick={() => setPastOpen(v => !v)} aria-expanded={pastOpen} title={!syncReady ? "Enable Gmail sync in Connections first" : "Fetch an earlier month"}><Clock size={16}/> Past months</button><button className="primary-button" disabled={!syncReady || !!busyAction || reviewBusy} onClick={() => action("sync")} title={!syncReady ? "Enable Gmail sync in Connections first" : "Fetch this month's alerts, investments and statements"}><RefreshCw className={busyAction === "sync" ? "spin" : ""} size={17}/>{busyAction === "sync" ? "Syncing…" : "Sync now"}</button></div></div>
+        <div className="page-heading"><div><p className="eyebrow">{page === "overview" || page === "alltime" ? "Your finances" : page === "transactions" ? "Activity" : page === "review" ? "Transaction imports" : page === "investments" ? "Investment activity" : "Account settings"}</p><h1>{page === "overview" ? "Hello, " + ((user.name || "").trim().split(/\s+/)[0] || "there") : titles[page]}</h1><p>{page === "overview" ? "Here’s your financial snapshot for " + monthLabel(month) + "." : page === "alltime" ? "Every confirmed transaction so far." : page === "transactions" ? "Browse confirmed transactions from your selected month." : page === "review" ? "Review imported transactions before they enter your financial records." : page === "investments" ? "Review extracted confirmations and reconcile actual bank debits." : page === "profile" ? "Details that open your bank statements automatically." : "Add bank messages and statements, and choose what is approved automatically."}</p></div>
+        <div className="heading-actions">{(page==="overview"||page==="transactions")&&<button className="primary-button" disabled={!!busyAction||reviewBusy} onClick={()=>setManualOpen(v=>!v)}><Plus size={17}/> Add expense</button>}{page !== "connections" && page !== "review" && page !== "alltime" && page !== "profile" && <label className="month-field"><Calendar size={17}/><input aria-label="Select report month" type="month" value={month} disabled={reviewBusy || !!busyAction} onChange={e => setMonth(e.target.value || monthNow())}/></label>}{gmail && <><button className="secondary-button" disabled={!syncReady || !!busyAction || reviewBusy} onClick={() => setPastOpen(v => !v)} aria-expanded={pastOpen} title={!syncReady ? "Enable Gmail sync in Connections first" : "Fetch an earlier month"}><Clock size={16}/> Past months</button><button className="primary-button" disabled={!syncReady || !!busyAction || reviewBusy} onClick={() => action("sync")} title={!syncReady ? "Enable Gmail sync in Connections first" : "Fetch this month's alerts, investments and statements"}><RefreshCw className={busyAction === "sync" ? "spin" : ""} size={17}/>{busyAction === "sync" ? "Syncing…" : "Sync now"}</button></>}</div></div>
         {notice && <NoticeBar notice={notice} onClose={() => setNotice(null)}/>}
         {pastOpen && <PastMonthsPanel externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy} onAuthExpired={endSession} onClose={()=>setPastOpen(false)}
           onFetched={fetched=>{setMonth(fetched);setRevision(v=>v+1);}} openReview={()=>navigate("review")}/>}
         {manualOpen && <ManualExpenseForm externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy}
           onAuthExpired={endSession} onClose={()=>setManualOpen(false)}
           onSaved={(date,already)=>{setManualOpen(false);setMonth(date.slice(0,7));setRevision(v=>v+1);setNotice({kind:"success",message:already?"Expense was already saved.":"Expense added to the selected month."});}}/>}
-        {page === "review" && <ReviewPage revision={revision} onChanged={() => setRevision(v => v+1)} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction}/>}
+        {page === "review" && <ReviewPage gmail={gmail} revision={revision} onChanged={() => setRevision(v => v+1)} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction}/>}
         {page !== "review" && (error ? <div className="panel error-panel"><CircleAlert size={26}/><h2>Unable to load data</h2><p>{error}</p><button className="primary-button" onClick={() => setRevision(v => v+1)}>Try again</button></div> : !data ? <div role="status" className="loading-panel"><RefreshCw className="spin" size={20}/> Loading your dashboard…</div> : <>
           {page === "overview" && <>
             <ViewPicker view={view} onChange={changeView}/>
@@ -301,7 +297,8 @@ function App() {
             {view !== "investments" && <section className="panel flow-panel"><div><h2>Transfers and card bills</h2><p>Shown separately from expenses.</p></div><div className="flow-values">{shows(view, "credits") && <div><span>Transfers in</span><strong>{money(data.summary.transfersIn)}</strong></div>}{shows(view, "debits") && <><div><span>Transfers out</span><strong>{money(data.summary.transfersOut)}</strong></div><div><span>Card bills paid</span><strong>{money(data.summary.cardBillPayments)}</strong></div><div><span>Total debits, less refunds and card bills</span><strong>{money(data.summary.recordedDebits)}</strong></div></>}</div></section>}
             {shows(view, "investments") && <section className="panel connection-panel">
               <div className="panel-heading"><div><h2>Investments</h2><p>Confirmed investment cash flows; ordinary expenses exclude these amounts.</p></div><BarChart3 size={20}/></div>
-              <div className="run-metrics"><div><span>Investment outflows</span><strong>{money(data.summary.investmentsOut ?? 0)}</strong></div><div><span>Investment inflows</span><strong>{money(data.summary.investmentsIn ?? 0)}</strong></div><div><span>Confirmed by email, bank debit not matched</span><strong>{money(data.summary.investmentsAwaitingDebit ?? 0)}</strong></div></div>
+              <div className="run-metrics"><div><span>Investment outflows</span><strong>{money(data.summary.investmentsOut ?? 0)}</strong></div><div><span>Investment inflows</span><strong>{money(data.summary.investmentsIn ?? 0)}</strong></div>{gmail && <div><span>Confirmed by email, bank debit not matched</span><strong>{money(data.summary.investmentsAwaitingDebit ?? 0)}</strong></div>}</div>
+              {gmail && <>
               <div className="panel-heading"><div><h2>Investment confirmations</h2><p>{data.summary.investmentNoticeCount ?? 0} notices received this month · informational, not posted to the ledger</p></div><button className="secondary-button" onClick={() => setPastOpen(true)}>Fetch a past month</button></div>
               {(data.summary.investmentNotices ?? []).length === 0 ? <p className="connection-desc">No investment confirmations captured in this month.</p> :
                 <div className="connection-details" style={{ gridTemplateColumns: "1fr" }}>
@@ -309,6 +306,7 @@ function App() {
                     <div><strong>{item.institution}</strong><span>{human(item.noticeType)} · Unverified confirmation</span></div><span>{dateLabel(item.receivedAt, true)}</span>
                   </div>)}
                 </div>}
+              </>}
             </section>}
             <TransactionTable rows={data.recent.filter(row => view === "all" || view === viewOf(row))} openAll={() => navigate("transactions")} {...rowActions}/>
             <p className="footnote"><CircleAlert size={15}/> Your dashboard reflects confirmed INR transactions only, not your complete bank balance or actual savings.</p>
@@ -318,23 +316,25 @@ function App() {
           {page === "profile" && <ProfilePage email={user.email} externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy} onAuthExpired={endSession} onImported={()=>setRevision(v=>v+1)}/>}
           {page === "transactions" && <TransactionTable rows={data.recent} full {...rowActions}/>}
           {page === "connections" && <div className="connections-grid">
-            <section className="panel connection-panel"><div className="panel-heading"><div className="connection-title"><span className="gmail-icon"><Mail size={27}/></span><div><h2>Google Gmail</h2><p>{user.email}</p></div></div><Status status={data.sync.lastSyncStatus} enabled={data.sync.syncEnabled}/></div>
-              <p className="connection-desc">FinPilot reads supported bank transaction alerts when you enable synchronization. Eligible new alerts can enter the ledger automatically only when you enable verified automatic approval.</p>
+            {gmail && <><section className="panel connection-panel"><div className="panel-heading"><div className="connection-title"><span className="gmail-icon"><Mail size={27}/></span><div><h2>Google Gmail</h2><p>{user.email}</p></div></div><Status status={data.sync.lastSyncStatus} enabled={data.sync.syncEnabled}/></div>
+              <p className="connection-desc">FinPilot reads supported bank transaction alerts after you connect Gmail. It can only read, never send or delete. Eligible new alerts can enter the ledger automatically only when you enable verified automatic approval.</p>
               <div className="connection-details"><div><span>Automatic sync</span><strong>{data.sync.syncEnabled ? "Enabled" : "Disabled"}</strong></div><div><span>Last successful sync</span><strong>{dateLabel(data.sync.lastSyncAt,true)}</strong></div><div><span>Connection enabled</span><strong>{dateLabel(data.sync.enabledAt,true)}</strong></div><div><span>Background authorization</span><strong>{data.sync.lastSyncStatus === "RECONNECT_REQUIRED" ? "Reconnect required" : data.sync.syncEnabled ? "Enabled" : "Not enabled"}</strong></div></div>
-              {data.sync.lastSyncStatus === "RECONNECT_REQUIRED" && <p className="inline-error">Google authorization expired or was revoked. Reconnect, then enable synchronization again.</p>}
-              <div className="connection-actions"><button className="secondary-button" disabled={!!busyAction || reviewBusy} onClick={() => googleLogin(true)}><RefreshCw size={16}/> Reconnect Google</button>
-              {data.sync.syncEnabled && data.sync.lastSyncStatus !== "RECONNECT_REQUIRED" ? <button className="danger-button" disabled={!!busyAction || reviewBusy} onClick={() => action("disable")}>Disable automatic sync</button> : <button className="primary-button" disabled={!!busyAction || reviewBusy} onClick={() => action("enable")}>{busyAction === "enable" ? "Enabling…" : "Enable automatic sync"}</button>}
-              {data.sync.syncEnabled && data.sync.lastSyncStatus === "RECONNECT_REQUIRED" && <button className="danger-button" disabled={!!busyAction || reviewBusy} onClick={() => action("disable")}>Disable sync</button>}</div>
+              {data.sync.lastSyncStatus === "RECONNECT_REQUIRED" && <p className="inline-error">Google authorization expired or was revoked. Reconnect to continue.</p>}
+              <div className="connection-actions">
+                {!syncReady && <button className="primary-button" disabled={!!busyAction || reviewBusy} onClick={() => googleLogin(true)}><Mail size={16}/> {data.sync.syncEnabled ? "Reconnect Gmail" : "Connect Gmail"}</button>}
+                {data.sync.syncEnabled && <button className="danger-button" disabled={!!busyAction || reviewBusy} onClick={() => action("disable")}>Disable automatic sync</button>}
+              </div>
             </section>
             <section className="panel connection-panel"><div className="panel-heading"><div><h2>Last manual run</h2><p>Results from this browser session</p></div><Clock size={20} className="muted"/></div>
               {lastRun ? <><Status enabled={true} status={lastRun.status}/><div className="run-metrics">{[["Scanned",lastRun.scanned],["Imported for review",lastRun.importedForReview],["Auto-approved",lastRun.autoApproved ?? 0],["Duplicates",lastRun.duplicates],["Unsupported",lastRun.unsupported],["Failed",lastRun.failed]].map(([label,value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></> : <Empty icon={<RefreshCw size={25}/>} title="No manual run yet" text="Select Sync now to check matching transaction alerts."/>}
               <div className="secure-note"><ShieldCheck size={19}/><p>Your stored authorization is managed by the backend. OAuth credentials are never sent to this page.</p></div>
-            </section>
-            <StatementPanel onImported={()=>setRevision(v=>v+1)} openReview={()=>navigate("review")} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
+            </section></>}
+            <StatementPanel gmail={gmail} onImported={()=>setRevision(v=>v+1)} openReview={()=>navigate("review")} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
             <SmsPanel onImported={()=>setRevision(v=>v+1)} openReview={()=>navigate("review")} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
-            <HistoricalPanel onChecked={()=>{setPilotRevision(v=>v+1);setRevision(v=>v+1);}} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
-            <AutoApprovalPanel verificationRevision={pilotRevision} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction || reviewBusy}/>
+            {gmail && <HistoricalPanel onChecked={()=>{setPilotRevision(v=>v+1);setRevision(v=>v+1);}} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>}
+            <AutoApprovalPanel gmail={gmail} verificationRevision={pilotRevision} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction || reviewBusy}/>
             <LearningPanel onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
+            {!gmail && <section className="gmail-optional"><Mail size={16}/><span>Gmail sync · optional, by invitation</span><button className="secondary-button" disabled>Enable Gmail sync</button></section>}
           </div>}
         </>)}
       </div>

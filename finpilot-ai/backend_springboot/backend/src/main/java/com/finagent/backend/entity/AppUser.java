@@ -39,4 +39,12 @@ public class AppUser {
 
     @Column(nullable = false)
     private Instant lastSeenAt;
+
+    @Column(nullable = false)
+    private boolean gmailAllowed;
+
+    /** Whether this user may connect Gmail. An administrator always may. */
+    public boolean hasGmailAccess() {
+        return gmailAllowed || role == UserRole.SUPER_ADMIN;
+    }
 }

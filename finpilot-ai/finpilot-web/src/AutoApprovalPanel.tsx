@@ -6,6 +6,7 @@ import {
 } from "./api";
 
 type Props = {
+  gmail: boolean;
   onAuthExpired: () => void;
   onBusy: (busy: boolean) => void;
   externalBusy: boolean;
@@ -32,7 +33,7 @@ const reasons: Record<string, string> = {
   SOURCE_EVIDENCE_UNAVAILABLE: "Passed preliminary checks; source evidence still required",
 };
 
-export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy, verificationRevision }: Props) {
+export default function AutoApprovalPanel({ gmail, onAuthExpired, onBusy, externalBusy, verificationRevision }: Props) {
   const authRef = useRef(onAuthExpired);
   authRef.current = onAuthExpired;
   const [settings, setSettings] = useState<AutoApprovalSettings | null>(null);
@@ -121,36 +122,36 @@ export default function AutoApprovalPanel({ onAuthExpired, onBusy, externalBusy,
       <label className="known-stores">
         <input type="checkbox" checked={!!settings.trustKnownMerchants} disabled={locked || settings.trustKnownMerchants === undefined} onChange={() => void run("known")}/>
         <span><strong>Approve stores I have already reviewed</strong>
-        New payments up to {money(settings.maxAmount)} are approved with your saved category. Possible duplicates, money received, and emails that are not from a bank still wait for you.</span>
+        New payments up to {money(settings.maxAmount)} are approved with your saved category. Possible duplicates{gmail ? ", money received, and emails that are not from a bank" : " and money received"} still wait for you.</span>
       </label>
-      <p className="connection-desc">For stores you have not reviewed yet, only verified ICICI credit card alerts can be approved automatically:</p>
+      {gmail && <p className="connection-desc">For stores you have not reviewed yet, only verified ICICI credit card alerts can be approved automatically:</p>}
       <form onSubmit={e => { e.preventDefault(); void run("save"); }}>
         <fieldset className="review-form-grid" disabled={locked} style={{ margin: "16px 0" }}>
-          <label>Approval mode
+          {gmail && <label>Approval mode
             <select value={mode} onChange={e => { setMode(e.target.value as AutoApprovalMode); setPreview(null); setSaved(false); setConsent(false); }}>
               <option value="OFF">Off — manual review</option>
               <option value="PREVIEW">Preview — no automatic posting</option>
               <option value="AUTOMATIC" disabled={!settings.automaticPostingAvailable}>Automatic — verified new alerts</option>
             </select>
-          </label>
+          </label>}
           <label>Maximum per transaction (INR)
             <input type="number" min="0.01" max="10000" step="0.01" required value={limit}
               onChange={e => { setLimit(e.target.value); setPreview(null); setSaved(false); }}/>
           </label>
         </fieldset>
         {!validLimit && <p className="inline-error" role="alert">Enter an amount between ₹0.01 and ₹10,000, with at most two decimal places.</p>}
-        {!settings.automaticPostingAvailable && <p className="connection-desc">Automatic posting needs the server switch and a genuine supported bank alert that passes signature verification. Keep Preview enabled and run the historical check.</p>}
+        {gmail && !settings.automaticPostingAvailable && <p className="connection-desc">Automatic posting needs the server switch and a genuine supported bank alert that passes signature verification. Keep Preview enabled and run the historical check.</p>}
         {mode === "AUTOMATIC" && <label style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "14px 0", fontSize: 13 }}>
           <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} disabled={locked}/>
           I understand eligible new alerts will enter my confirmed ledger without manual approval.
         </label>}
         <div className="connection-actions">
           <button type="submit" className="primary-button" disabled={locked || !changed || !validLimit || (mode === "AUTOMATIC" && (!settings.automaticPostingAvailable || !consent))}>{busy === "save" ? "Saving…" : "Save preferences"}</button>
-          <button type="button" className="secondary-button" disabled={locked || changed || settings.mode === "OFF"}
-            onClick={() => void run("preview")}><RefreshCw size={16} className={busy === "preview" ? "spin" : ""}/>{busy === "preview" ? "Checking…" : "Run preview"}</button>
+          {gmail && <button type="button" className="secondary-button" disabled={locked || changed || settings.mode === "OFF"}
+            onClick={() => void run("preview")}><RefreshCw size={16} className={busy === "preview" ? "spin" : ""}/>{busy === "preview" ? "Checking…" : "Run preview"}</button>}
         </div>
       </form>
-      {changed && <p className="connection-desc">Save your changes before running preview.</p>}
+      {gmail && changed && <p className="connection-desc">Save your changes before running preview.</p>}
       {saved && <p role="status" className="notice notice-success" style={{ marginTop: 16 }}>Preferences saved.</p>}
       {error && <p role="alert" className="inline-error" style={{ marginTop: 16 }}>{error}</p>}
       {preview && <div style={{ marginTop: 24 }} aria-live="polite">

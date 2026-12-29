@@ -17,6 +17,7 @@ class ServerProfileTest extends DatabaseTest {
                 "/api/v1/gmail/sync-connection", "/api/v1/intelligence/community/settings", "/api/v1/profile", "/api/v1/statements"}) {
             mvc.perform(get(path).with(as(ALICE))).andExpect(status().isOk());
         }
+        jdbc.update("UPDATE app_users SET gmail_allowed = TRUE");
         mvc.perform(post("/api/v1/gmail/sync-now").with(as(ALICE)).with(csrf())).andExpect(status().isOk());
         mvc.perform(get("/api/v1/profile")).andExpect(status().is3xxRedirection());
     }

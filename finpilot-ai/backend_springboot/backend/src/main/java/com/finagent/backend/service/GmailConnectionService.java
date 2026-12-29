@@ -2,6 +2,7 @@ package com.finagent.backend.service;
 
 import com.finagent.backend.dto.response.GmailSyncConnectionResponse;
 import com.finagent.backend.entity.AppUser;
+import com.finagent.backend.entity.enums.UserRole;
 import com.finagent.backend.repository.AppUserRepository;
 import com.finagent.backend.security.TokenEncryptionService;
 
@@ -16,12 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.OffsetDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class GmailConnectionService {
 
-    private static final String GMAIL_SCOPE =
+    public static final String GMAIL_SCOPE =
             "https://www.googleapis.com/auth/gmail.readonly";
 
     private final JdbcTemplate jdbcTemplate;
@@ -39,6 +42,14 @@ public class GmailConnectionService {
             OAuth2AuthorizedClient authorizedClient) {
 
         AppUser user = requireAccount(principal);
+
+        if (!user.hasGmailAccess()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Gmail is not available for your account"
+            );
+        }
 
         if (authorizedClient == null
                 || !"google".equals(
@@ -144,6 +155,45 @@ public class GmailConnectionService {
                 null,
                 null
         );
+    }
+
+
+    /** The administrator's switch. Turning it off also removes the stored Google authorization. */
+    @Transactional
+    public void setAccess(OidcUser principal, Long userId, boolean allowed) {
+
+        AppUser admin = requireAccount(principal);
+
+        if (admin.getRole() != UserRole.SUPER_ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Super Admin access required");
+        }
+
+        AppUser target = appUserRepository.findById(userId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Target user not found"));
+
+        if (target.getRole() == UserRole.SUPER_ADMIN) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "An administrator always has Gmail access");
+        }
+
+        int changed = jdbcTemplate.update(
+                "UPDATE app_users SET gmail_allowed = ? WHERE id = ? AND gmail_allowed <> ?", allowed, userId, allowed);
+
+        if (!allowed) {
+            jdbcTemplate.update("DELETE FROM gmail_connections WHERE user_id = ?", userId);
+        }
+
+        if (changed > 0) {
+            jdbcTemplate.update("""
+                    INSERT INTO admin_audit_logs (actor_id, target_user_id, action_type, grant_type)
+                    VALUES (?, ?, ?, 'GMAIL')
+                    """, admin.getId(), userId, allowed ? "GRANT" : "REVOKE");
+        }
+    }
+
+
+    public Set<Long> connectedUsers() {
+
+        return new HashSet<>(jdbcTemplate.queryForList("SELECT user_id FROM gmail_connections", Long.class));
     }
 
 

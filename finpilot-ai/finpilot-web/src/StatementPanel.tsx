@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { FileText } from "lucide-react";
 import { api, ApiError, AuthRequired, dateLabel, statementName, type StatementImport, type StatementResult } from "./api";
 
-export default function StatementPanel({ externalBusy, onBusy, onAuthExpired, onImported, openReview }: {
-  externalBusy: boolean; onBusy: (value: boolean) => void; onAuthExpired: () => void;
+export default function StatementPanel({ gmail, externalBusy, onBusy, onAuthExpired, onImported, openReview }: {
+  gmail: boolean; externalBusy: boolean; onBusy: (value: boolean) => void; onAuthExpired: () => void;
   onImported: () => void; openReview: () => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
@@ -60,7 +60,7 @@ export default function StatementPanel({ externalBusy, onBusy, onAuthExpired, on
   return <section className="panel connection-panel" style={{ gridColumn: "1 / -1" }}>
     <div className="panel-heading"><div><h2>Bank and credit card statements</h2><p>Finds payments your bank never sent an alert for.</p></div><FileText size={20}/></div>
     <form onSubmit={upload}>
-      <p className="connection-desc">Upload the PDF statement of a bank account or credit card. Payments you already have are matched, not added again. The file is not saved. Statements your bank emails are found by Sync now.</p>
+      <p className="connection-desc">Upload the PDF statement of a bank account or credit card. Payments you already have are matched, not added again. The file is not saved.{gmail && " Statements your bank emails are found by Sync now."}</p>
       <fieldset className="review-form-grid" disabled={disabled} style={{ marginTop: 14 }}>
         <label>PDF statement<input ref={input} type="file" accept="application/pdf,.pdf" onChange={e => { setFile(e.target.files?.[0] ?? null); setResult(null); setError(""); }}/></label>
         <label>Password, if it has one<input ref={passwordInput} type="password" autoComplete="off" maxLength={128} value={password} onChange={e => setPassword(e.target.value)}/></label>

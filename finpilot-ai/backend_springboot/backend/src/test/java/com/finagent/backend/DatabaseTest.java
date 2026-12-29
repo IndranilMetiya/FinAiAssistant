@@ -76,7 +76,8 @@ public abstract class DatabaseTest {
 
     protected static RequestPostProcessor as(String owner) {
         return oidcLogin().idToken(token -> token
-                .issuer("https://accounts.google.com").subject(owner.substring(owner.indexOf('|') + 1)));
+                .issuer("https://accounts.google.com").subject(owner.substring(owner.indexOf('|') + 1))
+                .claim("email", owner.substring(owner.indexOf('|') + 1) + "@example.com").claim("name", "Test"));
     }
 
     protected record Alert(SourceType source, String id, String amount, String merchant, String date,

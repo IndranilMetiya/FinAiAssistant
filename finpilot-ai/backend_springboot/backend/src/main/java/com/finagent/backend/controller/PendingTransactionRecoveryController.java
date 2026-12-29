@@ -2,6 +2,8 @@ package com.finagent.backend.controller;
 
 import com.finagent.backend.common.ApiResponse;
 import com.finagent.backend.dto.response.PendingTransactionRecoveryResponse;
+import com.finagent.backend.security.CurrentAccount;
+import com.finagent.backend.service.GmailSyncService;
 import com.finagent.backend.service.PendingTransactionRecoveryService;
 
 import lombok.RequiredArgsConstructor;
@@ -9,8 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.annotation.RegisteredOAuth2AuthorizedClient;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -22,6 +22,10 @@ public class PendingTransactionRecoveryController {
 
     private final PendingTransactionRecoveryService recoveryService;
 
+    private final GmailSyncService gmail;
+
+    private final CurrentAccount account;
+
 
     @PostMapping("/recover")
     public ResponseEntity<ApiResponse<PendingTransactionRecoveryResponse>>
@@ -30,9 +34,6 @@ public class PendingTransactionRecoveryController {
             @AuthenticationPrincipal
             OidcUser principal,
 
-            @RegisteredOAuth2AuthorizedClient("google")
-            OAuth2AuthorizedClient authorizedClient,
-
             @RequestParam(defaultValue = "0")
             long afterId,
 
@@ -40,12 +41,13 @@ public class PendingTransactionRecoveryController {
             int limit) {
 
         PendingTransactionRecoveryResponse response =
-                recoveryService.recover(
-                        principal,
-                        authorizedClient,
-                        afterId,
-                        limit
-                );
+                gmail.withAccess(account.ownerKey(principal), token ->
+                        recoveryService.recover(
+                                principal,
+                                token,
+                                afterId,
+                                limit
+                        ));
 
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())

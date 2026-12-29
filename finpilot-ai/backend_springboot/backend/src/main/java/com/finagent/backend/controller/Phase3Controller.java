@@ -2,6 +2,7 @@ package com.finagent.backend.controller;
 
 import com.finagent.backend.common.ApiResponse;
 import com.finagent.backend.repository.AppUserRepository;
+import com.finagent.backend.service.GmailSyncService;
 import com.finagent.backend.service.HistoricalTransactionService;
 import com.finagent.backend.service.InvestmentDetailService;
 import com.finagent.backend.service.ManualExpenseService;
@@ -13,8 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.annotation.RegisteredOAuth2AuthorizedClient;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -32,6 +31,7 @@ public class Phase3Controller {
     private final AppUserRepository users;
     private final MerchantLearningService learning;
     private final JdbcTemplate jdbc;
+    private final GmailSyncService gmail;
 
     @PostMapping("/manual-expense")
     public ResponseEntity<ApiResponse<ManualExpenseService.Result>> add(
@@ -41,9 +41,9 @@ public class Phase3Controller {
     @PostMapping("/history/analyze")
     public ResponseEntity<ApiResponse<HistoricalTransactionService.Page>> analyze(
             @AuthenticationPrincipal OidcUser principal,
-            @RegisteredOAuth2AuthorizedClient("google") OAuth2AuthorizedClient client,
             @RequestParam(defaultValue="0") long afterId,@RequestParam(defaultValue="5") int limit) {
-        return ok(history.analyze(owner(principal),token(principal,client),afterId,limit));
+        String key=owner(principal);
+        return ok(gmail.withAccess(key,token->history.analyze(key,token,afterId,limit)));
     }
     public record ApplyRequest(Long version) {}
     @PostMapping("/history/{id}/apply")
@@ -69,9 +69,9 @@ public class Phase3Controller {
     @PostMapping("/investments/analyze")
     public ResponseEntity<ApiResponse<InvestmentDetailService.ScanPage>> analyzeInvestments(
             @AuthenticationPrincipal OidcUser principal,
-            @RegisteredOAuth2AuthorizedClient("google") OAuth2AuthorizedClient client,
             @RequestParam(defaultValue="0") long afterId,@RequestParam(defaultValue="3") int limit) {
-        return ok(investments.analyze(owner(principal),token(principal,client),afterId,limit));
+        String key=owner(principal);
+        return ok(gmail.withAccess(key,token->investments.analyze(key,token,afterId,limit)));
     }
     @GetMapping("/investments")
     public ResponseEntity<ApiResponse<List<InvestmentDetailService.Detail>>> list(
@@ -97,13 +97,6 @@ public class Phase3Controller {
         String key=principal.getIdToken().getIssuer()+"|"+principal.getSubject();
         users.findByOwnerKey(key).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"User account not found"));
         return key;
-    }
-    private String token(OidcUser principal,OAuth2AuthorizedClient client) {
-        if(principal==null||client==null||!principal.getName().equals(client.getPrincipalName())
-                ||!"google".equals(client.getClientRegistration().getRegistrationId())
-                ||client.getAccessToken()==null)
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Reconnect Google");
-        return client.getAccessToken().getTokenValue();
     }
     private <T> ResponseEntity<ApiResponse<T>> ok(T result) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())

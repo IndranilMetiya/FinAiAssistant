@@ -31,6 +31,7 @@ public class AuthController {
                 .email(appUser.getEmail())
                 .picture(appUser.getPicture())
                 .role(appUser.getRole().name())
+                .gmailAccess(appUser.hasGmailAccess())
                 .build();
 
         return ApiResponse.<UserInfo>builder()

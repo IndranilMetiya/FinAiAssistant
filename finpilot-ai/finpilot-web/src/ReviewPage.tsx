@@ -23,8 +23,8 @@ function DuplicateNotice({ row, detail, disabled, decide }: {
   </div>;
 }
 
-export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy, externalBusy }: {
-  revision: number; onChanged: () => void; onAuthExpired: () => void;
+export default function ReviewPage({ gmail, revision, onChanged, onAuthExpired, onBusy, externalBusy }: {
+  gmail: boolean; revision: number; onChanged: () => void; onAuthExpired: () => void;
   onBusy: (value: boolean) => void; externalBusy: boolean;
 }) {
   const [rows, setRows] = useState<PendingTransaction[] | null>(null);
@@ -232,7 +232,7 @@ export default function ReviewPage({ revision, onChanged, onAuthExpired, onBusy,
   return <section className="panel review-panel">
     <div className="panel-heading"><div><h2>Awaiting your review {rows !== null && <span className="review-count">{rows.length}</span>}</h2><p>Review a store once and give it a category. After that, FinPilot approves its payments for you, up to your limit in Connections.</p></div><div className="heading-actions">
       <button className="primary-button" disabled={blocked||editing!==null||confirmation!==null||!approvable.length} onClick={()=>setBulkConfirm([...approvable])}><CheckCircle size={16}/>{allVisible?"Approve all":"Approve matching"} ({approvable.length})</button>
-      <button className="primary-button" disabled={blocked || editing !== null || confirmation !== null || !rows?.length} onClick={() => setRecoverConfirm(true)}><Sparkles size={16}/>{recoveryBusy ? "Improving…" : nextRecoveryAfterId !== null ? "Continue improvement" : "Improve all transaction details"}</button>
+      {gmail && <button className="primary-button" disabled={blocked || editing !== null || confirmation !== null || !rows?.length} onClick={() => setRecoverConfirm(true)}><Sparkles size={16}/>{recoveryBusy ? "Improving…" : nextRecoveryAfterId !== null ? "Continue improvement" : "Improve all transaction details"}</button>}
       <button className="secondary-button" disabled={blocked || editing !== null} title={editing !== null ? "Save or cancel your edits first" : "Refresh pending transactions"} onClick={() => { setConfirmation(null); setReload(v => v+1); onChanged();}}><RefreshCw size={16}/> Refresh</button>
     </div></div>
     {bulkConfirm&&<div className="review-edit" role="group" aria-label="Confirm bulk approval">

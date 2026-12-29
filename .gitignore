@@ -24,3 +24,7 @@ finpilot-ai/backend_springboot/backend/src/main/resources/credentials.json
 
 # Local secrets (database password, Google client secret, encryption key)
 application-local.properties
+
+# Database backups (private financial data)
+finpilot-ai/docker/backups/
+*.dump
