@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FinPilot Transaction Review</title>
+</head>
+<body>
+
+<h2>FinPilot Transaction Review</h2>
+
+<button onclick="createFixture('edit')">
+    Create Edit Test
+</button>
+
+<button onclick="createFixture('reject')">
+    Create Rejection Test
+</button>
+
+<button onclick="getPending()">
+    Get Pending Transactions
+</button>
+
+<hr>
+
+<p>
+    Pending ID:
+    <input id="pendingId" type="number">
+
+    Version:
+    <input id="version" type="number">
+</p>
+
+<p>
+    Merchant:
+    <input id="merchant">
+</p>
+
+<p>
+    Amount:
+    <input id="amount" type="number" step="0.01" min="0.01">
+</p>
+
+<p>
+    Category:
+    <input id="category">
+</p>
+
+<p>
+    Transaction Date:
+    <input id="transactionDate" style="width: 280px">
+</p>
+
+<p>
+    Transaction Type:
+    <select id="transactionType">
+        <option>DEBIT</option>
+        <option>CREDIT</option>
+    </select>
+</p>
+
+<p>
+    Payment Method:
+    <select id="paymentMethod">
+        <option>UPI</option>
+        <option>CREDIT_CARD</option>
+        <option>DEBIT_CARD</option>
+        <option>BANK_TRANSFER</option>
+        <option>WALLET</option>
+        <option>CASH</option>
+        <option>OTHER</option>
+        <option>NET_BANKING</option>
+        <option>CARD</option>
+        <option>UNKNOWN</option>
+    </select>
+</p>
+
+<button onclick="editPending()">
+    Save Changes
+</button>
+
+<button onclick="approvePending()">
+    Approve
+</button>
+
+<button onclick="rejectPending()">
+    Reject
+</button>
+
+<pre id="result"></pre>
+
+<script>
+
+    const baseUrl = "/api/v1/pending-transactions";
+
+    const field = id => document.getElementById(id);
+
+
+    async function callApi(path, method = "GET", body = null) {
+
+        field("result").textContent = "Processing...";
+
+        try {
+
+            const headers = {};
+
+            if (method !== "GET") {
+
+                const csrfResponse = await fetch(
+                    baseUrl + "/csrf",
+                    {cache: "no-store"}
+                );
+
+                if (!csrfResponse.ok) {
+                    throw new Error("Unable to retrieve CSRF token");
+                }
+
+                const csrf = await csrfResponse.json();
+
+                headers[csrf.headerName] = csrf.token;
+            }
+
+            const options = {
+                method: method,
+                headers: headers,
+                credentials: "same-origin",
+                cache: "no-store"
+            };
+
+            if (body !== null) {
+
+                headers["Content-Type"] = "application/json";
+
+                options.body = JSON.stringify(body);
+            }
+
+            const response = await fetch(baseUrl + path, options);
+
+            const result = await response.json();
+
+            field("result").textContent =
+                "HTTP Status: " + response.status +
+                "\n\n" + JSON.stringify(result, null, 2);
+
+            return response.ok ? result.data : null;
+
+        } catch (error) {
+
+            field("result").textContent = error.message;
+
+            return null;
+        }
+    }
+
+
+    function populate(data) {
+
+        if (!data) return;
+
+        field("pendingId").value = data.id;
+        field("version").value = data.version;
+        field("merchant").value = data.merchant;
+        field("amount").value = data.amount;
+        field("category").value = data.category;
+        field("transactionDate").value = data.transactionDate;
+        field("transactionType").value = data.transactionType;
+        field("paymentMethod").value = data.paymentMethod;
+    }
+
+
+    async function createFixture(scenario) {
+
+        const data = await callApi(
+            "/review-test?scenario=" + encodeURIComponent(scenario),
+            "POST"
+        );
+
+        populate(data);
+    }
+
+
+    async function getPending() {
+
+        const data = await callApi("");
+
+        if (data && data.length > 0) {
+            populate(data[0]);
+        }
+    }
+
+
+    async function editPending() {
+
+        const id = field("pendingId").value;
+
+        const data = await callApi(
+            "/" + encodeURIComponent(id),
+            "PUT",
+            {
+                version: Number(field("version").value),
+                amount: field("amount").value,
+                merchant: field("merchant").value,
+                category: field("category").value,
+                transactionDate: field("transactionDate").value,
+                transactionType: field("transactionType").value,
+                paymentMethod: field("paymentMethod").value
+            }
+        );
+
+        populate(data);
+    }
+
+
+    async function approvePending() {
+
+        const id = field("pendingId").value;
+        const version = field("version").value;
+
+        const data = await callApi(
+            "/" + encodeURIComponent(id) +
+            "/approve?version=" + encodeURIComponent(version),
+            "POST"
+        );
+
+        if (data) {
+            field("version").value = data.version;
+        }
+    }
+
+
+    async function rejectPending() {
+
+        const id = field("pendingId").value;
+        const version = field("version").value;
+
+        const data = await callApi(
+            "/" + encodeURIComponent(id) +
+            "/reject?version=" + encodeURIComponent(version),
+            "POST"
+        );
+
+        populate(data);
+    }
+
+</script>
+
+</body>
+</html>

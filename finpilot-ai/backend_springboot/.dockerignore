@@ -1,0 +1,6 @@
+# Secrets must never end up inside an image.
+**/application-local.properties
+**/credentials.json
+**/target
+**/.idea
+**/.DS_Store

@@ -1,0 +1,4 @@
+# Secrets for Docker
+docker/.env
+docker/.env.tmp
+*-backup.sql

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FinPilot API Test</title>
+</head>
+<body>
+
+<h2>FinPilot Transaction Test</h2>
+
+<button onclick="createTransaction()">
+    Create Transaction
+</button>
+
+<pre id="result"></pre>
+
+<script>
+    async function createTransaction() {
+
+        const result = document.getElementById("result");
+
+        try {
+            const response = await fetch("/api/v1/transactions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    sourceMessageId: "test-gmail-001",
+                    amount: 1250.00,
+                    merchant: "SWIGGY",
+                    transactionType: "DEBIT",
+                    paymentMethod: "UPI",
+                    source: "GMAIL",
+                    category: "FOOD_AND_DINING",
+                    description: "Synthetic Gmail import test",
+                    transactionDate: "2026-12-20T12:30:00"
+                })
+            });
+
+            result.textContent =
+                "HTTP Status: " + response.status +
+                "\n\n" + await response.text();
+
+        } catch (error) {
+            result.textContent = error.message;
+        }
+    }
+</script>
+
+</body>
+</html>

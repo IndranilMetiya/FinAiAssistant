@@ -1,0 +1,58 @@
+# Setup and commands: docker/README.md
+name: finpilot
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finAIAgent
+      POSTGRES_PASSWORD: ${FINPILOT_DB_PASSWORD:?Run setup.sh first}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d finAIAgent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ai:
+    build: ../ai-service
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ../backend_springboot
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: server
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/finAIAgent
+      FINPILOT_AI_SERVICE_BASE_URL: http://ai:8000
+      FINPILOT_DB_PASSWORD: ${FINPILOT_DB_PASSWORD}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Run setup.sh first}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?Run setup.sh first}
+      FINPILOT_TOKEN_ENCRYPTION_KEY: ${FINPILOT_TOKEN_ENCRYPTION_KEY:?Run setup.sh first}
+      # Set to true on a server with https.
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      FINPILOT_GMAIL_SYNC_SCHEDULER_ENABLED: ${NIGHTLY_SYNC:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+
+  web:
+    build: ../finpilot-web
+    restart: unless-stopped
+    ports:
+      # Only this computer. Google sign-in already allows http://localhost:8080.
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

@@ -1,0 +1,345 @@
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Activity, ArrowDownLeft, ArrowRight, ArrowUpRight, BarChart3, Calendar,
+  CheckCircle, ChevronRight, CircleAlert, Clock, Inbox, LayoutDashboard,
+  List, LogOut, Mail, Menu, Pencil, Plus, RefreshCw, Search, ShieldCheck, Trash2, Undo2, UserRound, Wallet, X,
+} from "lucide-react";
+import { api, ApiError, AuthRequired, dateLabel, googleLogin, human, money, monthLabel, monthNow, sourceNames,
+  type Dashboard, type PendingTransactionEdit, type SyncRun, type Transaction, type User } from "./api";
+
+import ReviewPage from "./ReviewPage";
+import AutoApprovalPanel from "./AutoApprovalPanel";
+import TransactionTime from "./TransactionTime";
+import TransactionEditForm from "./TransactionEditForm";
+import SmsPanel from "./SmsPanel";
+import StatementPanel from "./StatementPanel";
+import AllTimePage from "./AllTimePage";
+import ProfilePage from "./ProfilePage";
+import PastMonthsPanel from "./PastMonthsPanel";
+import NotificationBell from "./NotificationBell";
+import { Charts, Empty, Metric, shows, ViewPicker, type View } from "./Charts";
+import { ManualExpenseForm, HistoricalPanel, LearningPanel, InvestmentsPage } from "./IntelligencePanels";
+
+type Page = "overview" | "alltime" | "transactions" | "review" | "connections" | "investments" | "profile";
+type Auth = "checking" | "signedOut" | "signedIn" | "error";
+type Notice = { kind: "success" | "warning" | "error"; message: string };
+const links = [
+  { id: "overview" as const, label: "Overview", Icon: LayoutDashboard },
+  { id: "alltime" as const, label: "All time", Icon: BarChart3 },
+  { id: "transactions" as const, label: "Transactions", Icon: List },
+  { id: "review" as const, label: "Review transactions", Icon: Inbox },
+  { id: "investments" as const, label: "Investments", Icon: Wallet },
+  { id: "connections" as const, label: "Connections", Icon: Mail },
+  { id: "profile" as const, label: "Profile", Icon: UserRound },
+];
+const titles: Record<Page, string> = { overview: "Overview", alltime: "All time", transactions: "Transactions", review: "Review transactions", connections: "Connections", investments: "Investments", profile: "Profile" };
+
+function Logo() {
+  return <div className="brand"><span className="brand-icon"><Activity size={22} strokeWidth={2.7}/></span><span>fin<span className="brand-accent">pilot.</span></span></div>;
+}
+
+function Status({ status, enabled }: { status: string; enabled: boolean }) {
+  const good = enabled && status === "SUCCESS";
+  const warn = enabled && ["PARTIAL", "FAILED", "RECONNECT_REQUIRED"].includes(status);
+  return <span className={"status " + (good ? "status-good" : warn ? "status-warn" : "status-neutral")}>
+    <span className="status-dot" />{!enabled ? "Not connected" : status === "SUCCESS" ? "Synced" : human(status)}
+  </span>;
+}
+
+function NoticeBar({ notice, onClose }: { notice: Notice; onClose: () => void }) {
+  return <div className={"notice notice-" + notice.kind} role={notice.kind === "error" ? "alert" : "status"}>
+    {notice.kind === "success" ? <CheckCircle size={17}/> : <CircleAlert size={17}/>}
+    <span>{notice.message}</span><button className="icon-button" onClick={onClose} aria-label="Dismiss message"><X size={17}/></button>
+  </div>;
+}
+
+function Login({ auth, error, retry }: { auth: Auth; error: string; retry: () => void }) {
+  return <div className="login-layout">
+    <section className="login-visual">
+      <Logo/>
+      <div className="login-copy">
+        <div className="login-symbol"><BarChart3 size={55} strokeWidth={1.5}/></div>
+        <h1>Your money.<br/>In focus.</h1>
+        <p>Bring supported transaction alerts into one clear, organized view.</p>
+        <div className="login-feature"><ShieldCheck size={19}/> Bank messages and statements in one place</div>
+        <div className="login-feature"><CheckCircle size={19}/> You review transactions before they count</div>
+        <div className="login-feature"><Clock size={19}/> Private to your account</div>
+      </div>
+      <span className="login-footer">FinPilot · Personal finance</span>
+    </section>
+    <section className="login-main"><div className="login-card">
+      <Logo/>
+      {auth === "checking" ? <><h2>Checking your session</h2><div className="loading-line"><RefreshCw className="spin" size={18}/> Connecting to FinPilot…</div></> :
+        <><h2>Welcome to FinPilot</h2><p>Sign in to see your personal dashboard.</p>
+        {auth === "error" && <div className="inline-error" role="alert">{error}<button className="text-button" onClick={retry}>Try again <ArrowRight size={15}/></button></div>}
+        <button className="google-button" onClick={() => googleLogin()}><span className="google-g" aria-hidden="true">G</span> Continue with Google <ArrowRight size={18}/></button>
+        <p className="small-note"><ShieldCheck size={16}/> Your bank credentials are never requested by FinPilot. <a href="/privacy.html">Privacy</a></p>
+        </>}
+    </div></section>
+  </div>;
+}
+
+const dayMonth = (date: string) => new Date(new Date(date).getTime() + 19800000).toISOString().slice(0, 7);
+
+function viewOf(row: Transaction): View {
+  if (row.category?.startsWith("INVESTMENT_")) return "investments";
+  return row.transactionType === "CREDIT" ? "credits" : "debits";
+}
+
+function TransactionTable({ rows, full = false, openAll, onReopen, onEdit, onDelete, busy = false }: {
+  rows: Transaction[]; full?: boolean; openAll?: () => void; onReopen?: (id: number) => void;
+  onEdit?: (row: Transaction, body: PendingTransactionEdit) => Promise<boolean>; onDelete?: (row: Transaction) => void; busy?: boolean;
+}) {
+  const [editing, setEditing] = useState<number | null>(null);
+  const [confirming, setConfirming] = useState<{ id: number; action: "delete" | "reopen" } | null>(null);
+  const [search, setSearch] = useState("");
+  const [direction, setDirection] = useState("ALL");
+  const filtered = rows.filter(row =>
+    (!full || direction === "ALL" || direction === row.transactionType) &&
+    (!full || [row.merchant, row.category || "", row.paymentMethod || ""].some(v => v.toLowerCase().includes(search.toLowerCase().trim())))
+  );
+  const items = full ? filtered : filtered.slice(0, 6);
+  return <section className="panel transaction-panel">
+    <div className="panel-heading"><div><h2>{full ? "Confirmed transactions" : "Recent transactions"}</h2><p>{full ? "Most recent 100 confirmed transactions for the selected month" : "Latest reviewed transactions in this month"}</p></div>
+    {!full && <button className="text-button" onClick={openAll}>View all <ChevronRight size={16}/></button>}</div>
+    {full && <div className="table-filters"><label className="search-field"><Search size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search merchant or category" aria-label="Search transactions"/></label>
+      <select aria-label="Transaction direction" value={direction} onChange={e => setDirection(e.target.value)}><option value="ALL">All types</option><option value="DEBIT">Debits</option><option value="CREDIT">Credits</option></select></div>}
+    {items.length === 0 ? <Empty icon={<Inbox size={28}/>} title={rows.length ? "No matching transactions" : "No confirmed transactions"} text={rows.length ? "Try a different search or filter." : "After a transaction is reviewed and confirmed, it appears here."}/> :
+      <div className="table-scroll"><table><thead><tr><th>Merchant</th><th>Date</th><th>Category</th><th>Payment</th><th className="amount-cell">Amount</th></tr></thead>
+        <tbody>{items.map(row => <Fragment key={row.id}><tr>
+          <td><div className="merchant"><span className={"merchant-icon " + (row.transactionType === "CREDIT" ? "credit" : "")}>{row.transactionType === "CREDIT" ? <ArrowDownLeft size={17}/> : <ArrowUpRight size={17}/>}</span><span><strong>{row.merchant}</strong><small>{sourceNames(row.sources ?? row.source)}{row.upiId ? " · " + row.upiId : ""}{row.automaticallyApproved ? " · Auto-approved" : ""}</small></span></div></td>
+          <td className="nowrap"><TransactionTime date={row.transactionDate} source={row.transactionTimeSource} /></td><td><span className="category-pill">{human(row.category)}</span></td><td>{human(row.paymentMethod)}</td>
+          <td className={"amount-cell amount " + (row.transactionType === "CREDIT" ? "text-positive" : "")}>{row.transactionType === "CREDIT" ? "+" : "−"}{money(row.amount)}
+          {onEdit && onDelete && editing !== row.id && (confirming?.id === row.id ? <div className="row-confirm">
+            <small>{confirming.action === "delete" ? "Delete it? It will not be imported again." : "Undo the approval and review it again?"}</small>
+            <span><button className="text-button" disabled={busy} onClick={() => setConfirming(null)}>Cancel</button>
+            {confirming.action === "delete" ? <button className="danger-button" disabled={busy} onClick={() => { setConfirming(null); onDelete(row); }}>Delete</button>
+              : <button className="secondary-button" disabled={busy} onClick={() => { setConfirming(null); onReopen?.(row.id); }}>Move to Review</button>}</span>
+          </div> : <div className="row-actions">
+            <button className="icon-button" disabled={busy || editing !== null} aria-label={"Edit " + row.merchant} title="Edit" onClick={() => { setConfirming(null); setEditing(row.id); }}><Pencil size={16}/></button>
+            {onReopen && row.reviewable && <button className="icon-button" disabled={busy || editing !== null} aria-label={"Move " + row.merchant + " back to Review"} title="Approved by mistake? Move back to Review" onClick={() => setConfirming({ id: row.id, action: "reopen" })}><Undo2 size={16}/></button>}
+            <button className="icon-button icon-danger" disabled={busy || editing !== null} aria-label={"Delete " + row.merchant} title="Delete" onClick={() => setConfirming({ id: row.id, action: "delete" })}><Trash2 size={16}/></button>
+          </div>)}</td>
+        </tr>
+        {onEdit && editing === row.id && <tr><td colSpan={5}>
+          <TransactionEditForm key={row.version} row={row} busy={busy} note="Your totals update as soon as you save."
+            cancel={() => setEditing(null)} save={async body => { if (await onEdit(row, body)) setEditing(null); }}/>
+        </td></tr>}</Fragment>)}</tbody></table></div>}
+  </section>;
+}
+
+function App() {
+  const [auth, setAuth] = useState<Auth>("checking");
+  const [user, setUser] = useState<User | null>(null);
+  const [authError, setAuthError] = useState("");
+  const [authAttempt, setAuthAttempt] = useState(0);
+  const [page, setPage] = useState<Page>("overview");
+  const [month, setMonth] = useState(monthNow);
+  const [data, setData] = useState<Dashboard | null>(null);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [busyAction, setBusyAction] = useState<"sync" | "enable" | "disable" | "logout" | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [lastRun, setLastRun] = useState<SyncRun | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  // Remembered in this browser, so income stays hidden for people who prefer that.
+  const [view, setView] = useState<View>(() => {
+    try { const saved = localStorage.getItem("finpilot.view"); return saved === "debits" || saved === "credits" || saved === "investments" ? saved : "all"; }
+    catch { return "all"; }
+  });
+  function changeView(next: View) {
+    setView(next);
+    try { localStorage.setItem("finpilot.view", next); } catch { /* the choice still applies until reload */ }
+  }
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [manualOpen,setManualOpen]=useState(false);
+  const [pastOpen,setPastOpen]=useState(false);
+  const [pilotRevision,setPilotRevision]=useState(0);
+
+  function endSession() { setManualOpen(false); setPastOpen(false); setReviewBusy(false); setPage("overview"); setUser(null); setData(null); setNotice(null); setLastRun(null); setMobileOpen(false); setAuth("signedOut"); }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setAuth("checking"); setAuthError("");
+    api.me(controller.signal).then(profile => {
+      if (controller.signal.aborted) return;
+      setUser(profile); setAuth("signedIn");
+    }).catch(err => {
+      if (controller.signal.aborted) return;
+      if (err instanceof AuthRequired) { setUser(null); setAuth("signedOut"); }
+      else { setAuthError(err instanceof ApiError ? err.message : "Could not reach the backend. Start Spring Boot on port 8080."); setAuth("error"); }
+    });
+    return () => controller.abort();
+  }, [authAttempt]);
+
+  useEffect(() => {
+    if (auth !== "signedIn" || !user) return;
+    const controller = new AbortController();
+    // A same-month refresh should not unmount the active recovery panel.
+    setData(previous=>previous?.summary.month===month?previous:null); setError("");
+    api.dashboard(month, controller.signal).then(value => {
+      if (!controller.signal.aborted) setData(value);
+    }).catch(err => {
+      if (controller.signal.aborted) return;
+      if (err instanceof AuthRequired) endSession();
+      else setError(err instanceof ApiError ? err.message : "Could not load the dashboard. Check the backend and try again.");
+    });
+    return () => controller.abort();
+  }, [auth, user, month, revision]);
+
+  function navigate(next: Page) {
+    if (reviewBusy) return;
+    if ((page === "connections" || page === "investments" || page === "profile") && (next === "overview" || next === "alltime" || next === "transactions" || next === "review")) setRevision(v => v + 1);
+    setManualOpen(false);
+    setPage(next); setMobileOpen(false);
+  }
+
+  async function returnToReview(id: number) {
+    if (reviewBusy || busyAction) return;
+    setReviewBusy(true); setNotice(null);
+    try {
+      await api.returnToReview(id);
+      setNotice({ kind: "success", message: "Moved back to Review. It no longer counts in your totals." });
+      setRevision(v => v + 1);
+    } catch (err) {
+      if (err instanceof AuthRequired) endSession();
+      else setNotice({ kind: "error", message: err instanceof ApiError ? err.message : "Could not return transaction to review." });
+    } finally { setReviewBusy(false); }
+  }
+
+  async function changeTransaction(work: () => Promise<unknown>, done: string) {
+    if (reviewBusy || busyAction) return false;
+    setReviewBusy(true); setNotice(null);
+    try {
+      await work();
+      setNotice({ kind: "success", message: done });
+      setRevision(v => v + 1);
+      return true;
+    } catch (err) {
+      if (err instanceof AuthRequired) { endSession(); return false; }
+      setNotice({ kind: "error", message: err instanceof ApiError ? err.message : "Could not confirm the change. Refresh before trying again." });
+      if (err instanceof ApiError && err.status === 409) setRevision(v => v + 1);
+      return false;
+    } finally { setReviewBusy(false); }
+  }
+
+  async function action(kind: "sync" | "disable" | "logout") {
+    if (busyAction || reviewBusy) return;
+    if (kind === "disable" && !window.confirm("Disable automatic Gmail synchronization? Confirmed transactions will be kept.")) return;
+    setBusyAction(kind); setNotice(null);
+    try {
+      if (kind === "logout") { await api.logout(); endSession(); return; }
+      if (kind === "sync") {
+        const before = data?.sync.lastSyncAt;
+        const run = await api.syncNow(); setLastRun(run);
+        const earlier = [
+          run.earlierPayments ? run.earlierPayments + " earlier payments in your statements were left out." : "",
+          before && Date.now() - new Date(before).getTime() > 8 * 86400000 && dayMonth(before) < monthNow() ? "Your last sync was in " + monthLabel(dayMonth(before)) + "." : "",
+        ].filter(Boolean).join(" ");
+        const ok = run.status === "SUCCESS";
+        setNotice({ kind: ok ? "success" : "warning", message: human(run.status) + " · " + run.importedForReview + " imported for review, " + (run.autoApproved ?? 0) + " auto-approved, " + run.duplicates + " duplicates skipped." + (run.statementsRead ? " " + run.statementsRead + (run.statementsRead === 1 ? " statement" : " statements") + " read, " + (run.statementPayments ?? 0) + " payments added." : "") + (earlier ? " " + earlier + " Use Past months to add older ones." : "") });
+      } else {
+        await api.disableSync(); setLastRun(null);
+        setNotice({ kind: "success", message: "Automatic synchronization disabled." });
+      }
+      setRevision(value => value + 1);
+    } catch (err) {
+      if (err instanceof AuthRequired) endSession();
+      else {
+        const msg = err instanceof ApiError ? err.message : "Unable to complete the action. Please try again.";
+        setNotice({ kind: "error", message: msg });
+      }
+    } finally { setBusyAction(null); }
+  }
+
+  if (auth !== "signedIn" || !user) return <Login auth={auth} error={authError} retry={() => setAuthAttempt(v => v + 1)}/>;
+
+  const rowActions = {
+    busy: reviewBusy || !!busyAction, onReopen: returnToReview,
+    onEdit: (row: Transaction, body: PendingTransactionEdit) => changeTransaction(() => api.editTransaction(row.id, body), "Transaction updated."),
+    onDelete: (row: Transaction) => void changeTransaction(() => api.deleteTransaction(row.id, row.version), "Transaction deleted. It will not be imported again."),
+  };
+  const gmail = !!user.gmailAccess;
+  const syncReady = !!data?.sync.syncEnabled && data.sync.lastSyncStatus !== "RECONNECT_REQUIRED";
+  const initial = (user.name || user.email || "F").trim().charAt(0).toUpperCase();
+  return <div className="app-shell">
+    {mobileOpen && <button className="mobile-backdrop" onClick={() => setMobileOpen(false)} aria-label="Close navigation"/>}
+    <aside className={"sidebar " + (mobileOpen ? "sidebar-open" : "")}>
+      <div className="sidebar-brand"><Logo/><button className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={22}/></button></div>
+      <nav aria-label="Main navigation">{links.filter(link => gmail || link.id !== "investments").map(({id,label,Icon}) => <button key={id} className={"nav-link " + (page === id ? "active" : "")} disabled={reviewBusy} onClick={() => navigate(id)} aria-label={label} aria-current={page === id ? "page" : undefined}><Icon size={19}/><span>{label}</span>{id === "review" && !!data?.summary.pendingReviewCount && <span className="nav-count">{data.summary.pendingReviewCount}</span>}</button>)}</nav>
+      <div className="sidebar-bottom">{gmail && <div className="connection-mini"><div className="mini-top"><Mail size={17}/><strong>Gmail</strong></div><Status status={data?.sync.lastSyncStatus || "NEVER_RUN"} enabled={!!data?.sync.syncEnabled}/><button className="text-button" onClick={() => navigate("connections")}>Manage connection <ChevronRight size={14}/></button></div>}
+      <div className="profile"><span className="avatar">{initial}</span><div><strong>{user.name || "FinPilot user"}</strong><small title={user.email}>{user.email}</small></div><button className="icon-button logout" disabled={busyAction !== null || reviewBusy} onClick={() => action("logout")} aria-label="Sign out" title="Sign out"><LogOut size={19}/></button></div></div>
+    </aside>
+    <main className="workspace">
+      <header className="topbar"><div className="flex items-center gap-3"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={24}/></button><span className="breadcrumb">Workspace <ChevronRight size={14}/> <strong>{titles[page]}</strong></span></div><div className="topbar-right">{gmail && <><span className="desktop-status"><Status enabled={!!data?.sync.syncEnabled} status={data?.sync.lastSyncStatus || "NEVER_RUN"}/></span><NotificationBell revision={revision} externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy} onAuthExpired={endSession} onImported={()=>setRevision(v=>v+1)} openProfile={()=>navigate("profile")}/></>}<span className="top-avatar">{initial}</span></div></header>
+      <div className="content">
+        <div className="page-heading"><div><p className="eyebrow">{page === "overview" || page === "alltime" ? "Your finances" : page === "transactions" ? "Activity" : page === "review" ? "Transaction imports" : page === "investments" ? "Investment activity" : "Account settings"}</p><h1>{page === "overview" ? "Hello, " + ((user.name || "").trim().split(/\s+/)[0] || "there") : titles[page]}</h1><p>{page === "overview" ? "Here’s your financial snapshot for " + monthLabel(month) + "." : page === "alltime" ? "Every confirmed transaction so far." : page === "transactions" ? "Browse confirmed transactions from your selected month." : page === "review" ? "Review imported transactions before they enter your financial records." : page === "investments" ? "Review extracted confirmations and reconcile actual bank debits." : page === "profile" ? "Details that open your bank statements automatically." : "Add bank messages and statements, and choose what is approved automatically."}</p></div>
+        <div className="heading-actions">{(page==="overview"||page==="transactions")&&<button className="primary-button" disabled={!!busyAction||reviewBusy} onClick={()=>setManualOpen(v=>!v)}><Plus size={17}/> Add expense</button>}{page !== "connections" && page !== "review" && page !== "alltime" && page !== "profile" && <label className="month-field"><Calendar size={17}/><input aria-label="Select report month" type="month" value={month} disabled={reviewBusy || !!busyAction} onChange={e => setMonth(e.target.value || monthNow())}/></label>}{gmail && <><button className="secondary-button" disabled={!syncReady || !!busyAction || reviewBusy} onClick={() => setPastOpen(v => !v)} aria-expanded={pastOpen} title={!syncReady ? "Enable Gmail sync in Connections first" : "Fetch an earlier month"}><Clock size={16}/> Past months</button><button className="primary-button" disabled={!syncReady || !!busyAction || reviewBusy} onClick={() => action("sync")} title={!syncReady ? "Enable Gmail sync in Connections first" : "Fetch this month's alerts, investments and statements"}><RefreshCw className={busyAction === "sync" ? "spin" : ""} size={17}/>{busyAction === "sync" ? "Syncing…" : "Sync now"}</button></>}</div></div>
+        {notice && <NoticeBar notice={notice} onClose={() => setNotice(null)}/>}
+        {pastOpen && <PastMonthsPanel externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy} onAuthExpired={endSession} onClose={()=>setPastOpen(false)}
+          onFetched={fetched=>{setMonth(fetched);setRevision(v=>v+1);}} openReview={()=>navigate("review")}/>}
+        {manualOpen && <ManualExpenseForm externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy}
+          onAuthExpired={endSession} onClose={()=>setManualOpen(false)}
+          onSaved={(date,already)=>{setManualOpen(false);setMonth(date.slice(0,7));setRevision(v=>v+1);setNotice({kind:"success",message:already?"Expense was already saved.":"Expense added to the selected month."});}}/>}
+        {page === "review" && <ReviewPage gmail={gmail} revision={revision} onChanged={() => setRevision(v => v+1)} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction}/>}
+        {page !== "review" && (error ? <div className="panel error-panel"><CircleAlert size={26}/><h2>Unable to load data</h2><p>{error}</p><button className="primary-button" onClick={() => setRevision(v => v+1)}>Try again</button></div> : !data ? <div role="status" className="loading-panel"><RefreshCw className="spin" size={20}/> Loading your dashboard…</div> : <>
+          {page === "overview" && <>
+            <ViewPicker view={view} onChange={changeView}/>
+            <div className="metrics-grid">
+              {shows(view, "credits") && <Metric label="Recorded credits" value={money(data.summary.recordedCredits)} detail="Excludes refunds and card bill payments" icon={<ArrowDownLeft size={20}/>} tone="positive"/>}
+              {shows(view, "debits") && <Metric label="Total expenses" value={money(data.summary.totalExpenses)} detail={Number(data.summary.refunds) > 0 ? "After " + money(data.summary.refunds) + " in refunds" : "Excludes transfers, investments and card bills"} icon={<ArrowUpRight size={20}/>}/>}
+              {shows(view, "investments") && <Metric label="Invested" value={money(data.summary.investmentsOut ?? 0)} detail={Number(data.summary.investmentsAwaitingDebit ?? 0) > 0 ? "Plus " + money(data.summary.investmentsAwaitingDebit!) + " confirmed by email, bank debit not matched" : "Confirmed bank debits"} icon={<Wallet size={20}/>}/>}
+              {view === "all" && <Metric label="Net cash flow" value={money(data.summary.netCashFlow)} detail="Recorded credits less debits" icon={<Activity size={20}/>} tone={Number(data.summary.netCashFlow) < 0 ? "negative" : "normal"}/>}
+              {view !== "all" && <Metric label="Awaiting review" value={String(data.summary.pendingReviewCount)} detail="Not included in totals" icon={<Inbox size={20}/>}/>}
+            </div>
+            {data.summary.pendingReviewCount > 0 && <div className="review-notice"><span className="review-icon"><Inbox size={19}/></span><div><strong>{data.summary.pendingReviewCount} transactions waiting for review</strong><p>These amounts do not count toward the dashboard yet.</p></div><button className="secondary-button review-cta" onClick={() => navigate("review")}>Review now <ChevronRight size={16}/></button></div>}
+            <Charts key={month} trend={data.trend} categories={data.categories} period={month} view={view} revision={revision} onAuthExpired={endSession}/>
+            {view !== "investments" && <section className="panel flow-panel"><div><h2>Transfers and card bills</h2><p>Shown separately from expenses.</p></div><div className="flow-values">{shows(view, "credits") && <div><span>Transfers in</span><strong>{money(data.summary.transfersIn)}</strong></div>}{shows(view, "debits") && <><div><span>Transfers out</span><strong>{money(data.summary.transfersOut)}</strong></div><div><span>Card bills paid</span><strong>{money(data.summary.cardBillPayments)}</strong></div><div><span>Total debits, less refunds and card bills</span><strong>{money(data.summary.recordedDebits)}</strong></div></>}</div></section>}
+            {shows(view, "investments") && <section className="panel connection-panel">
+              <div className="panel-heading"><div><h2>Investments</h2><p>Confirmed investment cash flows; ordinary expenses exclude these amounts.</p></div><BarChart3 size={20}/></div>
+              <div className="run-metrics"><div><span>Investment outflows</span><strong>{money(data.summary.investmentsOut ?? 0)}</strong></div><div><span>Investment inflows</span><strong>{money(data.summary.investmentsIn ?? 0)}</strong></div>{gmail && <div><span>Confirmed by email, bank debit not matched</span><strong>{money(data.summary.investmentsAwaitingDebit ?? 0)}</strong></div>}</div>
+              {gmail && <>
+              <div className="panel-heading"><div><h2>Investment confirmations</h2><p>{data.summary.investmentNoticeCount ?? 0} notices received this month · informational, not posted to the ledger</p></div><button className="secondary-button" onClick={() => setPastOpen(true)}>Fetch a past month</button></div>
+              {(data.summary.investmentNotices ?? []).length === 0 ? <p className="connection-desc">No investment confirmations captured in this month.</p> :
+                <div className="connection-details" style={{ gridTemplateColumns: "1fr" }}>
+                  {(data.summary.investmentNotices ?? []).map(item => <div key={item.id} style={{ flexDirection: "row", justifyContent: "space-between", gap: 16, alignItems: "center" }}>
+                    <div><strong>{item.institution}</strong><span>{human(item.noticeType)} · Unverified confirmation</span></div><span>{dateLabel(item.receivedAt, true)}</span>
+                  </div>)}
+                </div>}
+              </>}
+            </section>}
+            <TransactionTable rows={data.recent.filter(row => view === "all" || view === viewOf(row))} openAll={() => navigate("transactions")} {...rowActions}/>
+            <p className="footnote"><CircleAlert size={15}/> Your dashboard reflects confirmed INR transactions only, not your complete bank balance or actual savings.</p>
+          </>}
+          {page === "alltime" && <AllTimePage view={view} onView={changeView} revision={revision} onAuthExpired={endSession}/>}
+          {page === "investments" && <InvestmentsPage month={month} externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy} onAuthExpired={endSession}/>}
+          {page === "profile" && <ProfilePage email={user.email} externalBusy={!!busyAction||reviewBusy} onBusy={setReviewBusy} onAuthExpired={endSession} onImported={()=>setRevision(v=>v+1)}/>}
+          {page === "transactions" && <TransactionTable rows={data.recent} full {...rowActions}/>}
+          {page === "connections" && <div className="connections-grid">
+            {gmail && <><section className="panel connection-panel"><div className="panel-heading"><div className="connection-title"><span className="gmail-icon"><Mail size={27}/></span><div><h2>Google Gmail</h2><p>{user.email}</p></div></div><Status status={data.sync.lastSyncStatus} enabled={data.sync.syncEnabled}/></div>
+              <p className="connection-desc">FinPilot reads supported bank transaction alerts after you connect Gmail. It can only read, never send or delete. Eligible new alerts can enter the ledger automatically only when you enable verified automatic approval.</p>
+              <div className="connection-details"><div><span>Automatic sync</span><strong>{data.sync.syncEnabled ? "Enabled" : "Disabled"}</strong></div><div><span>Last successful sync</span><strong>{dateLabel(data.sync.lastSyncAt,true)}</strong></div><div><span>Connection enabled</span><strong>{dateLabel(data.sync.enabledAt,true)}</strong></div><div><span>Background authorization</span><strong>{data.sync.lastSyncStatus === "RECONNECT_REQUIRED" ? "Reconnect required" : data.sync.syncEnabled ? "Enabled" : "Not enabled"}</strong></div></div>
+              {data.sync.lastSyncStatus === "RECONNECT_REQUIRED" && <p className="inline-error">Google authorization expired or was revoked. Reconnect to continue.</p>}
+              <div className="connection-actions">
+                {!syncReady && <button className="primary-button" disabled={!!busyAction || reviewBusy} onClick={() => googleLogin(true)}><Mail size={16}/> {data.sync.syncEnabled ? "Reconnect Gmail" : "Connect Gmail"}</button>}
+                {data.sync.syncEnabled && <button className="danger-button" disabled={!!busyAction || reviewBusy} onClick={() => action("disable")}>Disable automatic sync</button>}
+              </div>
+            </section>
+            <section className="panel connection-panel"><div className="panel-heading"><div><h2>Last manual run</h2><p>Results from this browser session</p></div><Clock size={20} className="muted"/></div>
+              {lastRun ? <><Status enabled={true} status={lastRun.status}/><div className="run-metrics">{[["Scanned",lastRun.scanned],["Imported for review",lastRun.importedForReview],["Auto-approved",lastRun.autoApproved ?? 0],["Duplicates",lastRun.duplicates],["Unsupported",lastRun.unsupported],["Failed",lastRun.failed]].map(([label,value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></> : <Empty icon={<RefreshCw size={25}/>} title="No manual run yet" text="Select Sync now to check matching transaction alerts."/>}
+              <div className="secure-note"><ShieldCheck size={19}/><p>Your stored authorization is managed by the backend. OAuth credentials are never sent to this page.</p></div>
+            </section></>}
+            <StatementPanel gmail={gmail} onImported={()=>setRevision(v=>v+1)} openReview={()=>navigate("review")} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
+            <SmsPanel onImported={()=>setRevision(v=>v+1)} openReview={()=>navigate("review")} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
+            {gmail && <HistoricalPanel onChecked={()=>{setPilotRevision(v=>v+1);setRevision(v=>v+1);}} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>}
+            <AutoApprovalPanel gmail={gmail} verificationRevision={pilotRevision} onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction || reviewBusy}/>
+            <LearningPanel onAuthExpired={endSession} onBusy={setReviewBusy} externalBusy={!!busyAction||reviewBusy}/>
+            {!gmail && <section className="gmail-optional"><Mail size={16}/><span>Gmail sync · optional, by invitation</span><button className="secondary-button" disabled>Enable Gmail sync</button></section>}
+          </div>}
+        </>)}
+      </div>
+    </main>
+  </div>;
+}
+
+export default App;

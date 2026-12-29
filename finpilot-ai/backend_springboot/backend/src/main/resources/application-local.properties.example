@@ -1,0 +1,6 @@
+# Copy to application-local.properties and fill in. That file is ignored by git.
+spring.datasource.password=
+spring.security.oauth2.client.registration.google.client-id=
+spring.security.oauth2.client.registration.google.client-secret=
+finpilot.security.token-encryption-key=
+# The encryption key must be 32 random bytes in Base64: openssl rand -base64 32

@@ -1,0 +1,3 @@
+// The FinPilot server. Anything except localhost must use https.
+// "$()" is needed because // starts a comment here: https:/$()/finpilot.example.com
+FINPILOT_SERVER = http:/$()/localhost:8080
