@@ -68,6 +68,15 @@ object Payments {
         result
     }
 
+    /** Removes everything from this phone, but only what Google Drive already has. */
+    suspend fun clear(context: Context) = oneAtATime.withLock {
+        withContext(Dispatchers.IO) {
+            if (!DriveBackup.saved(context)) throw Problem("Not everything is saved in Google Drive yet.")
+            shelf(context).save(Book())
+        }
+        book = Book()
+    }
+
     suspend fun replace(context: Context, other: Book) = oneAtATime.withLock {
         withContext(Dispatchers.IO) { shelf(context).save(other) }
         book = other
@@ -102,6 +111,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var saving by mutableStateOf(false)
         private set
     var message by mutableStateOf<String?>(null)
+    /** The user tapped the notification. */
+    var reviewWanted by mutableStateOf(false)
     var month by mutableStateOf(YearMonth.now(IST))
         private set
     var pasted by mutableStateOf<Outcome?>(null)
@@ -121,7 +132,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var driveScreen by mutableStateOf<PendingIntent?>(null)
 
     private val settings = app.getSharedPreferences("app", Context.MODE_PRIVATE)
-    /** Whether the user has seen the first pages. */
+    /** Whether the user has seen the welcome page. */
+    var introduced by mutableStateOf(settings.getBoolean("introduced", false))
+        private set
+    /** Whether the user has answered about bank SMS and the backup. */
     var welcomed by mutableStateOf(settings.getBoolean("welcomed", false))
         private set
 
@@ -134,6 +148,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         SmsReading.refresh(app)
         DriveBackup.start(app)
         run { if (withContext(Dispatchers.IO) { !DriveBackup.saved(app) }) DriveBackup.changed(app) }
+    }
+
+    fun introduce() {
+        settings.edit(commit = true) { putBoolean("introduced", true) }
+        introduced = true
     }
 
     fun welcome() {
@@ -206,6 +225,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Also catches up on what came while the phone kept the app from running. */
     fun resumed() {
         SmsReading.refresh(getApplication())
+        ReviewAlert.refresh(getApplication())
+        ReviewAlert.clear(getApplication())
         run { try { SmsReading.read(getApplication()) } catch (_: Problem) { } }
     }
 
@@ -297,12 +318,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun restore() = run {
         val restored = backup ?: return@run
         backup = null
-        Payments.replace(getApplication(), restored)
+        use(restored, backupFromDrive)
+    }
+
+    private suspend fun use(restored: Book, fromDrive: String?) {
+        val app = getApplication<Application>()
+        Payments.replace(app, restored)
         problem = null
-        SmsReading.rewind(getApplication(), (restored.payments.maxOfOrNull { it.at } ?: startOf(YearMonth.now(IST).atDay(1))) - 3 * 86400)
-        val fromDrive = backupFromDrive
-        if (fromDrive != null) DriveBackup.restored(getApplication(), fromDrive) else DriveBackup.changed(getApplication())
-        message = "Restored ${plural(restored.approved.size, "confirmed payment")}."
+        // Otherwise a new month looks as if nothing came back.
+        month = restored.approved.firstOrNull()?.let { monthOf(it.at) }?.coerceAtMost(YearMonth.now(IST)) ?: YearMonth.now(IST)
+        SmsReading.rewind(app, (restored.payments.maxOfOrNull { it.at } ?: startOf(YearMonth.now(IST).atDay(1))) - 3 * 86400)
+        if (fromDrive != null) DriveBackup.restored(app, fromDrive) else DriveBackup.changed(app)
+        message = "Restored ${plural(restored.payments.count { it.status != Payment.Status.REJECTED }, "payment")}."
+        try { SmsReading.read(app) } catch (_: Problem) { }
     }
 
     // Google Drive
@@ -311,14 +339,37 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         try { work() } catch (ask: AskUser) { driveScreen = ask.screen } catch (error: CancellationException) { throw error } catch (error: Exception) { message = DriveBackup.explain(error) }
     }
 
+    /** From Google's answer until the backup is on this phone. */
+    var signingIn by mutableStateOf(false)
+        private set
+    var signingOut by mutableStateOf(false)
+        private set
+    /** Why the payments could not be saved before signing out. */
+    var signOutProblem by mutableStateOf<String?>(null)
+
     fun connectDrive() = drive { connected(null) }
 
     /** Google's screen has closed. */
     fun driveAnswered(answer: Intent?) = drive { if (answer == null) message = "Google Drive was not connected." else connected(answer) }
 
+    /** Signing in brings the payments back by itself. It asks first only when the user already worked on payments here. */
     private suspend fun connected(answer: Intent?) {
-        DriveBackup.connect(getApplication(), answer)
-        saveNow(false)
+        val app = getApplication<Application>()
+        signingIn = true
+        try {
+            DriveBackup.connect(app, answer)
+            SmsReading.resume(app)
+            reload()
+            DriveBackup.save(app)
+            if (DriveBackup.state.otherFrom == null) {
+                message = if (book?.payments.isNullOrEmpty()) "Signed in. This Google account has no Spenyo backup yet." else "Signed in and saved in your Google Drive."
+                try { SmsReading.read(app) } catch (_: Problem) { }
+                return
+            }
+            val (text, md5) = DriveBackup.read(app)
+            val found = withContext(Dispatchers.Default) { Book.decode(text) }
+            if (book?.untouched == true) use(found, md5) else { backupFromDrive = md5; backup = found }
+        } finally { signingIn = false }
     }
 
     private suspend fun saveNow(replace: Boolean) {
@@ -327,7 +378,36 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun saveToDrive(replace: Boolean = false) = drive { saveNow(replace) }
-    fun disconnectDrive() = DriveBackup.disconnect(getApplication())
+
+    /** Saves everything to Drive, removes it from this phone and shows the sign-in page. Nothing is removed unless Drive has all of it. */
+    fun signOut() = run {
+        val app = getApplication<Application>()
+        signingOut = true
+        try {
+            SmsReading.forget(app) {
+                DriveBackup.save(app)
+                if (DriveBackup.state.otherFrom != null) throw Problem("Your Google Drive has another backup. Choose in Settings which one to keep.")
+                Payments.clear(app)
+            }
+            left()
+        } catch (error: CancellationException) { throw error } catch (error: Exception) { signOutProblem = DriveBackup.explain(error) } finally { signingOut = false }
+    }
+
+    /** For a user whose Drive cannot be reached. */
+    fun signOutKeeping() { signOutProblem = null; left() }
+
+    private fun left() {
+        DriveBackup.disconnect(getApplication())
+        ReviewAlert.clear(getApplication())
+        statement = null
+        file = null
+        fileProblem = null
+        pasted = null
+        month = YearMonth.now(IST)
+        settings.edit(commit = true) { remove("welcomed") }
+        welcomed = false
+        message = "Signed out."
+    }
 
     fun openDriveBackup() = drive {
         val (text, md5) = DriveBackup.read(getApplication())

@@ -60,6 +60,22 @@ object SmsReading {
     /** The next check goes back this far, because a restored backup may lack what came after it. In seconds. */
     fun rewind(context: Context, to: Long) = settings(context).let { saved -> if (to * 1000 < saved.getLong("upTo", 0)) saved.edit(commit = true) { putLong("upTo", to * 1000) } }
 
+    /** Turns it off for a user who signs out, unless [first] fails. Nothing is read meanwhile. */
+    suspend fun forget(context: Context, first: suspend () -> Unit) = oneAtATime.withLock {
+        first()
+        WorkManager.getInstance(context).cancelUniqueWork(WORK)
+        val saved = settings(context)
+        saved.edit(commit = true) { if (saved.getBoolean("on", false)) putBoolean("resume", true); listOf("on", "upTo", "checked").forEach(::remove) }
+        refresh(context)
+    }
+
+    /** Signing in again turns it on again. */
+    fun resume(context: Context) {
+        if (!settings(context).getBoolean("resume", false)) return
+        settings(context).edit(commit = true) { putBoolean("on", true); remove("resume") }
+        refresh(context)
+    }
+
     fun later(context: Context) {
         if (!on(context)) return
         // Android puts the message in the inbox a moment after telling the app.
@@ -104,7 +120,8 @@ class SmsReceiver : BroadcastReceiver() {
 
 class SmsWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result = try {
-        SmsReading.read(applicationContext)
+        val added = SmsReading.read(applicationContext)
+        if (added != null && added.waiting > 0) ReviewAlert.show(applicationContext, Payments.book?.waiting.orEmpty().size)
         Result.success()
     } catch (error: kotlinx.coroutines.CancellationException) {
         throw error

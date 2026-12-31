@@ -1,5 +1,5 @@
 <resources>
     <style name="Theme.Spenyo" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#F5F7F6</item>
+        <item name="android:windowBackground">@color/page</item>
     </style>
 </resources>

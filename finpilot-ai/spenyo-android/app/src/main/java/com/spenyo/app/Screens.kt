@@ -1,10 +1,14 @@
 package com.spenyo.app
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,12 +16,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,6 +43,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.Instant
@@ -50,8 +57,6 @@ private enum class Tab(val label: String, val icon: Int) {
 }
 
 private val ROUND = RoundedCornerShape(12.dp)
-private val BORDER = Color(0xFFDCE5DF)
-private val GOOD = Color(0xFF087953)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,26 +65,36 @@ fun Spenyo(model: AppModel) {
     LaunchedEffect(model.message) {
         model.message?.let { snackbar.showSnackbar(it, duration = SnackbarDuration.Short); if (model.message == it) model.message = null }
     }
+    Account(model)
+    if (!model.introduced) {
+        Intro { model.introduce() }
+        return
+    }
+    BarIcons(onDark = isSystemInDarkTheme())
     if (!model.welcomed) {
         Welcome(model, snackbar)
         return
     }
     var tab by rememberSaveable { mutableStateOf(Tab.OVERVIEW) }
     var adding by rememberSaveable { mutableStateOf(false) }
+    var profile by rememberSaveable { mutableStateOf(false) }
     var view by rememberSaveable { mutableStateOf(Part.ALL) }
     var search by rememberSaveable { mutableStateOf("") }
     var show by rememberSaveable { mutableStateOf("All") }
     fun go(to: Tab) { tab = to; adding = false }
+    LaunchedEffect(model.reviewWanted) { if (model.reviewWanted) { go(Tab.REVIEW); model.reviewWanted = false } }
+    if (profile) Sheet({ profile = false }) { Profile(model, { profile = false }) { profile = false; go(Tab.SETTINGS) } }
     BackHandler(adding || tab != Tab.OVERVIEW) { if (adding) adding = false else tab = Tab.OVERVIEW }
     Scaffold(
         topBar = {
             Column {
                 TopAppBar(
-                    title = { Logo() }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White, scrolledContainerColor = Color.White),
+                    title = { Logo() }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Card, scrolledContainerColor = Card),
                     actions = {
-                        if (!adding && model.book != null) Button({ adding = true }, Modifier.padding(end = 12.dp), shape = ROUND, contentPadding = PaddingValues(horizontal = 14.dp)) {
+                        if (!adding && model.book != null) Button({ adding = true }, shape = ROUND, contentPadding = PaddingValues(horizontal = 14.dp)) {
                             Symbol(R.drawable.ic_plus, size = 18.dp); Spacer(Modifier.width(6.dp)); Text("Add")
                         }
+                        IconButton({ profile = true }, Modifier.padding(horizontal = 6.dp).semantics { contentDescription = "Profile" }) { Face(36.dp) }
                     },
                 )
                 HorizontalDivider()
@@ -88,7 +103,7 @@ fun Spenyo(model: AppModel) {
         bottomBar = {
             Column {
                 HorizontalDivider()
-                NavigationBar(containerColor = Color.White) {
+                NavigationBar(containerColor = Card) {
                     Tab.entries.forEach { item ->
                         val count = if (item == Tab.REVIEW) model.waiting.size else 0
                         NavigationBarItem(
@@ -130,12 +145,12 @@ private fun Welcome(model: AppModel, snackbar: SnackbarHostState) {
     val context = LocalContext.current
     val sms = SmsReading.state
     val drive = DriveBackup.state
-    var second by rememberSaveable { mutableStateOf(sms.on || !SmsReading.possible(context)) }
+    val signedOut = remember { DriveBackup.signedOut(context) }
+    var second by rememberSaveable { mutableStateOf(sms.on || signedOut || !SmsReading.possible(context)) }
     LaunchedEffect(sms.on) { if (sms.on) second = true }
-    LaunchedEffect(second, drive.on) { if (second && drive.on) model.welcome() }
-    BackHandler(second && !sms.on && SmsReading.possible(context)) { second = false }
+    LaunchedEffect(second, drive.on, model.signingIn) { if (second && drive.on && !model.signingIn) model.welcome() }
+    BackHandler(second && !sms.on && !signedOut && SmsReading.possible(context)) { second = false }
     val askForSms = rememberSmsPermission(model)
-    GoogleScreen(model)
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -143,7 +158,7 @@ private fun Welcome(model: AppModel, snackbar: SnackbarHostState) {
                 Spacer(Modifier.height(18.dp))
                 if (!second) IconTile(R.drawable.ic_message, PaleGreen, Green, 64.dp)
                 if (!second) {
-                    PageTitle("Welcome to Spenyo", "Read bank SMS", "Your payments are added by themselves.")
+                    PageTitle("Set up Spenyo", "Read bank SMS", "Your payments are added by themselves.")
                     SMS_NOTICE.forEach { Text(it) }
                 } else {
                     PageTitle("Your account", "Sign in with Google", "Your payments are ready the next time you sign in.")
@@ -154,7 +169,7 @@ private fun Welcome(model: AppModel, snackbar: SnackbarHostState) {
                 }
             }
             Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
-                Button({ if (second) model.connectDrive() else askForSms() }, Modifier.fillMaxWidth().height(52.dp), enabled = !drive.busy, shape = ROUND) { Text(if (second) "Continue with Google" else "Agree and continue") }
+                Button({ if (second) model.connectDrive() else askForSms() }, Modifier.fillMaxWidth().height(52.dp), enabled = !drive.busy && !model.signingIn, shape = ROUND) { Text(if (model.signingIn) "Getting your payments…" else if (second) "Continue with Google" else "Agree and continue") }
                 TextButton({ if (second) model.welcome() else { SmsReading.offered(context); second = true } }, Modifier.fillMaxWidth().height(48.dp)) { Text(if (second) "Skip for now" else "Not now", color = Muted) }
             }
         }
@@ -178,8 +193,8 @@ private fun ViewPicker(view: Part, change: (Part) -> Unit) =
 @Composable
 private fun Choose(label: String, selected: Boolean, pick: () -> Unit) = FilterChip(
     selected, pick, { Text(label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) },
-    colors = FilterChipDefaults.filterChipColors(containerColor = Color.White, selectedContainerColor = PaleGreen, selectedLabelColor = Color(0xFF08634F)),
-    border = FilterChipDefaults.filterChipBorder(true, selected, borderColor = BORDER, selectedBorderColor = Green, selectedBorderWidth = 1.dp),
+    colors = FilterChipDefaults.filterChipColors(containerColor = Card, selectedContainerColor = PaleGreen, selectedLabelColor = OnPaleGreen),
+    border = FilterChipDefaults.filterChipBorder(true, selected, borderColor = Border, selectedBorderColor = Green, selectedBorderWidth = 1.dp),
 )
 
 /** Two cards per row, equally tall. */
@@ -305,7 +320,7 @@ private fun Amount(label: String, value: Long) = Row(Modifier.padding(vertical =
 
 @Composable
 private fun MonthPicker(model: AppModel) =
-    Surface(Modifier.fillMaxWidth().height(48.dp), color = Color.White, shape = ROUND, border = BorderStroke(1.dp, BORDER)) {
+    Surface(Modifier.fillMaxWidth().height(48.dp), color = Card, shape = ROUND, border = BorderStroke(1.dp, Border)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton({ model.show(model.month.minusMonths(1)) }, Modifier.size(48.dp)) { Symbol(R.drawable.ic_left, "Previous month") }
             Text(
@@ -328,7 +343,7 @@ private fun LazyListScope.activity(model: AppModel, search: String, changeSearch
             MonthPicker(model)
             OutlinedTextField(
                 search, changeSearch, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Search store or category") }, shape = ROUND, leadingIcon = { Symbol(R.drawable.ic_search) },
-                colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White, unfocusedBorderColor = BORDER),
+                colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Card, focusedContainerColor = Card, unfocusedBorderColor = Border),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("All", "Debits", "Credits").forEach { Choose(it, show == it) { changeShow(it) } } }
         }
@@ -343,7 +358,7 @@ private fun LazyListScope.activity(model: AppModel, search: String, changeSearch
     }
     itemsIndexed(rows, key = { _, row -> row.id }) { _, row ->
         var opened by remember { mutableStateOf(false) }
-        Surface({ opened = true }, color = Color.White, shape = ROUND, border = BorderStroke(1.dp, Line)) { Box(Modifier.fillMaxWidth().padding(14.dp)) { PaymentText(row) } }
+        Surface({ opened = true }, color = Card, shape = ROUND, border = BorderStroke(1.dp, Line)) { Box(Modifier.fillMaxWidth().padding(14.dp)) { PaymentText(row) } }
         if (opened) Sheet({ opened = false }) { ConfirmedActions(model, row) { opened = false } }
     }
 }
@@ -414,9 +429,9 @@ private fun ReviewCard(model: AppModel, row: Payment) = Panel {
     Small(listOf(human(row.method), row.source, row.details).filter { it.isNotEmpty() }.joinToString(" · "))
     val match = model.book?.duplicate(row)
     if (match != null) {
-        Column(Modifier.fillMaxWidth().background(Color(0xFFFFF8EA), RoundedCornerShape(10.dp)).padding(12.dp)) {
+        Column(Modifier.fillMaxWidth().background(shade(0xFFFFF8EA, 0xFF332A17), RoundedCornerShape(10.dp)).padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Symbol(R.drawable.ic_copy, size = 17.dp, tint = Color(0xFF8A5B16)); Spacer(Modifier.width(8.dp))
+                Symbol(R.drawable.ic_copy, size = 17.dp, tint = shade(0xFF8A5B16, 0xFFE5B567)); Spacer(Modifier.width(8.dp))
                 Text("You may already have this payment", fontWeight = FontWeight.SemiBold)
             }
             Small("${match.merchant} · ${money(match.amount)} · ${dateLabel(match.at)} · ${match.source}", Ink)
@@ -583,7 +598,7 @@ private val SMS_NOTICE = listOf(
     "Spenyo reads the SMS on this phone to find payment messages from your bank and add them for you, also when the app is closed.",
     "The messages never leave this phone, and their text is not kept. Personal messages and OTPs are skipped.",
     "Only the payment is saved: store or person, amount, date, UPI ID, reference number and account ending. If you turn on Google Drive backup, those payments are also saved in your own Drive.",
-    "Android asks for the permission next. You can turn this off at any time in Settings.",
+    "Android asks for the permission next, and for notifications, which tell you how many payments to review. You can turn both off at any time in Settings.",
 )
 
 /** Call the result after the user agreed to [SMS_NOTICE]. */
@@ -604,7 +619,32 @@ private fun rememberSmsPermission(model: AppModel): () -> Unit {
         confirmButton = { TextButton({ blocked = false; context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) }) { Text("Open settings") } },
         dismissButton = { TextButton({ blocked = false }) { Text("Cancel") } },
     )
-    return { if (SmsReading.permitted(context)) model.turnSms(true) else permission.launch(SmsReading.PERMISSIONS) }
+    return { if (SmsReading.permitted(context)) model.turnSms(true) else permission.launch(SmsReading.PERMISSIONS + if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS) else emptyArray()) }
+}
+
+@Composable
+private fun NotifySwitch() {
+    val context = LocalContext.current
+    var blocked by rememberSaveable { mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        if (allowed) ReviewAlert.turn(context, true) else blocked = Build.VERSION.SDK_INT >= 33 && (context as? Activity)?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == false
+    }
+    Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Notify me")
+            Small("When there are payments to review. Shows only how many.")
+        }
+        Switch(ReviewAlert.on, { on ->
+            if (!on || ReviewAlert.allowed(context)) ReviewAlert.turn(context, on)
+            else if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else blocked = true
+        }, Modifier.semantics { contentDescription = "Notify me about payments to review" })
+    }
+    if (blocked) AlertDialog(
+        onDismissRequest = { blocked = false }, title = { Text("Allow notifications first") }, text = { Text("Open the phone's settings for Spenyo and allow notifications. Then turn this on again.") },
+        confirmButton = { TextButton({ blocked = false; context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }) { Text("Open settings") } },
+        dismissButton = { TextButton({ blocked = false }) { Text("Cancel") } },
+    )
 }
 
 /** Explains what is read before Android asks for the permission. Call the result to start. */
@@ -646,6 +686,7 @@ private fun MessagePanel(model: AppModel, openReview: () -> Unit) = Panel {
                 }
                 Switch(true, { model.turnSms(false) }, Modifier.semantics { contentDescription = "Read bank SMS automatically" })
             }
+            NotifySwitch()
             OutlinedButton({ model.readSms(5) }, Modifier.fillMaxWidth().height(48.dp), enabled = !sms.reading, shape = ROUND) { Text("Read the last 6 months") }
             if (model.waiting.isNotEmpty()) Button(openReview, Modifier.fillMaxWidth().height(48.dp), shape = ROUND) { Text("Review ${plural(model.waiting.size, "payment")}") }
         }
@@ -657,7 +698,7 @@ private fun MessagePanel(model: AppModel, openReview: () -> Unit) = Panel {
         Button({ model.paste(text.trim()) { text = "" } }, enabled = text.isNotBlank() && !model.saving, shape = ROUND) { Text("Add message") }
         if (text.isNotEmpty()) TextButton({ text = ""; model.pasted = null }) { Text("Clear") }
     }
-    model.pasted?.let { Text(it.text, color = if (it.good) GOOD else Red, fontWeight = FontWeight.Medium) }
+    model.pasted?.let { Text(it.text, color = if (it.good) Good else Red, fontWeight = FontWeight.Medium) }
 }
 
 // Settings
@@ -668,7 +709,20 @@ private fun LazyListScope.settings(model: AppModel, openReview: () -> Unit) {
     item { KnownStores(model) }
     item { DrivePanel(model) }
     item { BackupPanel(model) }
+    item { LookPanel() }
     item { Small("Statements and messages are read on this phone, and their text is not kept. Only the Google Drive backup uses the internet. Version ${BuildConfig.VERSION_NAME}") }
+}
+
+@Composable
+private fun LookPanel() = Panel {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    PanelTitle(R.drawable.ic_moon, "Appearance", "Light or dark pages")
+    val look = remember { Look.of(context) }
+    // The page opens again in the new colours.
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Look.entries.forEach { Choose(it.label, look == it) { if (look != it) { Look.save(context, it); activity?.recreate() } } }
+    }
 }
 
 @Composable
@@ -684,21 +738,79 @@ private fun KnownStores(model: AppModel) {
     }
 }
 
-/** Opens Google's own page for choosing an account when it is needed. */
+// Account
+
+/** What signing in, restoring and signing out can show on any page. */
 @Composable
-private fun GoogleScreen(model: AppModel) {
+private fun Account(model: AppModel) {
     val google = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { model.driveAnswered(it.data) }
     LaunchedEffect(model.driveScreen) { model.driveScreen?.let { model.driveScreen = null; google.launch(IntentSenderRequest.Builder(it.intentSender).build()) } }
+    model.backup?.let { backup ->
+        val now = model.book?.payments.orEmpty().count { it.status != Payment.Status.REJECTED }
+        AlertDialog(
+            onDismissRequest = { model.backup = null }, title = { Text("Restore this backup?") },
+            text = { Text("It has ${plural(backup.payments.count { it.status != Payment.Status.REJECTED }, "payment")}. " + if (now > 0) "They replace the ${plural(now, "payment")} on this phone." else "") },
+            confirmButton = { TextButton({ model.restore() }) { Text("Restore", color = if (now > 0) Red else Green) } },
+            dismissButton = { TextButton({ model.backup = null }) { Text("Cancel") } },
+        )
+    }
+    if (model.signingOut) AlertDialog(
+        onDismissRequest = {}, confirmButton = {}, title = { Text("Signing out…") },
+        text = { Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp); Text("Saving your payments to your Google Drive.", Modifier.padding(start = 16.dp)) } },
+    )
+    model.signOutProblem?.let { problem ->
+        AlertDialog(
+            onDismissRequest = { model.signOutProblem = null }, title = { Text("Not signed out") },
+            text = { Text("$problem\n\nNothing was removed. You can stay signed in and try later, or sign out and leave the payments on this phone.") },
+            confirmButton = { TextButton({ model.signOutKeeping() }) { Text("Sign out anyway", color = Red) } },
+            dismissButton = { TextButton({ model.signOutProblem = null }) { Text("Stay signed in") } },
+        )
+    }
+}
+
+/** The first letter of the user's name, or a person when nobody is signed in. */
+@Composable
+private fun Face(size: Dp) {
+    val drive = DriveBackup.state
+    val name = drive.name ?: drive.email
+    if (drive.on && name != null) Avatar(name, size) else Box(Modifier.size(size).background(Tile, CircleShape), Alignment.Center) { Symbol(R.drawable.ic_user, size = size * .55f, tint = OnTile) }
+}
+
+@Composable
+private fun Profile(model: AppModel, close: () -> Unit, openSettings: () -> Unit) {
+    val drive = DriveBackup.state
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Face(56.dp)
+        Column(Modifier.padding(start = 14.dp)) {
+            Text(if (drive.on) drive.name ?: "Your account" else "Not signed in", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Small(if (drive.on) drive.email.orEmpty() else "Your payments are only on this phone.")
+        }
+    }
+    if (!drive.on) {
+        Text("Sign in to back up your payments to your own Google Drive, and to get them back on a new phone.")
+        Button({ close(); model.connectDrive() }, Modifier.fillMaxWidth().height(48.dp), shape = ROUND) { Text("Sign in with Google") }
+        return
+    }
+    if (drive.problem != null || drive.otherFrom != null) Notice("Your backup needs you", drive.problem ?: "Google Drive has a backup from another phone.", "Open", R.drawable.ic_save, openSettings)
+    else Text(if (drive.busy) "Saving…" else if (drive.savedAt > 0) "Last saved ${dateLabel(drive.savedAt, true)}" else "Nothing saved yet")
+    Button({ close(); model.saveToDrive() }, Modifier.fillMaxWidth().height(48.dp), enabled = !drive.busy, shape = ROUND) { Text("Back up now") }
+    OutlinedButton({ leaving = true }, Modifier.fillMaxWidth().height(48.dp), enabled = !drive.busy, shape = ROUND) { Text("Sign out", color = Red) }
+    if (leaving) AlertDialog(
+        onDismissRequest = { leaving = false }, title = { Text("Sign out?") },
+        text = { Text("Spenyo first saves your payments to your Google Drive, then removes them from this phone. They come back when you sign in again.") },
+        confirmButton = { TextButton({ leaving = false; close(); model.signOut() }) { Text("Sign out", color = Red) } },
+        dismissButton = { TextButton({ leaving = false }) { Text("Cancel") } },
+    )
 }
 
 @Composable
 private fun DrivePanel(model: AppModel) = Panel {
     val drive = DriveBackup.state
-    GoogleScreen(model)
     PanelTitle(R.drawable.ic_shield, "Google Drive backup", if (drive.on) drive.email ?: "On" else "Free, and saved by itself")
     if (!drive.on) {
         Small("Spenyo keeps a copy of your payments in a hidden folder of your own Google Drive, so that a lost phone does not lose them. Statements, messages and passwords are never saved. Spenyo cannot see your other files.")
-        Button({ model.connectDrive() }, Modifier.fillMaxWidth().height(48.dp), shape = ROUND) { Text("Connect Google Drive") }
+        Button({ model.connectDrive() }, Modifier.fillMaxWidth().height(48.dp), shape = ROUND) { Text("Sign in with Google") }
         return@Panel
     }
     Text(if (drive.busy) "Working…" else if (drive.savedAt > 0) "Last saved ${dateLabel(drive.savedAt, true)}" else "Nothing saved yet", fontWeight = FontWeight.SemiBold)
@@ -719,13 +831,12 @@ private fun DrivePanel(model: AppModel) = Panel {
             confirmButton = { TextButton({ replacing = false; model.saveToDrive(true) }) { Text("Replace", color = Red) } }, dismissButton = { TextButton({ replacing = false }) { Text("Cancel") } },
         )
     } else {
-        Small("Changes are saved by themselves, usually within 15 minutes when there is internet.")
+        Small("Changes are saved by themselves, usually within a few minutes when there is internet.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button({ model.saveToDrive() }, enabled = !drive.busy, shape = ROUND) { Text("Back up now") }
             OutlinedButton({ model.openDriveBackup() }, enabled = !drive.busy, shape = ROUND) { Text("Restore") }
         }
     }
-    TextButton({ model.disconnectDrive() }, enabled = !drive.busy, contentPadding = PaddingValues(0.dp)) { Text("Turn off", color = Muted) }
 }
 
 @Composable
@@ -738,15 +849,6 @@ private fun BackupPanel(model: AppModel) = Panel {
         Button({ create.launch("Spenyo ${LocalDate.now(IST)}.json") }, enabled = !model.book?.payments.isNullOrEmpty(), shape = ROUND) { Text("Save file") }
         // Some file apps do not know the type of the file.
         OutlinedButton({ open.launch(arrayOf("*/*")) }, shape = ROUND) { Text("Open file") }
-    }
-    model.backup?.let { backup ->
-        val now = model.book?.payments.orEmpty().count { it.status != Payment.Status.REJECTED }
-        AlertDialog(
-            onDismissRequest = { model.backup = null }, title = { Text("Restore this backup?") },
-            text = { Text("It has ${plural(backup.payments.count { it.status != Payment.Status.REJECTED }, "payment")}. " + if (now > 0) "They replace the ${plural(now, "payment")} on this phone." else "") },
-            confirmButton = { TextButton({ model.restore() }) { Text("Restore", color = if (now > 0) Red else Green) } },
-            dismissButton = { TextButton({ model.backup = null }) { Text("Cancel") } },
-        )
     }
 }
 

@@ -10,6 +10,7 @@ It is separate from [finpilot-android](../finpilot-android/README.md), which sho
 3. Press Run.
 
 ## What it does now
+- Shows an animated welcome page once (`Intro.kt`).
 - Asks for bank SMS and for Google sign-in on the first start. Both can be skipped and turned on later in Settings.
 - Reads PDF statements of bank accounts and credit cards, also locked ones. Account rows are added only when the running balance confirms them.
 - Reads bank SMS by itself once the user agrees (`Sms.kt`), also when the app is closed. It starts at the beginning of the month; the last 6 months can be read with a button. The text of a message is never kept or sent.
@@ -17,13 +18,16 @@ It is separate from [finpilot-android](../finpilot-android/README.md), which sho
 - Review, known stores, Overview, All time, Activity and charts, as in FinPilot Local for iPhone.
 - Suggests a category for well-known stores (`CommonStores.kt`).
 - Saves and restores a backup file. The file is not encrypted.
+- Tells the user how many payments wait for review when bank SMS brings new ones (`ReviewAlert.kt`). Made on the phone, no server. Switch in Settings > Bank SMS.
+- Profile (top right): name and email of the Google account, backup and sign out. Signing in brings the backup back by itself, and asks first only if the user already worked on payments on this phone. Signing out saves to Google Drive, removes the payments from the phone and shows the sign-in page. Nothing is removed unless Google Drive has all of it.
+- Light and dark pages (`Theme.kt`): same as the phone, or chosen in Settings > Appearance. New colours belong there, with a value for both.
 
-- Saves by itself to a hidden folder in the user's own Google Drive (`Drive.kt`), about 10 minutes after a change and when there is internet. This is the only use of the internet. It needs the setup below.
+- Saves by itself to a hidden folder in the user's own Google Drive (`Drive.kt`), about a minute after a change and when there is internet. This is the only use of the internet. It needs the setup below.
 
 Not built yet: ads, privacy policy, signed release.
 
 ## Google Drive setup, once
-Only the owner of the app does this. Users just press Connect Google Drive and choose their Google account.
+Only the owner of the app does this. Users just press Sign in with Google and choose their Google account.
 
 Free. Nothing from it goes into the code: Google recognises the app by its ID and signing key.
 
@@ -33,7 +37,7 @@ Free. Nothing from it goes into the code: Google recognises the app by its ID an
    ```sh
    keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android | grep SHA1
    ```
-4. In the app: Settings > Connect Google Drive.
+4. In the app: Settings > Sign in with Google.
 
 Each computer that builds the app has its own debug key, and Google Play signs with another one. Each needs its own Android client.
 

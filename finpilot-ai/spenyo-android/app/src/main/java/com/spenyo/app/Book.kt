@@ -72,6 +72,9 @@ data class Book(
 
     fun duplicate(row: Payment): Payment? = row.duplicateOf?.let { id -> payments.firstOrNull { it.id == id && it.status != Payment.Status.REJECTED } }
 
+    /** Holds only what bank SMS brought and the user has not worked on, so a backup may take its place. The messages can be read again. */
+    val untouched get() = stores.isEmpty() && payments.all { it.status == Payment.Status.WAITING && it.fromSms && !it.onStatement && !it.categoryConfirmed }
+
     fun encoded(): String = JSON.encodeToString(serializer(), this)
 
     companion object {

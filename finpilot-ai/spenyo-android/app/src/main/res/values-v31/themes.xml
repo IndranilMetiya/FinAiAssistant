@@ -1,0 +1,7 @@
+<resources>
+    <!-- Android 12 and later show the icon on this colour while the app opens. -->
+    <style name="Theme.Spenyo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowSplashScreenBackground">#0D3D32</item>
+    </style>
+</resources>

@@ -65,9 +65,10 @@ class Pattern(pattern: String, ignoreCase: Boolean = true) {
     }
 }
 
-/** Decides which messages Spenyo looks at. The same rules as the FinPilot apps. */
+/** Decides which messages Spenyo looks at. The rules of the FinPilot apps, and SBI's UPI messages. */
 object BankMessage {
-    private val money = Pattern("""(?:\bRs\.?|\bINR|₹)\s*\d""")
+    // SBI writes "debited by 540.00" without a currency.
+    private val money = Pattern("""(?:\bRs\.?|\bINR|₹)\s*\d|\b(?:debited|credited)\s+by\s+\d""")
     private val moved = Pattern("""\b(?:debited|credited|spent|paid|sent|received|withdrawn|deposited|purchase|transferred|txn|transaction|dr|cr)\b""")
     private val secret = Pattern("""\b(?:otp|one[\s-]?time\s+(?:password|pin)|verification\s+code|passcode|cvv)\b""")
     // Many payment alerts end with "Never share your OTP"; those are not OTP messages.

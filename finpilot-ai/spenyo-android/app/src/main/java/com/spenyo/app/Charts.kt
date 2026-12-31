@@ -38,17 +38,16 @@ enum class Part(val label: String) { ALL("Everything"), DEBITS("Debits"), CREDIT
 
 fun Part.shows(part: Part) = this == Part.ALL || this == part
 
-private class Series(val name: String, val color: Color, val part: Part, val value: (MonthTotal) -> Long)
+private class Series(val name: String, val light: Long, val dark: Long, val part: Part, val value: (MonthTotal) -> Long)
 
 private val SERIES = listOf(
-    Series("Credits", Color(0xFF86C9B8), Part.CREDITS) { it.credits },
-    Series("Expenses", Green, Part.DEBITS) { it.expenses },
-    Series("Investments", Color(0xFFE1A64A), Part.INVESTMENTS) { it.investments },
+    Series("Credits", 0xFF86C9B8, 0xFF86C9B8, Part.CREDITS) { it.credits },
+    Series("Expenses", 0xFF087C65, 0xFF0E8A70, Part.DEBITS) { it.expenses },
+    Series("Investments", 0xFFE1A64A, 0xFFE1A64A, Part.INVESTMENTS) { it.investments },
 )
 
 // Same order as the website. Everything after the seventh category shares one neutral slice.
-private val SLICES = listOf(0xFF007B64, 0xFF67BFA8, 0xFFE1A64A, 0xFF627EE7, 0xFFA68BB5, 0xFF6C8192, 0xFFB4C5BB).map { Color(it) }
-private val REST = Color(0xFFDDE3DF)
+private val SLICES = listOf(0xFF007B64, 0xFF67BFA8, 0xFFE1A64A, 0xFF627EE7, 0xFFA68BB5, 0xFF6C8192, 0xFFB4C5BB)
 
 private fun share(part: Long, whole: Long): Float =
     if (whole <= 0) 0f else (part.toFloat() / whole.toFloat()).coerceIn(0f, 1f)
@@ -83,6 +82,7 @@ private fun Bars(trend: List<MonthTotal>, view: Part, selected: YearMonth?, pick
     }
     val top = chartTop(highest)
     val years = trend.map { it.month.year }.distinct().size > 1
+    val line = Line
     val scroll = rememberScrollState()
     LaunchedEffect(trend.size, scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
     Row(Modifier.padding(top = 10.dp)) {
@@ -94,7 +94,7 @@ private fun Bars(trend: List<MonthTotal>, view: Part, selected: YearMonth?, pick
             Row(
                 Modifier.drawBehind {
                     listOf(6.dp.toPx(), PLOT.toPx() / 2, PLOT.toPx() - 6.dp.toPx()).forEach {
-                        drawLine(Line, Offset(0f, it), Offset(size.width, it), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+                        drawLine(line, Offset(0f, it), Offset(size.width, it), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
                     }
                 }.horizontalScroll(scroll),
             ) {
@@ -114,7 +114,7 @@ private fun Bars(trend: List<MonthTotal>, view: Part, selected: YearMonth?, pick
                                 val amount = item.value(row)
                                 Box(
                                     Modifier.width(if (series.size == 1) 22.dp else 10.dp).fillMaxHeight(if (amount > 0) share(amount, top).coerceAtLeast(.015f) else 0f)
-                                        .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)).background(item.color),
+                                        .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)).background(shade(item.light, item.dark)),
                                 )
                             }
                         }
@@ -133,7 +133,7 @@ private fun Bars(trend: List<MonthTotal>, view: Part, selected: YearMonth?, pick
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         series.forEach { item ->
             Row(Modifier.weight(1f)) {
-                Box(Modifier.padding(top = 5.dp).size(8.dp).clip(CircleShape).background(item.color))
+                Box(Modifier.padding(top = 5.dp).size(8.dp).clip(CircleShape).background(shade(item.light, item.dark)))
                 Spacer(Modifier.width(6.dp))
                 Column {
                     Text(item.name, fontSize = 12.sp, color = Muted)
@@ -156,11 +156,13 @@ private fun Donut(categories: List<CategoryTotal>) {
         return
     }
     val total = rows.sumOf { it.amount }
-    val slices = remember(rows) {
+    val first = shade(SLICES[0], 0xFF0E8A70)
+    val neutral = shade(0xFFDDE3DF, 0xFF4A5852)
+    val slices = remember(rows, first, neutral) {
         val named = if (rows.size <= SLICES.size) rows else rows.take(SLICES.size - 1)
         val rest = rows.drop(named.size)
-        named.mapIndexed { index, row -> Slice(human(row.category), row.amount, SLICES[index]) } +
-            if (rest.isEmpty()) emptyList() else listOf(Slice("${rest.size} smaller ones", rest.sumOf { it.amount }, REST))
+        named.mapIndexed { index, row -> Slice(human(row.category), row.amount, if (index == 0) first else Color(SLICES[index])) } +
+            if (rest.isEmpty()) emptyList() else listOf(Slice("${rest.size} smaller ones", rest.sumOf { it.amount }, neutral))
     }
     var chosen by remember(rows) { mutableStateOf<Int?>(null) }
     fun toggle(index: Int) { chosen = if (chosen == index) null else index }

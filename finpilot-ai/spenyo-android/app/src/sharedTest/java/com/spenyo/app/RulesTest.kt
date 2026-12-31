@@ -172,6 +172,31 @@ class RulesTest {
         }
     }
 
+    @Test fun backupMayTakeThePlaceOfUntouchedPayments() {
+        assertTrue(Book().untouched)
+        val fresh = BookEditor(Book()).let { it.add(upi("METRO", ref = ref), received = null); it.result() }
+        assertEquals(1, fresh.waiting.size)
+        assertTrue(fresh.untouched)
+        fun after(change: BookEditor.() -> Unit) = BookEditor(fresh).let { it.change(); it.result() }.untouched
+        val id = fresh.waiting[0].id
+        assertFalse(after { approve(id) })
+        assertFalse(after { reject(id) })
+        assertFalse(after { editWaiting(id, PaymentEdit("METRO", 60_00, "TRAVEL", fresh.waiting[0].at, false, "UPI")) })
+        assertFalse(after { addByHand(PaymentEdit("Shop", 60_00, "GROCERIES", 1_796_841_000, false, "CASH")) })
+    }
+
+    @Test fun sbiWritesNoCurrency() {
+        val at = startOf(LocalDate.of(2026, 12, 30)) * 1000 + 10 * 3600_000L
+        val editor = BookEditor(Book())
+        val added = editor.add(listOf(
+            Sms("VM-SBIUPI", "Dear UPI user A/C X4321 debited by 540.00 on date 30Dec26 trf to IRCTC Refno 412345678901. -SBI", at),
+            Sms("VM-SBIUPI", "Your SBI Life premium goes down by 540", at + 1),
+        ))
+        assertEquals(Imported(review = 1), added)
+        val row = editor.result().payments.single()
+        assertEquals(listOf<Any?>("IRCTC", 540_00L, false, "4321", "412345678901"), listOf(row.merchant, row.amount, row.credit, row.last4, row.reference))
+    }
+
     @Test fun possibleDuplicate() {
         val shelf = Shelved()
         shelf.edit { addByHand(PaymentEdit("Shitala", 60_00, "GROCERIES", at("2026-12-10T09:00:00"), false, "UPI")) }

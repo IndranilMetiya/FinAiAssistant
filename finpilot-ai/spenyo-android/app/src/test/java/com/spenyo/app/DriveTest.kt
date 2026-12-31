@@ -24,7 +24,7 @@ class DriveTest {
             seen += method
             val answer = when {
                 call.requestHeaders.getFirst("Authorization") != "Bearer t" || status != 200 -> null
-                call.requestURI.path == "/drive/v3/about" -> """{"user":{"emailAddress":"a@example.com"}}"""
+                call.requestURI.path == "/drive/v3/about" -> """{"user":{"displayName":"Asha Rao","emailAddress":"a@example.com"}}"""
                 method == "GET" && "alt=media" in query -> stored
                 method == "GET" -> { assertTrue(query, "spaces=appDataFolder" in query && "name = 'spenyo.json'" in query); """{"files":[${if (stored == null) "" else copy()}]}""" }
                 method == "POST" -> { assertTrue("\"parents\":[\"appDataFolder\"]" in body); stored = body.split("\r\n\r\n")[2].substringBefore("\r\n--"); copy() }
@@ -50,7 +50,7 @@ class DriveTest {
         val known = done(syncBook(api, first, null))
         assertEquals(first, stored)
         assertEquals(md5(first.toByteArray()), known)
-        assertEquals("a@example.com", api.email())
+        assertEquals("Asha Rao" to "a@example.com", api.user().let { it.displayName to it.emailAddress })
         seen.clear()
         assertEquals(known, done(syncBook(api, first, known)))
         assertEquals("nothing is sent when nothing changed", listOf("GET"), seen)

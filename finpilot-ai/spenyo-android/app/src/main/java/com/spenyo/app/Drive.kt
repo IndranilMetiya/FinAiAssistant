@@ -53,11 +53,11 @@ class DriveApi(private val token: String, private val base: String = "https://ww
     @Serializable
     private class Copies(val files: List<Copy> = emptyList())
     @Serializable
-    private class User(val emailAddress: String? = null)
+    class User(val displayName: String? = null, val emailAddress: String? = null)
     @Serializable
     private class About(val user: User? = null)
 
-    fun email(): String? = json.decodeFromString<About>(call("GET", "/drive/v3/about?fields=user(emailAddress)")).user?.emailAddress
+    fun user(): User = json.decodeFromString<About>(call("GET", "/drive/v3/about?fields=${escaped("user(displayName,emailAddress)")}")).user ?: User()
 
     fun newest(): Copy? = json.decodeFromString<Copies>(
         call("GET", "/drive/v3/files?spaces=appDataFolder&pageSize=1&orderBy=${escaped("modifiedTime desc")}&q=${escaped("name = '$NAME'")}&fields=${escaped("files($FIELDS)")}"),
@@ -125,7 +125,7 @@ fun syncBook(api: DriveApi, text: String?, known: String?, replace: Boolean = fa
 }
 
 data class DriveState(
-    val on: Boolean = false, val email: String? = null, val savedAt: Long = 0, val busy: Boolean = false,
+    val on: Boolean = false, val name: String? = null, val email: String? = null, val savedAt: Long = 0, val busy: Boolean = false,
     /** When the backup of another phone was made. Nothing is saved until the user chooses. */
     val otherFrom: Long? = null, val problem: String? = null,
 )
@@ -148,13 +148,13 @@ object DriveBackup {
     /** Reads what earlier runs left, and catches up when the last changes were not saved. */
     fun start(context: Context) {
         val saved = settings(context)
-        state = state.copy(on = saved.getBoolean("on", false), email = saved.getString("email", null), savedAt = saved.getLong("at", 0), otherFrom = saved.getLong("other", 0).takeIf { it > 0 }, problem = saved.getString("problem", null))
+        state = state.copy(on = saved.getBoolean("on", false), name = saved.getString("name", null), email = saved.getString("email", null), savedAt = saved.getLong("at", 0), otherFrom = saved.getLong("other", 0).takeIf { it > 0 }, problem = saved.getString("problem", null))
     }
 
     /** Saves in the background once there is internet. Several changes go together. */
     fun changed(context: Context) {
         if (!settings(context).getBoolean("on", false)) return
-        val work = OneTimeWorkRequestBuilder<DriveWorker>().setInitialDelay(10, TimeUnit.MINUTES).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
+        val work = OneTimeWorkRequestBuilder<DriveWorker>().setInitialDelay(1, TimeUnit.MINUTES).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
             .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED)).build()
         WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.KEEP, work)
     }
@@ -162,7 +162,9 @@ object DriveBackup {
     /** Throws [AskUser] with the screen to open when Google has to ask the user first. */
     suspend fun authorize(context: Context): AuthorizationResult {
         val request = AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(SCOPE)))
-        settings(context).getString("email", null)?.let { request.setAccount(Account(it, "com.google")) }
+        val email = settings(context).getString("email", null)
+        // After signing out the user may want another account.
+        if (email != null) request.setAccount(Account(email, "com.google")) else if (settings(context).getBoolean("choose", false)) request.setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT)
         val result = Identity.getAuthorizationClient(context).authorize(request.build()).await()
         result.pendingIntent?.takeIf { result.hasResolution() }?.let { throw AskUser(it) }
         return result
@@ -171,15 +173,18 @@ object DriveBackup {
     suspend fun connect(context: Context, answer: Intent?) {
         val result = if (answer == null) authorize(context) else Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(answer)
         val token = result.accessToken?.takeIf { SCOPE in result.grantedScopes } ?: throw Problem("Spenyo needs the Google Drive permission to save a backup.")
-        val email = withContext(Dispatchers.IO) { DriveApi(token).email() }
-        settings(context).edit(commit = true) { putBoolean("on", true); putString("email", email); remove("problem") }
-        state = state.copy(on = true, email = email, problem = null)
+        val user = withContext(Dispatchers.IO) { DriveApi(token).user() }
+        settings(context).edit(commit = true) { putBoolean("on", true); putString("name", user.displayName); putString("email", user.emailAddress); remove("problem"); remove("choose") }
+        state = state.copy(on = true, name = user.displayName, email = user.emailAddress, problem = null)
     }
+
+    /** The user has signed out, so the app opens with the sign-in page. */
+    fun signedOut(context: Context) = settings(context).getBoolean("choose", false)
 
     /** The backup stays in Drive. */
     fun disconnect(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK)
-        settings(context).edit(commit = true) { clear() }
+        settings(context).edit(commit = true) { clear(); putBoolean("choose", true) }
         state = DriveState()
     }
 
@@ -201,6 +206,8 @@ object DriveBackup {
         state = state.copy(busy = true)
         try {
             val result = withDrive(context) { api ->
+                // Users of an earlier version have no name yet.
+                if (state.name == null) api.user().displayName?.let { name -> saved.edit(commit = true) { putString("name", name) }; state = state.copy(name = name) }
                 val file = bookFile(context)
                 syncBook(api, if (file.exists()) file.readText() else null, saved.getString("md5", null), replace)
             }
