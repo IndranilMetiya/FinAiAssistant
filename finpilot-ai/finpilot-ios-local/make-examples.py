@@ -1,8 +1,8 @@
-"""Writes the messages and statements that the Swift tests compare with the Python rules. Every name, number and reference is invented.
+"""Writes the messages and statements that the Swift and Kotlin tests compare with the Python rules. Every name, number and reference is invented.
 
 Run it after changing ai-service/sms_parser.py, statement_parser.py, card_statement_parser.py or the files they use, from this folder:
     ../ai-service/.venv/bin/python make-examples.py
-Then change SmsReader.swift or StatementReader.swift in the same way until the tests in Xcode pass.
+Then change SmsReader and StatementReader in the same way, here (Swift) and in spenyo-android (Kotlin), until the tests of both apps pass.
 """
 import json
 import logging

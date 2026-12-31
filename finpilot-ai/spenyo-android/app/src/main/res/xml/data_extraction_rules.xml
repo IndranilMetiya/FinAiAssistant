@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android never copies the payments to a cloud backup. Moving to a new phone directly takes them along. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" path="." /><exclude domain="file" path="." /></cloud-backup>
+    <device-transfer><include domain="file" path="spenyo.json" /></device-transfer>
+</data-extraction-rules>
