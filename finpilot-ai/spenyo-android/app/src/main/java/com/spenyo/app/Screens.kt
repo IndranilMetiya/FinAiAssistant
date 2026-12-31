@@ -582,7 +582,7 @@ private fun StatementOutcome(statement: Statement, added: Imported, waiting: Int
 private val SMS_NOTICE = listOf(
     "Spenyo reads the SMS on this phone to find payment messages from your bank and add them for you, also when the app is closed.",
     "The messages never leave this phone, and their text is not kept. Personal messages and OTPs are skipped.",
-    "Only the payment is saved: store, amount, date and account ending. If you turn on Google Drive backup, those payments are also saved in your own Drive.",
+    "Only the payment is saved: store or person, amount, date, UPI ID, reference number and account ending. If you turn on Google Drive backup, those payments are also saved in your own Drive.",
     "Android asks for the permission next. You can turn this off at any time in Settings.",
 )
 

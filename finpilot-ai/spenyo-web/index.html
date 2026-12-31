@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spenyo: Expense Tracker for Android</title>
+<meta name="description" content="Spenyo turns bank SMS and PDF statements into a clear view of your spending. It reads them on your phone, not on a server.">
+<meta name="theme-color" content="#0d3d32">
+<meta property="og:title" content="Spenyo: Expense Tracker">
+<meta property="og:description" content="Spend smart. Save more. An Android app that reads your bank SMS and statements on your phone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spenyo.com/">
+<meta property="og:image" content="https://spenyo.com/share.png">
+<link rel="canonical" href="https://spenyo.com/">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="band hero"><div class="in">
+  <header>
+    <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">spenyo</a>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#questions">Questions</a><a href="/privacy/">Privacy</a></nav>
+  </header>
+  <main class="stage">
+    <div>
+      <h1>Spend smart. Save more.</h1>
+      <p>Spenyo is an expense tracker for Android. It turns your bank SMS and PDF statements into a clear view of where your money goes.</p>
+      <a class="button" href="mailto:indranilmetiya@gmail.com?subject=I%20want%20to%20test%20Spenyo">Ask to test it</a>
+      <small>Coming to Google Play. Needs Android 8 or later.</small>
+    </div>
+    <div class="demo">
+      <div class="inbox">
+        <h2>Try it. Tap a bank SMS, then approve it in the app.</h2>
+        <div class="sms" id="sms"></div>
+        <button class="again" id="again" type="button" hidden>Start again</button>
+        <small>Made-up payments, as an example.</small>
+      </div>
+      <div class="phone" id="phone"><div class="screen">
+        <div class="top"><img src="/logo.svg" alt="" width="25" height="25">spenyo</div>
+        <div class="card"><span>Spent this month</span><strong class="total" id="total">₹2,100</strong><div id="bars"></div></div>
+        <div id="review"></div>
+        <div class="card"><strong>Recent</strong><div id="recent"></div></div>
+      </div></div>
+      <div id="say" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+    </div>
+  </main>
+</div></div>
+
+<section class="band" id="how"><div class="in">
+  <h2>Three ways to add a payment</h2>
+  <p class="lead">You check new payments before they count. Give a store a category once, and Spenyo can approve small payments there for you.</p>
+  <div class="ways">
+    <div>
+      <svg viewBox="0 0 320 200" aria-hidden="true"><rect x="46" y="38" width="190" height="58" rx="18" fill="#fff"/><rect x="66" y="56" width="110" height="8" rx="4" fill="#087c65"/><rect x="66" y="73" width="142" height="8" rx="4" fill="#cfe0d8"/><rect x="92" y="110" width="190" height="58" rx="18" fill="#087c65"/><rect x="112" y="128" width="84" height="8" rx="4" fill="#ffc45c"/><rect x="112" y="145" width="142" height="8" rx="4" fill="#5fb09e"/></svg>
+      <h3>Bank SMS</h3><p>Turn it on, and payment messages from your bank are added by themselves. You can also paste one.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 320 200" aria-hidden="true"><path d="M104 26h84l34 34v148H104z" fill="#fff"/><path d="M188 26v34h34z" fill="#ffc45c"/><rect x="122" y="80" width="82" height="8" rx="4" fill="#087c65"/><rect x="122" y="102" width="82" height="8" rx="4" fill="#cfe0d8"/><rect x="122" y="124" width="82" height="8" rx="4" fill="#cfe0d8"/><rect x="122" y="146" width="82" height="8" rx="4" fill="#cfe0d8"/><rect x="122" y="168" width="52" height="8" rx="4" fill="#cfe0d8"/></svg>
+      <h3>PDF statement</h3><p>Choose a statement of your bank account or credit card, also one with a password.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 320 200" aria-hidden="true"><ellipse cx="160" cy="156" rx="66" ry="20" fill="#d99a2b"/><rect x="94" y="136" width="132" height="20" fill="#d99a2b"/><ellipse cx="160" cy="136" rx="66" ry="20" fill="#ffc45c"/><ellipse cx="160" cy="118" rx="66" ry="20" fill="#d99a2b"/><rect x="94" y="98" width="132" height="20" fill="#d99a2b"/><ellipse cx="160" cy="98" rx="66" ry="20" fill="#ffc45c"/><circle cx="160" cy="54" r="24" fill="#087c65"/><path d="M160 43v22M149 54h22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+      <h3>By hand</h3><p>Add cash, or anything your bank does not send a message about.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band yours"><div class="in">
+  <div><h2>Your payments belong to you</h2><p>Spenyo has no server that collects them. The makers of Spenyo cannot see what you earn or spend.</p></div>
+  <ul>
+    <li><b>Read on your phone</b>SMS and statements are read there. Their text is not kept.</li>
+    <li><b>Personal messages are skipped</b>So are OTPs. Spenyo only adds payment messages from banks.</li>
+    <li><b>Backup is your choice</b>Sign in with Google, and a copy of your payments is saved in your own Google Drive. The app also works without signing in.</li>
+  </ul>
+</div></section>
+
+<section class="band ask" id="questions"><div class="in">
+  <h2>Questions</h2>
+  <div class="list">
+    <details open><summary>Do I have to allow SMS?</summary><p>No. You can use PDF statements and add payments by hand. SMS can be turned on or off at any time in Settings.</p></details>
+    <details><summary>Why does Spenyo ask for Google Drive?</summary><p>Only for the backup. Spenyo can open its own backup there and none of your other files. If you change your phone, sign in with the same account and restore it.</p></details>
+    <details><summary>Does it work with my bank?</summary><p>It understands common payment messages and statements of Indian banks. When a message is not clear, Spenyo leaves it out and does not guess. You can add that payment by hand.</p></details>
+    <details><summary>Can Spenyo move my money?</summary><p>No. It only reads messages and statements. It never asks for your bank login, PIN or OTP.</p></details>
+    <details><summary>How do I delete my data?</summary><p>Uninstalling the app removes everything from your phone. The <a href="/privacy/#delete">privacy policy</a> shows how to remove the backup from Google Drive.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="in">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">spenyo</a>
+  <a href="/privacy/">Privacy policy</a><a href="mailto:indranilmetiya@gmail.com">indranilmetiya@gmail.com</a>
+  <small>Google Play, Google Drive and Android are trademarks of Google LLC.</small>
+</div></footer>
+<script src="/demo.js"></script>
+</body>
+</html>
